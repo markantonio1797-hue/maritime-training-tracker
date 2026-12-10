@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,62 +11,56 @@
 </head>
 <body>
 
-
 <header class="anime-header">
     <div class="hero-overlay">
         <div class="hero-content">
             <div class="hero-badge">⚓ MARITIME COMMAND CENTER</div>
-
             <h1>MARITIME</h1>
             <h2>TRAINING TRACKER PRO</h2>
-
             <p>TRAIN • TRACK • RENEW • SAIL</p>
         </div>
-
-        <div class="hero-character">
-            <span>⚓</span>
-        </div>
+        <div class="hero-character"><span>⚓</span></div>
     </div>
 </header>
 
 <main class="container">
 
     <section class="dashboard">
-      <section class="panel status-overview">
-    <h2>⚓ Certificate Status Overview</h2>
 
-    <div class="progress-info">
-        <span>Valid Certificates</span>
-        <strong id="validPercent">0%</strong>
-    </div>
-    <div class="progress-track">
-        <div id="validProgress" class="progress-fill valid-fill"></div>
-    </div>
+        <section class="panel status-overview">
+            <h2>⚓ Certificate Status Overview</h2>
 
-    <div class="progress-info">
-        <span>Expiring Soon</span>
-        <strong id="expiringPercent">0%</strong>
-    </div>
-    <div class="progress-track">
-        <div id="expiringProgress" class="progress-fill expiring-fill"></div>
-    </div>
+            <div class="progress-info">
+                <span>Valid Certificates</span>
+                <strong id="validPercent">0%</strong>
+            </div>
+            <div class="progress-track">
+                <div id="validProgress" class="progress-fill valid-fill"></div>
+            </div>
 
-    <div class="progress-info">
-        <span>Expired Certificates</span>
-        <strong id="expiredPercent">0%</strong>
-    </div>
-    <div class="progress-track">
-        <div id="expiredProgress" class="progress-fill expired-fill"></div>
-    </div>
-</section>
+            <div class="progress-info">
+                <span>Expiring Soon</span>
+                <strong id="expiringPercent">0%</strong>
+            </div>
+            <div class="progress-track">
+                <div id="expiringProgress" class="progress-fill expiring-fill"></div>
+            </div>
 
-<section class="panel upcoming-panel">
-    <h2>📅 Upcoming Certificate Expiry</h2>
-    <div id="upcomingExpiryList">
-        <p class="empty-message">Loading certificates...</p>
-    </div>
-</section>
+            <div class="progress-info">
+                <span>Expired Certificates</span>
+                <strong id="expiredPercent">0%</strong>
+            </div>
+            <div class="progress-track">
+                <div id="expiredProgress" class="progress-fill expired-fill"></div>
+            </div>
+        </section>
 
+        <section class="panel upcoming-panel">
+            <h2>📅 Upcoming Certificate Expiry</h2>
+            <div id="upcomingExpiryList">
+                <p class="empty-message">Loading certificates...</p>
+            </div>
+        </section>
 
         <div class="stat-card total-card">
             <div class="stat-icon">🎓</div>
@@ -96,47 +91,60 @@
         </div>
 
     </section>
- 
-  
+
     <section class="panel">
         <h2 id="formTitle">Add New Training</h2>
 
-
         <form id="trainingForm">
+
             <input type="hidden" id="trainingId">
 
-            <label>Training Name</label>
+            <label for="trainingName">Training Name</label>
             <input type="text" id="trainingName" required>
 
-            <label>Category</label>
+            <label for="category">Category</label>
             <input type="text" id="category">
 
-            <label>Training Center</label>
+            <label for="center">Training Center</label>
             <input type="text" id="center">
 
-            <label>Certificate Number</label>
+            <label for="certificateNumber">Certificate Number</label>
             <input type="text" id="certificateNumber">
 
-            <label>Issue Date</label>
+            <label for="issueDate">Issue Date</label>
             <input type="date" id="issueDate">
 
-            <label>Expiration Date</label>
-<input type="date" id="expirationDate" required>
+            <label for="expirationDate">Expiration Date</label>
+            <input type="date" id="expirationDate">
 
-<label>Upload Certificate (PDF or Image)</label>
-<input
-    type="file"
-    id="certificateFile"
-    accept=".pdf,image/*"
->
-<p class="file-note">
-    Accepted formats: PDF, JPG, PNG
-</p>
+            <div class="file-note">
+                <input type="checkbox" id="expirationNA">
+                <label for="expirationNA">No Expiration Date (N/A)</label>
+            </div>
+
+            <label for="copStatus">Certificate of Proficiency (COP)</label>
+            <select id="copStatus">
+                <option value="Not specified">Not specified</option>
+                <option value="With COP">With COP</option>
+                <option value="Without COP">Without COP</option>
+            </select>
+
+            <label for="certificateFile">Upload Certificate (PDF or Image)</label>
+            <input
+                type="file"
+                id="certificateFile"
+                accept=".pdf,.jpg,.jpeg,.png,image/*,application/pdf"
+            >
+
+            <p class="file-note">
+                Accepted formats: PDF, JPG, PNG. Maximum 10 MB.
+            </p>
 
             <button type="submit" id="saveButton">Save Record</button>
             <button type="button" id="cancelEdit" hidden>Cancel Edit</button>
+
         </form>
-    </>
+    </section>
 
     <section class="panel">
         <h2>Training Records</h2>
@@ -152,6 +160,7 @@
             <option value="Valid">Valid</option>
             <option value="Expiring Soon">Expiring Soon</option>
             <option value="Expired">Expired</option>
+            <option value="N/A">N/A</option>
         </select>
 
         <div id="trainingList">
@@ -159,97 +168,74 @@
         </div>
     </section>
 
-   <section class="panel">
-    <h2>Renewal History</h2>
+    <section class="panel">
+        <h2>Renewal History</h2>
+        <div id="renewalHistory">
+            <p class="empty-message">No renewal history yet.</p>
+        </div>
+    </section>
 
-    <div id="renewalHistory">
-        <p class="empty-message">
-            No renewal history yet.
+    <section class="panel">
+        <h2>Backup & Restore</h2>
+
+        <p class="backup-description">
+            Protect your maritime training records and certificates.
         </p>
-    </div>
-   </section>
-  
-<section class="panel">
-    <h2>Backup & Restore</h2>
 
-    <p class="backup-description">
-        Protect your maritime training records and certificates.
-    </p>
+        <button type="button" id="exportBackup">
+            Generate Backup
+        </button>
 
-    <button
-    type="button"
-    id="exportBackup"
-    onclick="alert('BACKUP BUTTON WORKING!')"
->
-    Download Backup
-    </button>
+        <label for="importBackup" class="import-label">
+            Restore Backup File
+        </label>
 
-    
-<label for="importBackup" class="import-label">
-    Restore Backup File
-</label>
+        <input
+            type="file"
+            id="importBackup"
+            accept=".json,application/json"
+        >
 
-<input
-    type="file"
-    id="importBackup"
-    accept=".json,application/json"
->
+        <p class="file-note">
+            Backup includes training records, renewal history,
+            and uploaded certificates.
+        </p>
 
-<p class="file-note">
-    Backup includes training records, renewal history,
-    and uploaded certificates.
-</p>
+        <div id="backupResult" style="display:none; margin-top:15px;">
 
-<div id="backupResult" style="display:none; margin-top:15px;">
+            <h3>Backup Data</h3>
 
-    <h3>Backup Data</h3>
+            <textarea
+                id="backupOutput"
+                rows="12"
+                readonly
+                style="width:100%;box-sizing:border-box;font-size:12px;"
+                placeholder="Your backup data will appear here."
+            ></textarea>
 
-    <p>
-        Your backup is ready. Save the JSON file
-        or copy the backup text.
-    </p>
+            <button type="button" id="saveBackup">
+                Save Backup File
+            </button>
 
-    <textarea
-        id="backupOutput"
-        rows="12"
-        readonly
-        style="width:100%; box-sizing:border-box; font-size:12px;"
-        placeholder="Your backup data will appear here."
-    ></textarea>
+            <button
+                type="button"
+                onclick="document.getElementById('backupOutput').select(); alert('Select all, then Copy.')"
+            >
+                Select Backup Text
+            </button>
 
-    <button
-        type="button"
-        id="saveBackup"
-    >
-        Save Backup File
-    </button>
+        </div>
+    </section>
 
-    <button
-        type="button"
-        onclick="document.getElementById('backupOutput').select(); alert('Select all, then Copy.')"
-    >
-        Select Backup Text
-    </button>
-
-</div>
-
-
-</section>
-</section>
-
-</>
+</main>
 
 <script src="app.js"></script>
 
-  
 <script>
 if ("serviceWorker" in navigator) {
-    window.addEventListener("load", function () {
+    window.addEventListener("load", function() {
         navigator.serviceWorker.register("./service-worker.js")
-            .then(function (registration) {
-                console.log("Service Worker registered!");
-            })
-            .catch(function (error) {
+            .catch(function(error) {
                 console.error("Service Worker registration failed:", error);
             });
     });
@@ -257,4 +243,5 @@ if ("serviceWorker" in navigator) {
 </script>
 
 </body>
-      </html>
+                </html>
+                

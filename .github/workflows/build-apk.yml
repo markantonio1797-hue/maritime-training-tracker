@@ -89,13 +89,12 @@ jobs:
 
     
       
+      
       - name: Stage web assets
         run: |
           rm -rf webapp
           mkdir -p webapp
           cp -r web/raw/. webapp/
-          
-          
 
       - name: Patch manifest for Android 12+
         run: |

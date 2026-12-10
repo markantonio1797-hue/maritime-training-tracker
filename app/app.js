@@ -1,21 +1,37 @@
 
-const DB_NAME = "MaritimeTrainingDB";
+const DB_NAME = "MaritimeTrainingDB_V2";
 const STORE_NAME = "trainings";
 const HISTORY_STORE = "renewalHistory";
 
 let db;
 
-const form = document.getElementById("trainingForm");
-const trainingList = document.getElementById("trainingList");
-const searchInput = document.getElementById("searchInput");
-const statusFilter = document.getElementById("statusFilter");
-const cancelEdit = document.getElementById("cancelEdit");
-const certificateFile = document.getElementById("certificateFile");
-const renewalHistory = document.getElementById("renewalHistory");
+const $ = id => document.getElementById(id);
 
-const openRequest = indexedDB.open(DB_NAME, 2);
+const form = $("trainingForm");
+const trainingList = $("trainingList");
+const searchInput = $("searchInput");
+const statusFilter = $("statusFilter");
+const cancelEdit = $("cancelEdit");
+const certificateFile = $("certificateFile");
+const renewalHistory = $("renewalHistory");
 
-openRequest.onupgradeneeded = function (event) {
+function getStatus(date) {
+    if (!date) return "N/A";
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const expiry = new Date(date + "T00:00:00");
+    const days = Math.ceil((expiry - today) / 86400000);
+
+    if (days < 0) return "Expired";
+    if (days <= 90) return "Expiring Soon";
+    return "Valid";
+}
+
+const request = indexedDB.open(DB_NAME, 1);
+
+request.onupgradeneeded = function(event) {
     const database = event.target.result;
 
     if (!database.objectStoreNames.contains(STORE_NAME)) {
@@ -33,95 +49,87 @@ openRequest.onupgradeneeded = function (event) {
     }
 };
 
-openRequest.onsuccess = function (event) {
+request.onsuccess = function(event) {
     db = event.target.result;
     displayTrainings();
     displayRenewalHistory();
 };
 
-openRequest.onerror = function () {
+request.onerror = function() {
     alert("Unable to open database.");
 };
 
-function getStatus(expirationDate) {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    const expiry = new Date(expirationDate + "T00:00:00");
-    const daysLeft = Math.ceil(
-        (expiry - today) / (1000 * 60 * 60 * 24)
-    );
-
-    if (daysLeft < 0) return "Expired";
-    if (daysLeft <= 90) return "Expiring Soon";
-    return "Valid";
+function getAll(storeName, callback) {
+    const tx = db.transaction(storeName, "readonly");
+    const req = tx.objectStore(storeName).getAll();
+    req.onsuccess = () => callback(req.result);
 }
 
-function getAllTrainings(callback) {
-    const transaction = db.transaction(STORE_NAME, "readonly");
-    const request = transaction.objectStore(STORE_NAME).getAll();
-
-    request.onsuccess = function () {
-        callback(request.result);
-    };
+function resetForm() {
+    form.reset();
+    $("trainingId").value = "";
+    $("formTitle").textContent = "Add New Training";
+    $("saveButton").textContent = "Save Record";
+    cancelEdit.hidden = true;
+    certificateFile.value = "";
+    form.scrollIntoView({ behavior: "smooth" });
 }
 
-function getAllHistory(callback) {
-    const transaction = db.transaction(HISTORY_STORE, "readonly");
-    const request = transaction.objectStore(HISTORY_STORE).getAll();
-
-    request.onsuccess = function () {
-        callback(request.result);
-    };
-}
-
-form.addEventListener("submit", function (event) {
+form.addEventListener("submit", function(event) {
     event.preventDefault();
 
-    const idValue = document.getElementById("trainingId").value;
+    const name = $("trainingName").value.trim();
     const selectedFile = certificateFile.files[0];
+    const expirationNA = $("expirationNA")?.checked || false;
+    const expirationDate = expirationNA ? "" : $("expirationDate").value;
+
+    if (!name) {
+        alert("Please enter Training Name.");
+        return;
+    }
+
+    if (!expirationNA && !expirationDate) {
+        alert("Enter an expiration date or select N/A.");
+        return;
+    }
 
     if (selectedFile) {
-        const isAllowed =
+        const allowed =
             selectedFile.type === "application/pdf" ||
             selectedFile.type.startsWith("image/");
 
-        if (!isAllowed) {
-            alert("Please select a PDF or image file.");
+        if (!allowed) {
+            alert("Please select a PDF or image.");
             return;
         }
 
         if (selectedFile.size > 10 * 1024 * 1024) {
-            alert("Maximum certificate file size is 10 MB.");
+            alert("Maximum file size is 10 MB.");
             return;
         }
     }
 
-    const record = {
-        trainingName: document.getElementById("trainingName").value.trim(),
-        category: document.getElementById("category").value.trim(),
-        center: document.getElementById("center").value.trim(),
-        certificateNumber: document.getElementById("certificateNumber").value.trim(),
-        issueDate: document.getElementById("issueDate").value,
-        expirationDate: document.getElementById("expirationDate").value
-    };
+    const idValue = $("trainingId").value;
 
-    if (!record.trainingName || !record.expirationDate) {
-        alert("Please complete the required fields.");
-        return;
-    }
-
-    getAllTrainings(function (trainings) {
-        const previousRecord = idValue
-            ? trainings.find(item => item.id === Number(idValue))
+    getAll(STORE_NAME, function(records) {
+        const previous = idValue
+            ? records.find(r => r.id === Number(idValue))
             : null;
 
-        if (previousRecord) {
-            record.id = previousRecord.id;
-            record.certificateFile = previousRecord.certificateFile || null;
-            record.fileName = previousRecord.fileName || "";
-            record.fileType = previousRecord.fileType || "";
-        }
+        const record = {
+            trainingName: name,
+            category: $("category").value.trim(),
+            center: $("center").value.trim(),
+            certificateNumber: $("certificateNumber").value.trim(),
+            issueDate: $("issueDate").value,
+            expirationDate: expirationDate,
+            copStatus: $("copStatus")?.value || "Not specified",
+            certificateFile: previous?.certificateFile || null,
+            fileName: previous?.fileName || "",
+            fileType: previous?.fileType || ""
+        };
+
+        if (previous) record.id = previous.id;
 
         if (selectedFile) {
             record.certificateFile = selectedFile;
@@ -129,392 +137,282 @@ form.addEventListener("submit", function (event) {
             record.fileType = selectedFile.type;
         }
 
-        const transaction = db.transaction(
+        const tx = db.transaction(
             [STORE_NAME, HISTORY_STORE],
             "readwrite"
         );
 
-        const trainingStore = transaction.objectStore(STORE_NAME);
-        const historyStore = transaction.objectStore(HISTORY_STORE);
+        const store = tx.objectStore(STORE_NAME);
 
-        if (previousRecord &&
-            previousRecord.expirationDate !== record.expirationDate) {
+        if (previous) {
+            if (previous.expirationDate !== expirationDate) {
+                tx.objectStore(HISTORY_STORE).add({
+                    trainingName: name,
+                    previousExpiry: previous.expirationDate || "N/A",
+                    newExpiry: expirationDate || "N/A",
+                    renewalDate: new Date().toISOString().slice(0, 10)
+                });
+            }
 
-            historyStore.add({
-                trainingId: record.id,
-                trainingName: record.trainingName,
-                previousExpiry: previousRecord.expirationDate,
-                newExpiry: record.expirationDate,
-                renewalDate: new Date().toISOString().slice(0, 10)
-            });
-        }
-
-        if (idValue) {
-            trainingStore.put(record);
+            store.put(record);
         } else {
-            trainingStore.add(record);
+            store.add(record);
         }
 
-        transaction.oncomplete = function () {
+        tx.oncomplete = function() {
             resetForm();
             displayTrainings();
             displayRenewalHistory();
-
-            alert(idValue
-                ? "Training updated successfully!"
-                : "Training saved successfully!");
+            alert("Training saved successfully!");
         };
 
-        transaction.onerror = function () {
-            alert("Unable to save training record.");
-        };
+        tx.onerror = () => alert("Unable to save training.");
     });
 });
-
-
-function updateCertificateOverview(trainings) {
-    const total = trainings.length;
-
-    let valid = 0;
-    let expiring = 0;
-    let expired = 0;
-
-    trainings.forEach(function (training) {
-        const status = getStatus(training.expirationDate);
-
-        if (status === "Valid") valid++;
-        else if (status === "Expiring Soon") expiring++;
-        else if (status === "Expired") expired++;
-    });
-
-    function updateProgress(name, count) {
-        const percent = total === 0
-            ? 0
-            : Math.round((count / total) * 100);
-
-        document.getElementById(name + "Percent").textContent =
-            percent + "%";
-
-        document.getElementById(name + "Progress").style.width =
-            percent + "%";
-    }
-
-    updateProgress("valid", valid);
-    updateProgress("expiring", expiring);
-    updateProgress("expired", expired);
-}
-
-
-function displayUpcomingExpiry(trainings) {
-    const container =
-        document.getElementById("upcomingExpiryList");
-
-    container.innerHTML = "";
-
-    const upcoming = trainings
-        .filter(function (training) {
-            return getStatus(training.expirationDate) === "Expiring Soon";
-        })
-        .sort(function (a, b) {
-            return new Date(a.expirationDate) -
-                   new Date(b.expirationDate);
-        });
-
-    if (upcoming.length === 0) {
-        container.innerHTML =
-            '<p class="empty-message">No upcoming certificate expiry.</p>';
-        return;
-    }
-
-    upcoming.forEach(function (training) {
-        const item = document.createElement("div");
-        item.className = "upcoming-item";
-
-        const title = document.createElement("h3");
-        title.textContent =
-            training.trainingName || "Unnamed Training";
-
-        const date = document.createElement("p");
-        date.textContent =
-            "Expiration Date: " + training.expirationDate;
-
-        const days = document.createElement("p");
-        days.className = "days-left";
-
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-
-        const expiry = new Date(training.expirationDate + "T00:00:00");
-        const daysLeft = Math.ceil(
-            (expiry - today) / (1000 * 60 * 60 * 24)
-        );
-
-        days.textContent = daysLeft + " days remaining";
-
-        item.appendChild(title);
-        item.appendChild(date);
-        item.appendChild(days);
-
-        container.appendChild(item);
-    });
-}
-
-
 
 function displayTrainings() {
     if (!db) return;
 
-    getAllTrainings(function (trainings) {
+    getAll(STORE_NAME, function(records) {
         trainingList.innerHTML = "";
 
-        const searchText = searchInput.value.toLowerCase().trim();
-        const selectedStatus = statusFilter.value;
+        let counts = {
+            Valid: 0,
+            "Expiring Soon": 0,
+            Expired: 0,
+            "N/A": 0
+        };
 
-        let valid = 0;
-        let expiring = 0;
-        let expired = 0;
+        records.forEach(r => counts[getStatus(r.expirationDate)]++);
 
-        trainings.forEach(function (training) {
-            const status = getStatus(training.expirationDate);
+        $("totalCount").textContent = records.length;
+        $("validCount").textContent = counts.Valid;
+        $("expiringCount").textContent = counts["Expiring Soon"];
+        $("expiredCount").textContent = counts.Expired;
 
-            if (status === "Valid") valid++;
-            if (status === "Expiring Soon") expiring++;
-            if (status === "Expired") expired++;
+        updateOverview(counts, records.length);
+        displayUpcoming(records);
+
+        const query = searchInput.value.toLowerCase().trim();
+        const filter = statusFilter.value;
+
+        const filtered = records.filter(function(r) {
+            const status = getStatus(r.expirationDate);
+
+            const matches =
+                (r.trainingName || "").toLowerCase().includes(query) ||
+                (r.category || "").toLowerCase().includes(query) ||
+                (r.certificateNumber || "").toLowerCase().includes(query);
+
+            return matches && (filter === "All" || filter === status);
         });
 
-        document.getElementById("totalCount").textContent = trainings.length;
-        document.getElementById("validCount").textContent = valid;
-        document.getElementById("expiringCount").textContent = expiring;
-        document.getElementById("expiredCount").textContent = expired;
-        
-        updateCertificateOverview(trainings);
-        displayUpcomingExpiry(trainings);
-
-
-        const filtered = trainings.filter(function (training) {
-            const status = getStatus(training.expirationDate);
-
-            const searchMatch =
-                (training.trainingName || "").toLowerCase().includes(searchText) ||
-                (training.certificateNumber || "").toLowerCase().includes(searchText) ||
-                (training.category || "").toLowerCase().includes(searchText);
-
-            const statusMatch =
-                selectedStatus === "All" || status === selectedStatus;
-
-            return searchMatch && statusMatch;
-        });
-
-        if (filtered.length === 0) {
+        if (!filtered.length) {
             trainingList.innerHTML =
-                '<p class="empty-message">No matching training records found.</p>';
+                '<p class="empty-message">No training records found.</p>';
             return;
         }
 
-        filtered.forEach(function (training) {
-            const status = getStatus(training.expirationDate);
-
+        filtered.forEach(function(r) {
             const card = document.createElement("div");
             card.className = "training-card";
 
             const title = document.createElement("h3");
-            title.textContent = training.trainingName || "Unnamed Training";
+            title.textContent = r.trainingName;
             card.appendChild(title);
 
             const details = [
-                ["Category", training.category],
-                ["Training Center", training.center],
-                ["Certificate No.", training.certificateNumber],
-                ["Issue Date", training.issueDate],
-                ["Expiration Date", training.expirationDate]
+                ["Category", r.category],
+                ["Training Center", r.center],
+                ["Certificate No.", r.certificateNumber],
+                ["Issue Date", r.issueDate],
+                ["Expiration Date", r.expirationDate || "N/A"],
+                ["COP", r.copStatus || "Not specified"]
             ];
 
-            details.forEach(function (detail) {
+            details.forEach(function(d) {
                 const p = document.createElement("p");
-                p.textContent = detail[0] + ": " + (detail[1] || "-");
+                p.textContent = d[0] + ": " + (d[1] || "-");
                 card.appendChild(p);
             });
 
             const badge = document.createElement("span");
             badge.className = "status";
-
-            if (status === "Valid") {
-                badge.classList.add("status-valid");
-            } else if (status === "Expiring Soon") {
-                badge.classList.add("status-expiring");
-            } else {
-                badge.classList.add("status-expired");
-            }
-
-            badge.textContent = status;
+            badge.textContent = getStatus(r.expirationDate);
             card.appendChild(badge);
 
-            if (training.certificateFile) {
-                const viewLink = document.createElement("a");
-                viewLink.className = "certificate-link";
-                viewLink.href = URL.createObjectURL(training.certificateFile);
-                viewLink.target = "_blank";
-                viewLink.rel = "noopener";
-                viewLink.textContent =
-                    "View Certificate: " + (training.fileName || "Open file");
-
+            if (r.certificateFile) {
+                const link = document.createElement("a");
+                link.className = "certificate-link";
+                link.href = URL.createObjectURL(r.certificateFile);
+                link.target = "_blank";
+                link.rel = "noopener";
+                link.textContent = "View Certificate: " + r.fileName;
                 card.appendChild(document.createElement("br"));
-                card.appendChild(viewLink);
+                card.appendChild(link);
             }
 
-            const editButton = document.createElement("button");
-            editButton.className = "edit-button";
-            editButton.textContent = "Edit";
+            const edit = document.createElement("button");
+            edit.textContent = "Edit";
+            edit.className = "edit-button";
+            edit.addEventListener("click", () => editTraining(r.id));
+            card.appendChild(edit);
 
-            editButton.addEventListener("click", function () {
-                editTraining(training.id);
-            });
+            const del = document.createElement("button");
+            del.textContent = "Delete";
+            del.className = "delete-button";
+            del.addEventListener("click", () => deleteTraining(r.id));
+            card.appendChild(del);
 
-            card.appendChild(editButton);
-
-            const deleteButton = document.createElement("button");
-            deleteButton.className = "delete-button";
-            deleteButton.textContent = "Delete";
-
-            deleteButton.addEventListener("click", function () {
-                deleteTraining(training.id);
-            });
-
-            card.appendChild(deleteButton);
             trainingList.appendChild(card);
         });
     });
 }
 
+function updateOverview(counts, total) {
+    ["valid", "expiring", "expired"].forEach(function(key) {
+        const count = counts[
+            key === "valid" ? "Valid" :
+            key === "expiring" ? "Expiring Soon" : "Expired"
+        ];
+
+        const percent = total
+            ? Math.round(count / total * 100)
+            : 0;
+
+        $(key + "Percent").textContent = percent + "%";
+        $(key + "Progress").style.width = percent + "%";
+    });
+}
+
+function displayUpcoming(records) {
+    const container = $("upcomingExpiryList");
+    container.innerHTML = "";
+
+    const upcoming = records
+        .filter(r => getStatus(r.expirationDate) === "Expiring Soon")
+        .sort((a, b) => a.expirationDate.localeCompare(b.expirationDate));
+
+    if (!upcoming.length) {
+        container.innerHTML =
+            '<p class="empty-message">No upcoming certificate expiry.</p>';
+        return;
+    }
+
+    upcoming.forEach(function(r) {
+        const item = document.createElement("div");
+        item.className = "upcoming-item";
+
+        const title = document.createElement("h3");
+        title.textContent = r.trainingName;
+
+        const date = document.createElement("p");
+        date.textContent = "Expiration Date: " + r.expirationDate;
+
+        item.append(title, date);
+        container.appendChild(item);
+    });
+}
+
 function editTraining(id) {
-    getAllTrainings(function (trainings) {
-        const training = trainings.find(item => item.id === id);
+    getAll(STORE_NAME, function(records) {
+        const r = records.find(item => item.id === id);
+        if (!r) return;
 
-        if (!training) return;
+        $("trainingId").value = r.id;
+        $("trainingName").value = r.trainingName || "";
+        $("category").value = r.category || "";
+        $("center").value = r.center || "";
+        $("certificateNumber").value = r.certificateNumber || "";
+        $("issueDate").value = r.issueDate || "";
+        $("expirationDate").value = r.expirationDate || "";
 
-        document.getElementById("trainingId").value = training.id;
-        document.getElementById("trainingName").value = training.trainingName || "";
-        document.getElementById("category").value = training.category || "";
-        document.getElementById("center").value = training.center || "";
-        document.getElementById("certificateNumber").value = training.certificateNumber || "";
-        document.getElementById("issueDate").value = training.issueDate || "";
-        document.getElementById("expirationDate").value = training.expirationDate || "";
+        if ($("expirationNA")) {
+            $("expirationNA").checked = !r.expirationDate;
+            $("expirationDate").disabled = !r.expirationDate;
+        }
+
+        if ($("copStatus")) {
+            $("copStatus").value = r.copStatus || "Not specified";
+        }
 
         certificateFile.value = "";
-
-        document.getElementById("formTitle").textContent = "Edit Training";
-        document.getElementById("saveButton").textContent = "Update Record";
+        $("formTitle").textContent = "Edit Training";
+        $("saveButton").textContent = "Update Record";
         cancelEdit.hidden = false;
-
         form.scrollIntoView({ behavior: "smooth" });
     });
 }
 
 function deleteTraining(id) {
-    if (!confirm("Are you sure you want to delete this training?")) {
-        return;
-    }
+    if (!confirm("Delete this training record?")) return;
 
-    const transaction = db.transaction(STORE_NAME, "readwrite");
-    transaction.objectStore(STORE_NAME).delete(id);
-
-    transaction.oncomplete = function () {
-        displayTrainings();
-    };
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    tx.objectStore(STORE_NAME).delete(id);
+    tx.oncomplete = displayTrainings;
 }
 
 function displayRenewalHistory() {
     if (!db) return;
 
-    getAllHistory(function (history) {
+    getAll(HISTORY_STORE, function(items) {
         renewalHistory.innerHTML = "";
 
-        if (history.length === 0) {
+        if (!items.length) {
             renewalHistory.innerHTML =
                 '<p class="empty-message">No renewal history yet.</p>';
             return;
         }
 
-        history.sort(function (a, b) {
-            return b.id - a.id;
-        });
+        items.sort((a, b) => b.id - a.id);
 
-        history.forEach(function (item) {
+        items.forEach(function(item) {
             const card = document.createElement("div");
             card.className = "renewal-card";
 
             const title = document.createElement("h3");
             title.textContent = item.trainingName;
-            card.appendChild(title);
 
-            const previous = document.createElement("p");
-            previous.textContent = "Previous Expiration: " + item.previousExpiry;
-            card.appendChild(previous);
+            const oldDate = document.createElement("p");
+            oldDate.textContent = "Previous Expiration: " + item.previousExpiry;
 
-            const next = document.createElement("p");
-            next.textContent = "New Expiration: " + item.newExpiry;
-            card.appendChild(next);
+            const newDate = document.createElement("p");
+            newDate.textContent = "New Expiration: " + item.newExpiry;
 
             const date = document.createElement("p");
-            date.className = "renewal-date";
             date.textContent = "Renewal Date: " + item.renewalDate;
-            card.appendChild(date);
 
+            card.append(title, oldDate, newDate, date);
             renewalHistory.appendChild(card);
         });
     });
-}
-
-function resetForm() {
-    form.reset();
-
-    document.getElementById("trainingId").value = "";
-    document.getElementById("formTitle").textContent = "Add New Training";
-    document.getElementById("saveButton").textContent = "Save Record";
-
-    cancelEdit.hidden = true;
-    certificateFile.value = "";
 }
 
 cancelEdit.addEventListener("click", resetForm);
 searchInput.addEventListener("input", displayTrainings);
 statusFilter.addEventListener("change", displayTrainings);
 
+if ($("expirationNA")) {
+    $("expirationNA").addEventListener("change", function() {
+        $("expirationDate").disabled = this.checked;
+        if (this.checked) $("expirationDate").value = "";
+    });
+}
 
-/* =====================================
-   V1.3 BACKUP AND RESTORE
-===================================== */
+/* BACKUP */
 
 function blobToDataURL(blob) {
-    return new Promise(function (resolve, reject) {
-        if (!(blob instanceof Blob)) {
-            resolve(null);
-            return;
-        }
-
+    return new Promise(function(resolve, reject) {
         const reader = new FileReader();
-
-        reader.onload = function () {
-            resolve(reader.result);
-        };
-
-        reader.onerror = function () {
-            reject(new Error("Unable to read certificate file."));
-        };
-
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("Unable to read file."));
         reader.readAsDataURL(blob);
     });
 }
 
-function dataURLToBlob(dataURL) {
-    const parts = dataURL.split(",");
-    const mimeMatch = parts[0].match(/data:(.*?);base64/);
-
-    if (!mimeMatch || !parts[1]) {
-        throw new Error("Invalid certificate backup data.");
-    }
-
-    const mime = mimeMatch[1];
+function dataURLToBlob(data) {
+    const parts = data.split(",");
+    const mime = parts[0].match(/data:(.*?);base64/)[1];
     const binary = atob(parts[1]);
     const bytes = new Uint8Array(binary.length);
 
@@ -525,127 +423,82 @@ function dataURLToBlob(dataURL) {
     return new Blob([bytes], { type: mime });
 }
 
-
-
 async function createBackup() {
-    if (!db) {
-        throw new Error("Database is not ready.");
-    }
-
-    const trainings = await new Promise(function (resolve) {
-        getAllTrainings(resolve);
-    });
-
-    const history = await new Promise(function (resolve) {
-        getAllHistory(resolve);
-    });
-
-    const backupTrainings = await Promise.all(
-        trainings.map(async function (record) {
-            const copy = { ...record };
-
-            if (record.certificateFile) {
-                copy.certificateFile = await blobToDataURL(
-                    record.certificateFile
-                );
-            } else {
-                copy.certificateFile = null;
-            }
-
-            return copy;
-        })
+    const trainings = await new Promise(resolve =>
+        getAll(STORE_NAME, resolve)
     );
 
-    const backup = {
-        appName: "MARITIME TRAINING TRACKER PRO",
-        backupVersion: 1,
-        exportedAt: new Date().toISOString(),
-        trainings: backupTrainings,
-        renewalHistory: history
-    };
+    const history = await new Promise(resolve =>
+        getAll(HISTORY_STORE, resolve)
+    );
 
-    return JSON.stringify(backup, null, 2);
+    const copies = await Promise.all(trainings.map(async function(r) {
+        const copy = { ...r };
+        copy.certificateFile = r.certificateFile
+            ? await blobToDataURL(r.certificateFile)
+            : null;
+        return copy;
+    }));
+
+    return JSON.stringify({
+        appName: "MARITIME TRAINING TRACKER PRO",
+        backupVersion: 2,
+        trainings: copies,
+        renewalHistory: history,
+        exportedAt: new Date().toISOString()
+    }, null, 2);
 }
 
-// BACKUP BUTTON
-
-document.getElementById("exportBackup").addEventListener(
-    "click",
-    async function () {
-        try {
-            const backupText = await createBackup();
-
-            document.getElementById("backupOutput").value = backupText;
-
-            document.getElementById("backupResult").style.display = "block";
-
-            alert("Backup generated successfully!");
-
-        } catch (error) {
-            console.error(error);
-            alert("Backup Error: " + error.message);
-        }
+$("exportBackup").addEventListener("click", async function() {
+    try {
+        const data = await createBackup();
+        $("backupOutput").value = data;
+        $("backupResult").style.display = "block";
+        alert("Backup generated successfully!");
+    } catch (error) {
+        alert("Backup error: " + error.message);
     }
-);
+});
 
+$("saveBackup").addEventListener("click", function() {
+    const text = $("backupOutput").value;
+    if (!text) return;
 
+    const blob = new Blob([text], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
 
-async function restoreBackup(file) {
+    link.href = url;
+    link.download = "Maritime-Training-Backup.json";
+    link.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+$("importBackup").addEventListener("change", async function() {
+    const file = this.files[0];
     if (!file) return;
 
-    if (!db) {
-        alert("Database is not ready.");
-        return;
-    }
-
-    if (file.size > 100 * 1024 * 1024) {
-        alert("Backup file is too large. Maximum size is 100 MB.");
-        return;
-    }
-
     try {
-        // READ BACKUP
-        const text = await file.text();
-        const backup = JSON.parse(text);
+        if (file.size > 100 * 1024 * 1024) {
+            throw new Error("Maximum backup size is 100 MB.");
+        }
 
-        // VALIDATE BACKUP
+        const backup = JSON.parse(await file.text());
+
         if (
             backup.appName !== "MARITIME TRAINING TRACKER PRO" ||
-            backup.backupVersion !== 1 ||
             !Array.isArray(backup.trainings) ||
             !Array.isArray(backup.renewalHistory)
         ) {
             throw new Error("Invalid backup file.");
         }
 
-        // VALIDATE TRAINING RECORDS
-        const trainingIDs = new Set();
-
-        const restoredTrainings = backup.trainings.map(function (record) {
-            if (
-                !record ||
-                !Number.isSafeInteger(record.id) ||
-                record.id < 1 ||
-                trainingIDs.has(record.id) ||
-                typeof record.trainingName !== "string" ||
-                typeof record.expirationDate !== "string"
-            ) {
-                throw new Error("Invalid training record.");
-            }
-
-            trainingIDs.add(record.id);
-
-            const copy = { ...record };
+        const records = backup.trainings.map(function(r) {
+            const copy = { ...r };
 
             if (typeof copy.certificateFile === "string") {
-                copy.certificateFile = dataURLToBlob(
-                    copy.certificateFile
-                );
-            } else if (
-                copy.certificateFile !== null &&
-                copy.certificateFile !== undefined
-            ) {
-                throw new Error("Invalid certificate data.");
+                copy.certificateFile = dataURLToBlob(copy.certificateFile);
             } else {
                 copy.certificateFile = null;
             }
@@ -653,13 +506,31 @@ async function restoreBackup(file) {
             return copy;
         });
 
-        // VALIDATE RENEWAL HISTORY
-        const historyIDs = new Set();
+        const tx = db.transaction(
+            [STORE_NAME, HISTORY_STORE],
+            "readwrite"
+        );
 
-        const restoredHistory = backup.renewalHistory.map(function (item) {
-            if (
-                !item ||
-                !Number.isSafeInteger(item.id) ||
-                item.id < 1 ||
-                historyIDs.has(item.id) ||
-                !N
+        const store = tx.objectStore(STORE_NAME);
+        const historyStore = tx.objectStore(HISTORY_STORE);
+
+        store.clear();
+        historyStore.clear();
+
+        records.forEach(r => store.put(r));
+        backup.renewalHistory.forEach(r => historyStore.put(r));
+
+        tx.oncomplete = function() {
+            displayTrainings();
+            displayRenewalHistory();
+            alert("Backup restored successfully!");
+        };
+
+        tx.onerror = () => alert("Unable to restore backup.");
+    } catch (error) {
+        alert("Restore error: " + error.message);
+    }
+
+    this.value = "";
+});
+            

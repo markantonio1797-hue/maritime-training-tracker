@@ -390,19 +390,67 @@ public class MainActivity extends Activity {
             }, REQ_LOCATION);
         }
 
-        @Override
-        public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
-                                         FileChooserParams params) {
-            if (fileCallback != null) fileCallback.onReceiveValue(null);
-            fileCallback = callback;
-            try {
-                startActivityForResult(params.createIntent(), REQ_FILE);
-                return true;
-            } catch (Exception e) {
-                fileCallback = null;
-                return false;
+        
+@Override
+public boolean onShowFileChooser(WebView view,
+        ValueCallback<Uri[]> callback,
+        FileChooserParams params) {
+
+    if (fileCallback != null) {
+        fileCallback.onReceiveValue(null);
+    }
+
+    fileCallback = callback;
+
+    try {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+
+        String[] acceptedTypes = params.getAcceptTypes();
+
+        if (acceptedTypes != null && acceptedTypes.length > 0) {
+            List<String> mimeTypes = new ArrayList<>();
+
+            for (String type : acceptedTypes) {
+                if (type != null && !type.trim().isEmpty()) {
+                    mimeTypes.add(type.trim());
+                }
+            }
+
+            if (mimeTypes.size() == 1) {
+                intent.setType(mimeTypes.get(0));
+            } else if (mimeTypes.size() > 1) {
+                intent.putExtra(
+                    Intent.EXTRA_MIME_TYPES,
+                    mimeTypes.toArray(new String[0])
+                );
             }
         }
+
+        intent.putExtra(
+            Intent.EXTRA_ALLOW_MULTIPLE,
+            params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE
+        );
+
+        startActivityForResult(intent, REQ_FILE);
+
+        return true;
+
+    } catch (Exception e) {
+        fileCallback.onReceiveValue(null);
+        fileCallback = null;
+        Toast.makeText(
+            MainActivity.this,
+            "Unable to open file picker: " + e.getMessage(),
+            Toast.LENGTH_LONG
+        ).show();
+
+        return true;
+    }
+}
+        
 
         @Override
         public boolean onJsAlert(WebView view, String url, String message, final JsResult result) {
@@ -455,28 +503,40 @@ public class MainActivity extends Activity {
 
     // ------------------------------------------------------------- results
 
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (requestCode == REQ_FILE) {
-            if (fileCallback == null) return;
-            Uri[] results = null;
-            if (resultCode == RESULT_OK && data != null) {
-                if (data.getClipData() != null) {
-                    int count = data.getClipData().getItemCount();
-                    results = new Uri[count];
-                    for (int i = 0; i < count; i++) {
-                        results[i] = data.getClipData().getItemAt(i).getUri();
-                    }
-                } else if (data.getData() != null) {
-                    results = new Uri[]{data.getData()};
+    
+@Override
+protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+    super.onActivityResult(requestCode, resultCode, data);
+
+    if (requestCode == REQ_FILE) {
+
+        if (fileCallback == null) return;
+
+        Uri[] results = null;
+
+        if (resultCode == RESULT_OK && data != null) {
+
+            if (data.getClipData() != null) {
+
+                int count = data.getClipData().getItemCount();
+                results = new Uri[count];
+
+                for (int i = 0; i < count; i++) {
+                    results[i] = data.getClipData()
+                            .getItemAt(i).getUri();
                 }
+
+            } else if (data.getData() != null) {
+
+                results = new Uri[]{data.getData()};
             }
-            fileCallback.onReceiveValue(results);
-            fileCallback = null;
-            return;
         }
-        super.onActivityResult(requestCode, resultCode, data);
+
+        fileCallback.onReceiveValue(results);
+        fileCallback = null;
     }
+}
+    
 
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {

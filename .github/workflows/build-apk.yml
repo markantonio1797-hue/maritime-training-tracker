@@ -31,20 +31,24 @@ jobs:
         with:
           gradle-version: 8.7
 
+       
       - name: Stage web assets
         run: |
           set -e
           mkdir -p app/src/main/assets
 
-          cp web/raw/index.html app/src/main/assets/
-          cp web/raw/style.css app/src/main/assets/
-          cp web/raw/script.js app/src/main/assets/
+          cp app/index.html app/src/main/assets/
+          cp app/style.css app/src/main/assets/
+          cp app/script.js app/src/main/assets/
 
-          if [ -f web/raw/service-worker.js ]; then
-            cp web/raw/service-worker.js app/src/main/assets/
-          fi
+          cp app/manifest.json app/src/main/assets/ || true
+          cp app/service-worker.js app/src/main/assets/ || true
+          cp app/icon.svg app/src/main/assets/ || true
 
+          echo "Maritime Tracker assets staged:"
           ls -la app/src/main/assets
+          
+      
 
       - name: Generate Gradle build files
         run: |

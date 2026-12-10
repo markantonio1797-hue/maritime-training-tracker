@@ -1,212 +1,31 @@
 
-name: Build Maritime Tracker APK
-
-on:
-  push:
-    paths-ignore:
-      - "**.md"
-  workflow_dispatch:
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-
-      - name: Install Android SDK
-        run: |
-          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-34" "build-tools;34.0.0"
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
-        with:
-          gradle-version: 8.7
-
-      - name: Stage Maritime web assets
-        run: |
-          set -e
-          mkdir -p android-app/src/main/assets
-          cp -a app/. android-app/src/main/assets/
-
-          echo "Checking Maritime Tracker files:"
-          ls -la android-app/src/main/assets
-
-          test -f android-app/src/main/assets/index.html
-          test -f android-app/src/main/assets/style.css
-          test -f android-app/src/main/assets/script.js
-          test -f android-app/src/main/assets/app.js
-
-      - name: Generate Android project
-        run: |
-          cat > settings.gradle <<'EOF'
-          pluginManagement {
-              repositories {
-                  google()
-                  mavenCentral()
-                  gradlePluginPortal()
-              }
-          }
-          dependencyResolutionManagement {
-              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-              repositories {
-                  google()
-                  mavenCentral()
-              }
-          }
-          rootProject.name = "MaritimeTracker"
-          include(":android-app")
-          EOF
-
-          cat > build.gradle <<'EOF'
-          plugins {
-              id("com.android.application") version "8.5.2" apply false
-          }
-          EOF
-          
-          cat > gradle.properties <<'EOF'
-          android.useAndroidX=true
-          android.enableJetifier=true
-          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
-          EOF
-          
-          mkdir -p android-app/src/main/java/com/maritime/tracker
-
-          cat > android-app/build.gradle <<'EOF'
-          plugins {
-              id("com.android.application")
-          }
-
-          android {
-              namespace = "com.maritime.tracker"
-              compileSdk = 34
-
-              defaultConfig {
-                  applicationId = "com.maritime.tracker"
-                  minSdk = 23
-                  targetSdk = 34
-                  versionCode = 2
-                  versionName = "1.1.0"
-              }
-
-              buildTypes {
-                  release {
-                      minifyEnabled = false
-                  }
-              }
-          }
-
-          dependencies {
-              implementation("androidx.webkit:webkit:1.12.1")
-          }
-          EOF
-
       - name: Create Android Manifest
         run: |
           cat > android-app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+              <uses-permission android:name="android.permission.INTERNET" />
+
               <application
                   android:allowBackup="true"
-                  android:label="Maritime Training Tracker PRO"
+                  android:label="Maritime Document and Training Tracker"
+                  android:icon="@mipmap/ic_launcher"
+                  android:roundIcon="@mipmap/ic_launcher_round"
+                  android:usesCleartextTraffic="true"
                   android:theme="@android:style/Theme.Material.Light.NoActionBar">
+
                   <activity
                       android:name=".MainActivity"
                       android:exported="true">
+
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN"/>
                           <category android:name="android.intent.category.LAUNCHER"/>
                       </intent-filter>
+
                   </activity>
+
               </application>
           </manifest>
           EOF
-
-      - name: Create MainActivity
-        run: |
-          cat > android-app/src/main/java/com/maritime/tracker/MainActivity.java <<'EOF'
-          package com.maritime.tracker;
-
-          import android.app.Activity;
-          import android.os.Bundle;
-          import android.webkit.WebSettings;
-          import android.webkit.WebView;
-          import androidx.webkit.WebViewAssetLoader;
-          import androidx.webkit.WebViewClientCompat;
-          import android.webkit.WebResourceRequest;
-          import android.webkit.WebResourceResponse;
-
-          public class MainActivity extends Activity {
-
-              private WebView webView;
-              private WebViewAssetLoader assetLoader;
-
-              @Override
-              protected void onCreate(Bundle savedInstanceState) {
-                  super.onCreate(savedInstanceState);
-
-                  assetLoader = new WebViewAssetLoader.Builder()
-                      .addPathHandler("/assets/",
-                          new WebViewAssetLoader.AssetsPathHandler(this))
-                      .build();
-
-                  webView = new WebView(this);
-
-                  WebSettings settings = webView.getSettings();
-                  settings.setJavaScriptEnabled(true);
-                  settings.setDomStorageEnabled(true);
-
-                  webView.setWebViewClient(new WebViewClientCompat() {
-                      @Override
-                      public WebResourceResponse shouldInterceptRequest(
-                          WebView view, WebResourceRequest request) {
-                          return assetLoader.shouldInterceptRequest(
-                              request.getUrl());
-                      }
-
-                      @Override
-                      public WebResourceResponse shouldInterceptRequest(
-                          WebView view, String url) {
-                          return assetLoader.shouldInterceptRequest(
-                              android.net.Uri.parse(url));
-                      }
-                  });
-
-                  setContentView(webView);
-                  webView.loadUrl(
-                      "https://appassets.androidplatform.net/assets/index.html");
-              }
-
-              @Override
-              public void onBackPressed() {
-                  if (webView.canGoBack()) {
-                      webView.goBack();
-                  } else {
-                      super.onBackPressed();
-                  }
-              }
-          }
-          EOF
-
-      - name: Build APK
-        run: gradle :android-app:assembleDebug
-
-      - name: Rename APK
-        run: |
-          mv android-app/build/outputs/apk/debug/android-app-debug.apk \
-             android-app/build/outputs/apk/debug/Maritime-Tracker-PRO.apk
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Maritime-Tracker-PRO
-          path: android-app/build/outputs/apk/debug/Maritime-Tracker-PRO.apk
           

@@ -88,13 +88,13 @@ jobs:
           EOF
 
     
+      
       - name: Stage web assets
         run: |
           rm -rf webapp
           mkdir -p webapp
-          cp index.html style.css script.js webapp/
-          [ -f manifest.json ] && cp manifest.json webapp/ || true
-          [ -f icon.svg ] && cp icon.svg webapp/ || true
+          cp -r web/raw/. webapp/
+          
           
 
       - name: Patch manifest for Android 12+

@@ -424,7 +424,11 @@ const requiresCOP = r.copRequired === true ||
     r.copStatus === "Received";
 
 $("copRequired").value = requiresCOP ? "Required" : "Not Required";
-$("copStatus").value = r.copStatus || "Pending";
+$("copStatus").value = r.copStatus === "With COP"
+    ? "Received"
+    : (r.copStatus === "Pending" || r.copStatus === "Received"
+        ? r.copStatus
+        : "Pending");
 $("copCertificateNumber").value = r.copCertificateNumber || "";
 $("copIssueDate").value = r.copIssueDate || "";
 $("copExpirationDate").value = r.copExpirationDate || "";

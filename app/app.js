@@ -124,6 +124,23 @@ toggleCOPFields();
             return;
         }
     }
+    
+if (copRequired && selectedCOPFile) {
+    const allowed =
+        selectedCOPFile.type === "application/pdf" ||
+        selectedCOPFile.type.startsWith("image/");
+
+    if (!allowed) {
+        alert("Please select a valid COP PDF or image.");
+        return;
+    }
+
+    if (selectedCOPFile.size > 10 * 1024 * 1024) {
+        alert("COP certificate maximum file size is 10 MB.");
+        return;
+    }
+}
+    
 
     const idValue = $("trainingId").value;
 

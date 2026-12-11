@@ -91,7 +91,7 @@ function toggleCOPFields() {
 $("copRequired").addEventListener("change", toggleCOPFields);
 
 toggleCOPFields();
-form.addEventListener("submit", function(event) {
+.addEventListener("submit", function(event) {
     event.preventDefault();
 
     const name = $("trainingName").value.trim();
@@ -198,6 +198,131 @@ copExpirationNA: copRequired ? copExpirationNA : false,
         }
         
 
+        
+form.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    if (!db) {
+        alert("Database is not ready. Please try again.");
+        return;
+    }
+
+    const name = $("trainingName").value.trim();
+    const selectedFile = certificateFile.files[0];
+    const selectedCOPFile = $("copCertificateFile").files[0];
+
+    const copRequired = $("copRequired").value === "Required";
+    const copExpirationNA = $("copExpirationNA").checked;
+    const copExpirationDate = copExpirationNA
+        ? ""
+        : $("copExpirationDate").value;
+
+    const expirationNA = $("expirationNA")?.checked || false;
+    const expirationDate = expirationNA
+        ? ""
+        : $("expirationDate").value;
+
+    if (!name) {
+        alert("Please enter Training Name.");
+        return;
+    }
+
+    if (!expirationNA && !expirationDate) {
+        alert("Enter an expiration date or select N/A.");
+        return;
+    }
+
+    if (selectedFile) {
+        const allowed =
+            selectedFile.type === "application/pdf" ||
+            selectedFile.type.startsWith("image/");
+
+        if (!allowed || selectedFile.size > 10 * 1024 * 1024) {
+            alert("Training certificate must be a PDF or image up to 10 MB.");
+            return;
+        }
+    }
+
+    if (copRequired && selectedCOPFile) {
+        const allowed =
+            selectedCOPFile.type === "application/pdf" ||
+            selectedCOPFile.type.startsWith("image/");
+
+        if (!allowed || selectedCOPFile.size > 10 * 1024 * 1024) {
+            alert("COP certificate must be a PDF or image up to 10 MB.");
+            return;
+        }
+    }
+
+    const idValue = $("trainingId").value;
+
+    getAll(STORE_NAME, function(records) {
+        const previous = idValue
+            ? records.find(r => r.id === Number(idValue))
+            : null;
+
+        const record = {
+            trainingName: name,
+            category: $("category").value.trim(),
+            center: $("center").value.trim(),
+            certificateNumber: $("certificateNumber").value.trim(),
+            issueDate: $("issueDate").value,
+            expirationDate: expirationDate,
+
+            copRequired: copRequired,
+            copStatus: copRequired
+                ? $("copStatus").value
+                : "Not Required",
+
+            copCertificateNumber: copRequired
+                ? $("copCertificateNumber").value.trim()
+                : "",
+
+            copIssueDate: copRequired
+                ? $("copIssueDate").value
+                : "",
+
+            copExpirationDate: copRequired
+                ? copExpirationDate
+                : "",
+
+            copExpirationNA: copRequired
+                ? copExpirationNA
+                : false,
+
+            copCertificateFile: copRequired
+                ? (previous?.copCertificateFile || null)
+                : null,
+
+            copFileName: copRequired
+                ? (previous?.copFileName || "")
+                : "",
+
+            copFileType: copRequired
+                ? (previous?.copFileType || "")
+                : "",
+
+            certificateFile: previous?.certificateFile || null,
+            fileName: previous?.fileName || "",
+            fileType: previous?.fileType || ""
+        };
+
+        if (previous) {
+            record.id = previous.id;
+        }
+
+        if (selectedFile) {
+            record.certificateFile = selectedFile;
+            record.fileName = selectedFile.name;
+            record.fileType = selectedFile.type;
+        }
+
+        if (copRequired && selectedCOPFile) {
+            record.copCertificateFile = selectedCOPFile;
+            record.copFileName = selectedCOPFile.name;
+            record.copFileType = selectedCOPFile.type;
+        }
+
         const tx = db.transaction(
             [STORE_NAME, HISTORY_STORE],
             "readwrite"
@@ -227,9 +352,17 @@ copExpirationNA: copRequired ? copExpirationNA : false,
             alert("Training saved successfully!");
         };
 
-        tx.onerror = () => alert("Unable to save training.");
+        tx.onerror = function() {
+            alert("Unable to save training: " +
+                (tx.error?.message || "Database error."));
+        };
+
+        tx.onabort = function() {
+            alert("Save operation was cancelled.");
+        };
     });
 });
+        
 
 function displayTrainings() {
     if (!db) return;

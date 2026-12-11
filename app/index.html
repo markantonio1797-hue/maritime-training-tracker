@@ -122,12 +122,50 @@
                 <label for="expirationNA">No Expiration Date (N/A)</label>
             </div>
 
-            <label for="copStatus">Certificate of Proficiency (COP)</label>
-            <select id="copStatus">
-                <option value="Not specified">Not specified</option>
-                <option value="With COP">With COP</option>
-                <option value="Without COP">Without COP</option>
-            </select>
+            
+<label for="copRequired">COP Requirement</label>
+<select id="copRequired">
+    <option value="Not Required">Not Required</option>
+    <option value="Required">Required</option>
+</select>
+
+<div id="copFields" hidden>
+
+    <h3>Certificate of Proficiency (COP)</h3>
+
+    <label for="copStatus">COP Status</label>
+    <select id="copStatus">
+        <option value="Pending">Pending</option>
+        <option value="Received">Received</option>
+    </select>
+
+    <label for="copCertificateNumber">COP Certificate Number</label>
+    <input type="text" id="copCertificateNumber">
+
+    <label for="copIssueDate">COP Issue Date</label>
+    <input type="date" id="copIssueDate">
+
+    <label for="copExpirationDate">COP Expiration Date</label>
+    <input type="date" id="copExpirationDate">
+
+    <div class="file-note">
+        <input type="checkbox" id="copExpirationNA">
+        <label for="copExpirationNA">COP has No Expiration Date (N/A)</label>
+    </div>
+
+    <label for="copCertificateFile">Upload COP Certificate (PDF or Image)</label>
+    <input
+        type="file"
+        id="copCertificateFile"
+        accept=".pdf,.jpg,.jpeg,.png,image/*,application/pdf"
+    >
+
+    <p class="file-note">
+        Accepted formats: PDF, JPG, PNG. Maximum 10 MB.
+    </p>
+
+</div>
+            
 
             <label for="certificateFile">Upload Certificate (PDF or Image)</label>
             <input

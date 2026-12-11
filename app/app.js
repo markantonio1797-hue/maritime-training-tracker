@@ -72,6 +72,15 @@ function resetForm() {
     $("saveButton").textContent = "Save Record";
     cancelEdit.hidden = true;
     certificateFile.value = "";
+    $("copRequired").value = "Not Required";
+$("copStatus").value = "Pending";
+$("copCertificateNumber").value = "";
+$("copIssueDate").value = "";
+$("copExpirationDate").value = "";
+$("copExpirationNA").checked = false;
+$("copExpirationDate").disabled = false;
+$("copCertificateFile").value = "";
+toggleCOPFields();
     form.scrollIntoView({ behavior: "smooth" });
 }
 

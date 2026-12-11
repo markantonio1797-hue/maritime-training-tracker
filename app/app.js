@@ -524,6 +524,13 @@ async function createBackup() {
         copy.certificateFile = r.certificateFile
             ? await blobToDataURL(r.certificateFile)
             : null;
+        
+         
+copy.copCertificateFile = r.copCertificateFile
+    ? await blobToDataURL(r.copCertificateFile)
+    : null;
+        
+        
         return copy;
     }));
 

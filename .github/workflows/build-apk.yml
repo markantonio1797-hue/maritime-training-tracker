@@ -36,10 +36,17 @@ jobs:
           packages: platform-tools platforms;android-34 build-tools;34.0.0
           
 
+      
       - name: Copy Web Application Files
         run: |
           mkdir -p android-app/src/main/assets
-          cp -R app/. android-app/src/main/assets/
+          cp -R web/raw/. android-app/src/main/assets/
+          echo "Checking Android assets..."
+          ls -la android-app/src/main/assets/
+          test -f android-app/src/main/assets/index.html
+          test -f android-app/src/main/assets/style.css
+          test -f android-app/src/main/assets/script.js
+          
 
       - name: Create Gradle Settings
         run: |

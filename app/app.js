@@ -139,7 +139,19 @@ toggleCOPFields();
             certificateNumber: $("certificateNumber").value.trim(),
             issueDate: $("issueDate").value,
             expirationDate: expirationDate,
-            copStatus: $("copStatus")?.value || "Not specified",
+            copRequired: copRequired,
+copStatus: copRequired ? $("copStatus").value : "Not Required",
+copCertificateNumber: copRequired
+    ? $("copCertificateNumber").value.trim()
+    : "",
+copIssueDate: copRequired ? $("copIssueDate").value : "",
+copExpirationDate: copRequired ? copExpirationDate : "",
+copCertificateFile: copRequired
+    ? (previous?.copCertificateFile || null)
+    : null,
+copFileName: copRequired ? (previous?.copFileName || "") : "",
+copFileType: copRequired ? (previous?.copFileType || "") : "",
+copExpirationNA: copRequired ? copExpirationNA : false,
             certificateFile: previous?.certificateFile || null,
             fileName: previous?.fileName || "",
             fileType: previous?.fileType || ""

@@ -132,6 +132,12 @@ jobs:
               </application>
           </manifest>
           EOF
+          
+      - name: Copy Android Resources
+        run: |
+          mkdir -p android-app/src/main/res
+          cp -R res/. android-app/src/main/res/
+          
 
       - name: Build APK
         run: |

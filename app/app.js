@@ -273,14 +273,27 @@ function displayTrainings() {
             title.textContent = r.trainingName;
             card.appendChild(title);
 
-            const details = [
-                ["Category", r.category],
-                ["Training Center", r.center],
-                ["Certificate No.", r.certificateNumber],
-                ["Issue Date", r.issueDate],
-                ["Expiration Date", r.expirationDate || "N/A"],
-                ["COP", r.copStatus || "Not specified"]
-            ];
+            
+const hasCOP = r.copRequired === true || r.copStatus === "With COP";
+
+const details = [
+    ["Category", r.category],
+    ["Training Center", r.center],
+    ["Training Certificate No.", r.certificateNumber],
+    ["Training Issue Date", r.issueDate],
+    ["Training Expiration Date", r.expirationDate || "N/A"],
+    ["COP Requirement", hasCOP ? "Required" : "Not Required"]
+];
+
+if (hasCOP) {
+    details.push(
+        ["COP Status", r.copStatus === "With COP" ? "Received" : (r.copStatus || "Pending")],
+        ["COP Certificate No.", r.copCertificateNumber],
+        ["COP Issue Date", r.copIssueDate],
+        ["COP Expiration Date", r.copExpirationDate || "N/A"]
+    );
+}
+            
 
             details.forEach(function(d) {
                 const p = document.createElement("p");

@@ -1,7 +1,6 @@
 
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.maritime.tracker">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
 
@@ -12,7 +11,11 @@
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
         <activity
-            android:name=".SplashActivity"
+            android:name="com.fazlerabbi.silicon.MainActivity"
+            android:exported="false" />
+
+        <activity
+            android:name="com.fazlerabbi.silicon.SplashActivity"
             android:exported="true">
 
             <intent-filter>

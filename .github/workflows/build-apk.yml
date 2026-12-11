@@ -50,6 +50,17 @@ jobs:
              test -f android-app/src/main/assets/style.css
              test -f android-app/src/main/assets/app.js
 
+      
+      - name: Copy Java Source Files
+        run: |
+          mkdir -p android-app/src/main/java/com/fazlerabbi/silicon
+          cp -R src/com/fazlerabbi/silicon/. android-app/src/main/java/com/fazlerabbi/silicon/
+          echo "Checking Java files..."
+          ls -la android-app/src/main/java/com/fazlerabbi/silicon/
+          test -f android-app/src/main/java/com/fazlerabbi/silicon/MainActivity.java
+          test -f android-app/src/main/java/com/fazlerabbi/silicon/SplashActivity.java
+          
+       
       - name: Create Gradle Settings
         run: |
           cat > settings.gradle <<'EOF'

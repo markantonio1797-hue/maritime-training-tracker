@@ -93,6 +93,16 @@ form.addEventListener("submit", function(event) {
         return;
     }
 
+    
+function toggleCOPFields() {
+    const required = $("copRequired").value === "Required";
+    $("copFields").hidden = !required;
+}
+
+$("copRequired").addEventListener("change", toggleCOPFields);
+
+toggleCOPFields();
+    
     if (selectedFile) {
         const allowed =
             selectedFile.type === "application/pdf" ||

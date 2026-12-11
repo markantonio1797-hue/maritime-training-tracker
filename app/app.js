@@ -80,6 +80,12 @@ form.addEventListener("submit", function(event) {
 
     const name = $("trainingName").value.trim();
     const selectedFile = certificateFile.files[0];
+    const selectedCOPFile = $("copCertificateFile").files[0];
+    const copRequired = $("copRequired").value === "Required";
+    const copExpirationNA = $("copExpirationNA").checked;
+    const copExpirationDate = copExpirationNA
+    ? ""
+    : $("copExpirationDate").value;
     const expirationNA = $("expirationNA")?.checked || false;
     const expirationDate = expirationNA ? "" : $("expirationDate").value;
 

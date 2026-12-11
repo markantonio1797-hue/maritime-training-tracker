@@ -316,7 +316,18 @@ if (hasCOP) {
                 card.appendChild(document.createElement("br"));
                 card.appendChild(link);
             }
-
+            
+if (hasCOP && r.copCertificateFile) {
+    const copLink = document.createElement("a");
+    copLink.className = "certificate-link";
+    copLink.href = URL.createObjectURL(r.copCertificateFile);
+    copLink.target = "_blank";
+    copLink.rel = "noopener";
+    copLink.textContent = "View COP Certificate: " + r.copFileName;
+    card.appendChild(document.createElement("br"));
+    card.appendChild(copLink);
+                                       }
+            
             const edit = document.createElement("button");
             edit.textContent = "Edit";
             edit.className = "edit-button";

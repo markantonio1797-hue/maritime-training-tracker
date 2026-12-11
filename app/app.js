@@ -596,6 +596,11 @@ $("importBackup").addEventListener("change", async function() {
             } else {
                 copy.certificateFile = null;
             }
+            if (typeof copy.copCertificateFile === "string") {
+    copy.copCertificateFile = dataURLToBlob(copy.copCertificateFile);
+} else {
+    copy.copCertificateFile = null;
+            }
 
             return copy;
         });

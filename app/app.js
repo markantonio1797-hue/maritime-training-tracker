@@ -83,7 +83,14 @@ $("copCertificateFile").value = "";
 toggleCOPFields();
     form.scrollIntoView({ behavior: "smooth" });
 }
+function toggleCOPFields() {
+    const required = $("copRequired").value === "Required";
+    $("copFields").hidden = !required;
+}
 
+$("copRequired").addEventListener("change", toggleCOPFields);
+
+toggleCOPFields();
 form.addEventListener("submit", function(event) {
     event.preventDefault();
 
@@ -110,14 +117,7 @@ form.addEventListener("submit", function(event) {
 
     
 function toggleCOPFields() {
-    const required = $("copRequired").value === "Required";
-    $("copFields").hidden = !required;
-}
 
-$("copRequired").addEventListener("change", toggleCOPFields);
-
-toggleCOPFields();
-    
     if (selectedFile) {
         const allowed =
             selectedFile.type === "application/pdf" ||

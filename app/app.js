@@ -418,7 +418,12 @@ function editTraining(id) {
         }
 
         
-$("copRequired").value = r.copRequired ? "Required" : "Not Required";
+const requiresCOP = r.copRequired === true ||
+    r.copStatus === "With COP" ||
+    r.copStatus === "Pending" ||
+    r.copStatus === "Received";
+
+$("copRequired").value = requiresCOP ? "Required" : "Not Required";
 $("copStatus").value = r.copStatus || "Pending";
 $("copCertificateNumber").value = r.copCertificateNumber || "";
 $("copIssueDate").value = r.copIssueDate || "";

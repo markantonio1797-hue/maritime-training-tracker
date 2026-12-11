@@ -93,6 +93,7 @@ $("copRequired").addEventListener("change", toggleCOPFields);
 toggleCOPFields();
 .addEventListener("submit", function(event) {
     event.preventDefault();
+    alert("SAVE BUTTON EVENT WORKING");
 
     const name = $("trainingName").value.trim();
     const selectedFile = certificateFile.files[0];

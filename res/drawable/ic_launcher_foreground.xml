@@ -1,38 +1,32 @@
 
-<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Gold accent -->
     <path
         android:fillColor="#D9AE55"
         android:pathData="M54,19 A6,6 0,1 0,54 31 A6,6 0,1 0,54 19 Z" />
 
-    <!-- Anchor shaft -->
     <path
         android:strokeColor="#FFFFFF"
         android:strokeWidth="5"
         android:strokeLineCap="round"
         android:pathData="M54,37 L54,77" />
 
-    <!-- Anchor crossbar -->
     <path
         android:strokeColor="#FFFFFF"
         android:strokeWidth="5"
         android:strokeLineCap="round"
         android:pathData="M36,43 L72,43" />
 
-    <!-- Anchor ring -->
     <path
         android:strokeColor="#FFFFFF"
         android:strokeWidth="4"
         android:fillColor="#00000000"
         android:pathData="M46,30 A8,8 0,1 0,62 30 A8,8 0,1 0,46 30" />
 
-    <!-- Anchor flukes -->
     <path
         android:strokeColor="#FFFFFF"
         android:strokeWidth="5"
@@ -40,7 +34,6 @@
         android:strokeLineJoin="round"
         android:pathData="M54,77 C44,77 36,70 33,62 M54,77 C64,77 72,70 75,62" />
 
-    <!-- Maritime waves -->
     <path
         android:strokeColor="#D9AE55"
         android:strokeWidth="3"

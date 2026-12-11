@@ -40,13 +40,15 @@ jobs:
       
       - name: Copy Web Application Files
         run: |
-          mkdir -p android-app/src/main/assets
-          cp -R Maritime-training-tracker/app/. android-app/src/main/assets/
-          echo "Checking application files..."
-          ls -la android-app/src/main/assets/
-          test -f android-app/src/main/assets/index.html
-          test -f android-app/src/main/assets/style.css
-          test -f android-app/src/main/assets/script.js
+             mkdir -p android-app/src/main/assets
+             cp -R app/. android-app/src/main/assets/
+
+             echo "Checking application files..."
+             ls -la android-app/src/main/assets/
+
+             test -f android-app/src/main/assets/index.html
+             test -f android-app/src/main/assets/style.css
+             test -f android-app/src/main/assets/app.js
 
       - name: Create Gradle Settings
         run: |

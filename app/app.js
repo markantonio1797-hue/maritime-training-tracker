@@ -484,6 +484,12 @@ if ($("expirationNA")) {
         $("expirationDate").disabled = this.checked;
         if (this.checked) $("expirationDate").value = "";
     });
+    if ($("copExpirationNA")) {
+    $("copExpirationNA").addEventListener("change", function() {
+        $("copExpirationDate").disabled = this.checked;
+        if (this.checked) $("copExpirationDate").value = "";
+    });
+    }
 }
 
 /* BACKUP */

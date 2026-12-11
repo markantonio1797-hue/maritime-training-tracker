@@ -384,9 +384,20 @@ function editTraining(id) {
             $("expirationDate").disabled = !r.expirationDate;
         }
 
-        if ($("copStatus")) {
-            $("copStatus").value = r.copStatus || "Not specified";
-        }
+        
+$("copRequired").value = r.copRequired ? "Required" : "Not Required";
+$("copStatus").value = r.copStatus || "Pending";
+$("copCertificateNumber").value = r.copCertificateNumber || "";
+$("copIssueDate").value = r.copIssueDate || "";
+$("copExpirationDate").value = r.copExpirationDate || "";
+
+$("copExpirationNA").checked = r.copExpirationNA || false;
+$("copExpirationDate").disabled = $("copExpirationNA").checked;
+
+$("copCertificateFile").value = "";
+
+toggleCOPFields();
+        
 
         certificateFile.value = "";
         $("formTitle").textContent = "Edit Training";

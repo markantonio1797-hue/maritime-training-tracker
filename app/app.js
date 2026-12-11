@@ -181,6 +181,13 @@ copExpirationNA: copRequired ? copExpirationNA : false,
             record.fileName = selectedFile.name;
             record.fileType = selectedFile.type;
         }
+        
+         if (copRequired && selectedCOPFile) {
+         record.copCertificateFile = selectedCOPFile;
+         record.copFileName = selectedCOPFile.name;
+         record.copFileType = selectedCOPFile.type;
+        }
+        
 
         const tx = db.transaction(
             [STORE_NAME, HISTORY_STORE],

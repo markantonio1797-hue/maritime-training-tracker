@@ -648,18 +648,31 @@ protected void onActivityResult(int requestCode, int resultCode, Intent data) {
                 toast("Copied to clipboard");
             }
         }
-                @JavascriptInterface
-        public void shareText(final String text) {
-            runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    Intent i = new Intent(Intent.ACTION_SEND);
-                    i.setType("text/plain");
-                    i.putExtra(Intent.EXTRA_TEXT, text);
-                    startActivity(Intent.createChooser(i, "Share via"));
-                }
-            });
+                
+@JavascriptInterface
+public void shareText(final String text) {
+    runOnUiThread(new Runnable() {
+        @Override
+        public void run() {
+            try {
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("text/plain");
+                i.putExtra(Intent.EXTRA_TEXT, text);
+
+                Intent chooser = Intent.createChooser(i, "Share Backup");
+                startActivity(chooser);
+
+            } catch (Exception e) {
+                Toast.makeText(
+                    MainActivity.this,
+                    "Unable to share backup: " + e.getMessage(),
+                    Toast.LENGTH_LONG
+                ).show();
+            }
         }
+    });
+}
+        
 
         @JavascriptInterface
         public String readClipboard() {

@@ -727,4 +727,31 @@ $("importBackup").addEventListener("change", async function() {
 
     this.value = "";
 });
+// SECTION NAVIGATION
+document.querySelectorAll(".nav-button").forEach(function(button) {
+
+    button.addEventListener("click", function() {
+
+        const targetSection = button.dataset.section;
+
+        document.querySelectorAll(".app-section").forEach(function(section) {
+            section.hidden = true;
+            section.classList.remove("active");
+        });
+
+        document.querySelectorAll(".nav-button").forEach(function(navButton) {
+            navButton.classList.remove("active");
+        });
+
+        const selectedSection = document.getElementById(targetSection);
+
+        if (selectedSection) {
+            selectedSection.hidden = false;
+            selectedSection.classList.add("active");
+            button.classList.add("active");
+        }
+
+    });
+
+});
             

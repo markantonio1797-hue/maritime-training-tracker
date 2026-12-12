@@ -977,6 +977,7 @@ medicalForm.addEventListener("submit", function(event) {
 });
 
 // DISPLAY MEDICAL RECORDS
+// DISPLAY MEDICAL RECORDS
 function displayMedicalRecords() {
 
     if (!db) return;
@@ -1018,12 +1019,51 @@ function displayMedicalRecords() {
             item.appendChild(expiry);
             item.appendChild(attachment);
 
+            if (record.file) {
+
+                const blob = record.file instanceof Blob
+                    ? record.file
+                    : new Blob([record.file], {
+                        type: record.fileType || "application/octet-stream"
+                    });
+
+                const viewButton = document.createElement("button");
+                viewButton.textContent = "View File";
+
+                viewButton.onclick = function() {
+                    const url = URL.createObjectURL(blob);
+                    window.open(url, "_blank");
+                };
+
+                const downloadButton = document.createElement("button");
+                downloadButton.textContent = "Download File";
+
+                downloadButton.onclick = function() {
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement("a");
+
+                    link.href = url;
+                    link.download = record.fileName || "medical-document";
+
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+
+                    setTimeout(function() {
+                        URL.revokeObjectURL(url);
+                    }, 1000);
+                };
+
+                item.appendChild(viewButton);
+                item.appendChild(downloadButton);
+            }
+
             list.appendChild(item);
 
         });
 
     });
-}
+                    }
 // SEARCH MEDICAL RECORDS
 document.getElementById("medicalSearch").addEventListener("input", function() {
 

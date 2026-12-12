@@ -373,6 +373,55 @@
     </section>
 
 </section>
+    <section id="medicalSection" class="app-section" hidden>
+
+    <section class="panel">
+        <h2>Medical Records</h2>
+
+        <form id="medicalForm">
+
+            <input type="hidden" id="medicalId">
+
+            <label for="medicalName">Medical Document Name</label>
+            <input type="text" id="medicalName" required
+                placeholder="e.g. PEME, Medical Certificate, Vaccination">
+
+            <label for="medicalNumber">Certificate / Reference Number</label>
+            <input type="text" id="medicalNumber">
+
+            <label for="medicalIssueDate">Issue Date</label>
+            <input type="date" id="medicalIssueDate">
+
+            <label for="medicalExpirationDate">Expiration Date</label>
+            <input type="date" id="medicalExpirationDate">
+
+            <label for="medicalFile">Upload Medical Document</label>
+            <input type="file" id="medicalFile"
+                accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/*">
+
+            <p class="file-note">
+                Accepted formats: PDF, JPG, PNG. Maximum 10 MB.
+            </p>
+
+            <button type="submit" id="saveMedicalButton">
+                Save Medical Record
+            </button>
+
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2>Medical Records List</h2>
+
+        <input type="search" id="medicalSearch"
+            placeholder="Search medical record...">
+
+        <div id="medicalList">
+            <p>No medical records yet.</p>
+        </div>
+    </section>
+
+    </section>
 </main>
 
 <script src="app.js"></script>

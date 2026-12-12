@@ -108,113 +108,101 @@
         </div>
 
     </section>
-     <section id="trainingSection" class="app-section" hidden>
-        <button
-    type="button"
-    class="nav-button"
-    data-section="dashboardSection">
-    ← Back to Dashboard
-        </button>
+     
+<section id="trainingSection" class="app-section" hidden>
 
-        <h2 id="formTitle">Add New Training</h2>
+    <button type="button" class="nav-button"
+        data-section="dashboardSection">
+        ← Back to Dashboard
+    </button>
 
-        <form id="trainingForm">
+    <h2 id="formTitle">Add New Training</h2>
 
-            <input type="hidden" id="trainingId">
+    <form id="trainingForm">
 
-            <label for="trainingName">Training Name</label>
-            <input type="text" id="trainingName" required>
+        <input type="hidden" id="trainingId">
 
-            <label for="category">Category</label>
-            <input type="text" id="category">
+        <label for="trainingName">Training Name</label>
+        <input type="text" id="trainingName" required>
 
-            <label for="center">Training Center</label>
-            <input type="text" id="center">
+        <label for="category">Category</label>
+        <input type="text" id="category">
 
-            <label for="certificateNumber">Certificate Number</label>
-            <input type="text" id="certificateNumber">
+        <label for="center">Training Center</label>
+        <input type="text" id="center">
 
-            <label for="issueDate">Issue Date</label>
-            <input type="date" id="issueDate">
+        <label for="certificateNumber">Certificate Number</label>
+        <input type="text" id="certificateNumber">
 
-            <label for="expirationDate">Expiration Date</label>
-            <input type="date" id="expirationDate">
+        <label for="issueDate">Issue Date</label>
+        <input type="date" id="issueDate">
+
+        <label for="expirationDate">Expiration Date</label>
+        <input type="date" id="expirationDate">
+
+        <div class="file-note">
+            <input type="checkbox" id="expirationNA">
+            <label for="expirationNA">No Expiration Date (N/A)</label>
+        </div>
+
+        <label for="copRequired">COP Requirement</label>
+        <select id="copRequired">
+            <option value="Not Required">Not Required</option>
+            <option value="Required">Required</option>
+        </select>
+
+        <div id="copFields" hidden>
+
+            <h3>Certificate of Proficiency (COP)</h3>
+
+            <label for="copStatus">COP Status</label>
+            <select id="copStatus">
+                <option value="Pending">Pending</option>
+                <option value="Received">Received</option>
+            </select>
+
+            <label for="copCertificateNumber">COP Certificate Number</label>
+            <input type="text" id="copCertificateNumber">
+
+            <label for="copIssueDate">COP Issue Date</label>
+            <input type="date" id="copIssueDate">
+
+            <label for="copExpirationDate">COP Expiration Date</label>
+            <input type="date" id="copExpirationDate">
 
             <div class="file-note">
-                <input type="checkbox" id="expirationNA">
-                <label for="expirationNA">No Expiration Date (N/A)</label>
+                <input type="checkbox" id="copExpirationNA">
+                <label for="copExpirationNA">COP has No Expiration Date (N/A)</label>
             </div>
 
-            
-<label for="copRequired">COP Requirement</label>
-<select id="copRequired">
-    <option value="Not Required">Not Required</option>
-    <option value="Required">Required</option>
-</select>
-
-<div id="copFields" hidden>
-
-    <h3>Certificate of Proficiency (COP)</h3>
-
-    <label for="copStatus">COP Status</label>
-    <select id="copStatus">
-        <option value="Pending">Pending</option>
-        <option value="Received">Received</option>
-    </select>
-
-    <label for="copCertificateNumber">COP Certificate Number</label>
-    <input type="text" id="copCertificateNumber">
-
-    <label for="copIssueDate">COP Issue Date</label>
-    <input type="date" id="copIssueDate">
-
-    <label for="copExpirationDate">COP Expiration Date</label>
-    <input type="date" id="copExpirationDate">
-
-    <div class="file-note">
-        <input type="checkbox" id="copExpirationNA">
-        <label for="copExpirationNA">COP has No Expiration Date (N/A)</label>
-    </div>
-
-    <label for="copCertificateFile">Upload COP Certificate (PDF or Image)</label>
-    <input
-        type="file"
-        id="copCertificateFile"
-        accept=".pdf,.jpg,.jpeg,.png,image/*,application/pdf"
-    >
-
-    <p class="file-note">
-        Accepted formats: PDF, JPG, PNG. Maximum 10 MB.
-    </p>
-
-</div>
-            
-
-            <label for="certificateFile">Upload Certificate (PDF or Image)</label>
-            <input
-                type="file"
-                id="certificateFile"
-                accept=".pdf,.jpg,.jpeg,.png,image/*,application/pdf"
-            >
+            <label for="copCertificateFile">Upload COP Certificate (PDF or Image)</label>
+            <input type="file" id="copCertificateFile"
+                accept=".pdf,.jpg,.jpeg,.png,image/*,application/pdf">
 
             <p class="file-note">
                 Accepted formats: PDF, JPG, PNG. Maximum 10 MB.
             </p>
 
-            <button type="submit" id="saveButton">Save Record</button>
-            <button type="button" id="cancelEdit" hidden>Cancel Edit</button>
+        </div>
 
-        </form>
-    
+        <label for="certificateFile">Upload Certificate (PDF or Image)</label>
+        <input type="file" id="certificateFile"
+            accept=".pdf,.jpg,.jpeg,.png,image/*,application/pdf">
+
+        <p class="file-note">
+            Accepted formats: PDF, JPG, PNG. Maximum 10 MB.
+        </p>
+
+        <button type="submit" id="saveButton">Save Record</button>
+        <button type="button" id="cancelEdit" hidden>Cancel Edit</button>
+
+    </form>
 
     <section class="panel">
         <h2>Training Records</h2>
 
-        <input
-            type="search"
-            id="searchInput"
-            placeholder="Search training or certificate..."
-        >
+        <input type="search" id="searchInput"
+            placeholder="Search training or certificate...">
 
         <select id="statusFilter">
             <option value="All">All Status</option>
@@ -235,10 +223,8 @@
             <p class="empty-message">No renewal history yet.</p>
         </div>
     </section>
-     
 
     <section class="panel">
-
         <h2>Backup & Restore</h2>
 
         <p class="backup-description">
@@ -253,11 +239,8 @@
             Restore Backup File
         </label>
 
-        <input
-            type="file"
-            id="importBackup"
-            accept=".json,application/json"
-        >
+        <input type="file" id="importBackup"
+            accept=".json,application/json">
 
         <p class="file-note">
             Backup includes training records, renewal history,
@@ -268,32 +251,24 @@
 
             <h3>Backup Data</h3>
 
-            <textarea
-                id="backupOutput"
-                rows="12"
-                readonly
+            <textarea id="backupOutput" rows="12" readonly
                 style="width:100%;box-sizing:border-box;font-size:12px;"
-                placeholder="Your backup data will appear here."
-            ></textarea>
+                placeholder="Your backup data will appear here."></textarea>
 
             <button type="button" id="saveBackup">
                 Save Backup File
             </button>
 
-            <button
-                type="button"
-                onclick="document.getElementById('backupOutput').select(); alert('Select all, then Copy.')"
-            >
+            <button type="button"
+                onclick="document.getElementById('backupOutput').select(); alert('Select all, then Copy.')">
                 Select Backup Text
             </button>
 
         </div>
-
     </section>
 
- </section>
+                </section>
     
-
 <section id="documentSection" class="app-section" hidden>
 
     <button

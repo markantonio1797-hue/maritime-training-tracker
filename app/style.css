@@ -780,7 +780,7 @@ button:active {
 ===================================== */
 
 #medicalSection > .panel {
-    background: linear-gradient(145deg, #351b25, #10121f);
+    background: linear-gradient(145deg, #142b43, #0b192b);
     border-top: 3px solid #e63946;
 }
 
@@ -798,6 +798,7 @@ button:active {
 #medicalSection #medicalFile {
     border: 1px dashed #e63946 !important;
 }
+
 
 /* =====================================
    FILE STORAGE / ARCHIVE

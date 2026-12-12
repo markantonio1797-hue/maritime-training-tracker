@@ -806,7 +806,7 @@ public void shareText(final String text) {
                 if (Build.VERSION.SDK_INT >= 29) {
                     ContentValues cv = new ContentValues();
                     cv.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
-                    cv.put(MediaStore.MediaColumns.MIME_TYPE, "text/plain");
+                    cv.put(MediaStore.MediaColumns.MIME_TYPE, "application/json");
                     cv.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
                     // Avoid referencing the API 29 MediaStore.Downloads class on older devices.
                     Uri collection = Uri.parse("content://media/external/downloads");

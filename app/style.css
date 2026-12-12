@@ -662,3 +662,90 @@ button:active {
 .app-section[hidden] {
     display: none !important;
 }  
+/* MAIN DASHBOARD MENU */
+
+.section-navigation {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin: 20px 0 25px;
+    overflow: visible;
+}
+
+.nav-button {
+    min-height: 155px;
+    padding: 18px 12px !important;
+    border-radius: 18px !important;
+    background: linear-gradient(145deg, #1b3856, #101c30) !important;
+    border: 1px solid #ffffff25 !important;
+    color: var(--white) !important;
+    font-size: 15px !important;
+    font-weight: 800 !important;
+    text-align: left;
+    white-space: normal;
+    box-shadow: 0 8px 22px #0006;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+}
+
+.nav-button:active {
+    transform: scale(.96);
+}
+
+.nav-button.active {
+    border: 2px solid var(--gold) !important;
+    background: linear-gradient(145deg, #294e6d, #14243b) !important;
+}
+
+.nav-button:first-child {
+    border-top: 3px solid #39aaff !important;
+}
+
+.nav-button:nth-child(2) {
+    border-top: 3px solid #35d9ee !important;
+}
+
+.nav-button:nth-child(3) {
+    border-top: 3px solid #31d69a !important;
+}
+
+.nav-button:nth-child(4) {
+    border-top: 3px solid var(--gold) !important;
+}
+
+/* SECTION CONTENT */
+
+.app-section {
+    width: 100%;
+    animation: sectionFade .25s ease;
+}
+
+@keyframes sectionFade {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* LARGE RECORD PANELS */
+
+.app-section .panel {
+    padding: 22px;
+    border-radius: 18px;
+}
+
+/* MOBILE */
+
+@media (max-width: 380px) {
+    .nav-button {
+        min-height: 135px;
+        font-size: 13px !important;
+        padding: 14px 10px !important;
+    }
+}

@@ -990,6 +990,11 @@ function displayMedicalRecords() {
     const list = document.getElementById("medicalList");
 
     getAll(MEDICAL_STORE, function(records) {
+                const medicalCount = $("medicalCount");
+
+        if (medicalCount) {
+            medicalCount.textContent = records.length;
+        }
 
         list.innerHTML = "";
 

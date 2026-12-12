@@ -770,37 +770,81 @@ function dataURLToBlob(data) {
 
     return new Blob([bytes], { type: mime });
 }
+// CONVERT RECORD ATTACHMENTS FOR BACKUP
+async function encodeRecords(records, fileFields) {
+    return Promise.all(records.map(async function(record) {
+        const copy = { ...record };
 
-async function createBackup() {
-    const trainings = await new Promise(resolve =>
-        getAll(STORE_NAME, resolve)
-    );
+        for (const field of fileFields) {
+            if (copy[field] instanceof Blob) {
+                copy[field] = await blobToDataURL(copy[field]);
+            } else if (!copy[field]) {
+                copy[field] = null;
+            }
+        }
 
-    const history = await new Promise(resolve =>
-        getAll(HISTORY_STORE, resolve)
-    );
-
-    const copies = await Promise.all(trainings.map(async function(r) {
-        const copy = { ...r };
-        copy.certificateFile = r.certificateFile
-            ? await blobToDataURL(r.certificateFile)
-            : null;
-        
-         
-copy.copCertificateFile = r.copCertificateFile
-    ? await blobToDataURL(r.copCertificateFile)
-    : null;
-        
-        
         return copy;
     }));
+}
+
+// RESTORE RECORD ATTACHMENTS
+function decodeRecords(records, fileFields) {
+    return records.map(function(record) {
+        const copy = { ...record };
+
+        for (const field of fileFields) {
+            if (
+                typeof copy[field] === "string" &&
+                copy[field].startsWith("data:")
+            ) {
+                copy[field] = dataURLToBlob(copy[field]);
+            } else if (typeof copy[field] === "string") {
+                copy[field] = null;
+            }
+        }
+
+        return copy;
+    });
+}
+
+async function createBackup() {
+async function createBackup() {
+
+    const [trainings, history, documents, medical] =
+        await Promise.all([
+            new Promise(resolve => getAll(STORE_NAME, resolve)),
+            new Promise(resolve => getAll(HISTORY_STORE, resolve)),
+            new Promise(resolve => getAll(DOCUMENT_STORE, resolve)),
+            new Promise(resolve => getAll(MEDICAL_STORE, resolve))
+        ]);
+
+    const trainingCopies = await encodeRecords(
+        trainings,
+        ["certificateFile", "copCertificateFile"]
+    );
+
+    const documentCopies = await encodeRecords(
+        documents,
+        ["file"]
+    );
+
+    const medicalCopies = await encodeRecords(
+        medical,
+        ["file"]
+    );
 
     return JSON.stringify({
+
         appName: "MARITIME TRAINING TRACKER PRO",
-        backupVersion: 2,
-        trainings: copies,
+        backupVersion: 3,
+
+        trainings: trainingCopies,
         renewalHistory: history,
+        documents: documentCopies,
+        medical: medicalCopies,
+
         exportedAt: new Date().toISOString()
+
     }, null, 2);
 }
 
@@ -843,10 +887,12 @@ $("saveBackup").addEventListener("click", function() {
 });
 
 $("importBackup").addEventListener("change", async function() {
+
     const file = this.files[0];
     if (!file) return;
 
     try {
+
         if (file.size > 100 * 1024 * 1024) {
             throw new Error("Maximum backup size is 100 MB.");
         }
@@ -861,49 +907,111 @@ $("importBackup").addEventListener("change", async function() {
             throw new Error("Invalid backup file.");
         }
 
-        const records = backup.trainings.map(function(r) {
-            const copy = { ...r };
+        if (
+            (backup.documents !== undefined &&
+             !Array.isArray(backup.documents)) ||
+            (backup.medical !== undefined &&
+             !Array.isArray(backup.medical))
+        ) {
+            throw new Error("Invalid document or medical records.");
+        }
 
-            if (typeof copy.certificateFile === "string") {
-                copy.certificateFile = dataURLToBlob(copy.certificateFile);
-            } else {
-                copy.certificateFile = null;
-            }
-            if (typeof copy.copCertificateFile === "string") {
-    copy.copCertificateFile = dataURLToBlob(copy.copCertificateFile);
-} else {
-    copy.copCertificateFile = null;
-            }
-
-            return copy;
-        });
-
-        const tx = db.transaction(
-            [STORE_NAME, HISTORY_STORE],
-            "readwrite"
+        const trainingRecords = decodeRecords(
+            backup.trainings,
+            ["certificateFile", "copCertificateFile"]
         );
 
-        const store = tx.objectStore(STORE_NAME);
+        const documentRecords = Array.isArray(backup.documents)
+            ? decodeRecords(backup.documents, ["file"])
+            : null;
+
+        const medicalRecords = Array.isArray(backup.medical)
+            ? decodeRecords(backup.medical, ["file"])
+            : null;
+
+        const stores = [
+            STORE_NAME,
+            HISTORY_STORE
+        ];
+
+        if (documentRecords !== null) {
+            stores.push(DOCUMENT_STORE);
+        }
+
+        if (medicalRecords !== null) {
+            stores.push(MEDICAL_STORE);
+        }
+
+        const tx = db.transaction(stores, "readwrite");
+
+        const trainingStore = tx.objectStore(STORE_NAME);
         const historyStore = tx.objectStore(HISTORY_STORE);
 
-        store.clear();
+        trainingStore.clear();
         historyStore.clear();
 
-        records.forEach(r => store.put(r));
-        backup.renewalHistory.forEach(r => historyStore.put(r));
+        trainingRecords.forEach(function(record) {
+            trainingStore.put(record);
+        });
+
+        backup.renewalHistory.forEach(function(record) {
+            historyStore.put(record);
+        });
+
+        if (documentRecords !== null) {
+
+            const documentStore = tx.objectStore(DOCUMENT_STORE);
+
+            documentStore.clear();
+
+            documentRecords.forEach(function(record) {
+                documentStore.put(record);
+            });
+        }
+
+        if (medicalRecords !== null) {
+
+            const medicalStore = tx.objectStore(MEDICAL_STORE);
+
+            medicalStore.clear();
+
+            medicalRecords.forEach(function(record) {
+                medicalStore.put(record);
+            });
+        }
 
         tx.oncomplete = function() {
+
             displayTrainings();
             displayRenewalHistory();
-            alert("Backup restored successfully!");
+
+            if (documentRecords !== null) {
+                displayDocuments();
+            }
+
+            if (medicalRecords !== null) {
+                displayMedicalRecords();
+            }
+
+            alert("Complete backup restored successfully!");
         };
 
-        tx.onerror = () => alert("Unable to restore backup.");
+        tx.onerror = function() {
+            alert("Unable to restore backup.");
+        };
+
+        tx.onabort = function() {
+            alert("Restore operation was cancelled.");
+        };
+
     } catch (error) {
+
         alert("Restore error: " + error.message);
+
     }
 
     this.value = "";
+
 });
 
 // SECTION NAVIGATION

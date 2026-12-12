@@ -622,28 +622,23 @@ $("exportBackup").addEventListener("click", async function() {
 });
 
 
+
 $("saveBackup").addEventListener("click", function() {
     const text = $("backupOutput").value;
+
     if (!text) {
         alert("Generate backup first.");
         return;
     }
 
     if (window.Native && typeof Native.shareText === "function") {
-        Native.shareText(text);
+        try {
+            Native.shareText(text);
+        } catch (error) {
+            alert("Unable to open Android share menu: " + error.message);
+        }
     } else {
-        const blob = new Blob([text], {
-            type: "application/json"
-        });
-
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-
-        link.href = url;
-        link.download = "Maritime-Training-Backup.json";
-        link.click();
-
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        alert("Native Android sharing is unavailable.");
     }
 });
 

@@ -2,6 +2,8 @@
 const DB_NAME = "MaritimeTrainingDB_V2";
 const STORE_NAME = "trainings";
 const HISTORY_STORE = "renewalHistory";
+const DOCUMENT_STORE = "documents";
+const MEDICAL_STORE = "medical";
 
 let db;
 

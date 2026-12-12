@@ -754,3 +754,20 @@ button:active {
 .dashboard.app-section.active {
     display: grid;
 }
+/* FIX SECTION VISIBILITY */
+
+.app-section[hidden] {
+    display: none !important;
+}
+
+/* ACTIVE SECTION */
+
+.app-section.active {
+    display: block;
+}
+
+/* DASHBOARD LAYOUT */
+
+.dashboard.app-section.active {
+    display: grid;
+}

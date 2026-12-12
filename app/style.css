@@ -623,4 +623,42 @@ button:active {
         font-size: 32px;
     }
     }
-        
+
+      /* SECTION NAVIGATION */
+
+.section-navigation {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 10px 0;
+    margin-bottom: 15px;
+}
+
+.nav-button {
+    flex: 0 0 auto;
+    padding: 12px 16px;
+    border: 1px solid #294761;
+    border-radius: 10px;
+    background: #142b40;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.nav-button.active {
+    background: #1769aa;
+    border-color: #39a9ff;
+}
+
+.app-section {
+    display: none;
+}
+
+.app-section.active {
+    display: block;
+}
+
+.app-section[hidden] {
+    display: none !important;
+}  

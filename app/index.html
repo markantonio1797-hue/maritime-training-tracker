@@ -284,7 +284,95 @@
 
         </div>
     </section>
+<section id="documentSection" class="app-section" hidden>
 
+    <section class="panel">
+        <h2>Document / ID</h2>
+        <p>Manage your personal maritime documents and identification.</p>
+
+        <form id="documentForm">
+
+            <input type="hidden" id="documentId">
+
+            <label for="documentName">Document Name</label>
+            <input type="text" id="documentName" required
+                placeholder="e.g. Seaman's Book, Passport">
+
+            <label for="documentNumber">Document / ID Number</label>
+            <input type="text" id="documentNumber">
+
+            <label for="documentIssueDate">Issue Date</label>
+            <input type="date" id="documentIssueDate">
+
+            <label for="documentExpirationDate">Expiration Date</label>
+            <input type="date" id="documentExpirationDate">
+
+            <label for="documentFile">Upload Document</label>
+            <input type="file" id="documentFile"
+                accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/*">
+
+            <p class="file-note">Accepted formats: PDF, JPG, PNG. Maximum 10 MB.</p>
+
+            <button type="submit" id="saveDocumentButton">Save Document</button>
+
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2>Document / ID Records</h2>
+        <input type="search" id="documentSearch"
+            placeholder="Search document or ID...">
+
+        <div id="documentList">
+            <p>No document records yet.</p>
+        </div>
+    </section>
+
+<section id="documentSection" class="app-section" hidden>
+
+    <section class="panel">
+        <h2>Document / ID</h2>
+        <p>Manage your personal maritime documents and identification.</p>
+
+        <form id="documentForm">
+
+            <input type="hidden" id="documentId">
+
+            <label for="documentName">Document Name</label>
+            <input type="text" id="documentName" required
+                placeholder="e.g. Seaman's Book, Passport">
+
+            <label for="documentNumber">Document / ID Number</label>
+            <input type="text" id="documentNumber">
+
+            <label for="documentIssueDate">Issue Date</label>
+            <input type="date" id="documentIssueDate">
+
+            <label for="documentExpirationDate">Expiration Date</label>
+            <input type="date" id="documentExpirationDate">
+
+            <label for="documentFile">Upload Document</label>
+            <input type="file" id="documentFile"
+                accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/*">
+
+            <p class="file-note">Accepted formats: PDF, JPG, PNG. Maximum 10 MB.</p>
+
+            <button type="submit" id="saveDocumentButton">Save Document</button>
+
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2>Document / ID Records</h2>
+        <input type="search" id="documentSearch"
+            placeholder="Search document or ID...">
+
+        <div id="documentList">
+            <p>No document records yet.</p>
+        </div>
+    </section>
+
+</section>
 </main>
 
 <script src="app.js"></script>

@@ -91,115 +91,7 @@ function toggleCOPFields() {
 $("copRequired").addEventListener("change", toggleCOPFields);
 
 toggleCOPFields();
-.addEventListener("submit", function(event) {
-    event.preventDefault();
-    alert("SAVE BUTTON EVENT WORKING");
 
-    const name = $("trainingName").value.trim();
-    const selectedFile = certificateFile.files[0];
-    const selectedCOPFile = $("copCertificateFile").files[0];
-    const copRequired = $("copRequired").value === "Required";
-    const copExpirationNA = $("copExpirationNA").checked;
-    const copExpirationDate = copExpirationNA
-    ? ""
-    : $("copExpirationDate").value;
-    const expirationNA = $("expirationNA")?.checked || false;
-    const expirationDate = expirationNA ? "" : $("expirationDate").value;
-
-    if (!name) {
-        alert("Please enter Training Name.");
-        return;
-    }
-
-    if (!expirationNA && !expirationDate) {
-        alert("Enter an expiration date or select N/A.");
-        return;
-    }
-
-    
-function toggleCOPFields() {
-
-    if (selectedFile) {
-        const allowed =
-            selectedFile.type === "application/pdf" ||
-            selectedFile.type.startsWith("image/");
-
-        if (!allowed) {
-            alert("Please select a PDF or image.");
-            return;
-        }
-
-        if (selectedFile.size > 10 * 1024 * 1024) {
-            alert("Maximum file size is 10 MB.");
-            return;
-        }
-    }
-    
-if (copRequired && selectedCOPFile) {
-    const allowed =
-        selectedCOPFile.type === "application/pdf" ||
-        selectedCOPFile.type.startsWith("image/");
-
-    if (!allowed) {
-        alert("Please select a valid COP PDF or image.");
-        return;
-    }
-
-    if (selectedCOPFile.size > 10 * 1024 * 1024) {
-        alert("COP certificate maximum file size is 10 MB.");
-        return;
-    }
-}
-    
-
-    const idValue = $("trainingId").value;
-
-    getAll(STORE_NAME, function(records) {
-        const previous = idValue
-            ? records.find(r => r.id === Number(idValue))
-            : null;
-
-        const record = {
-            trainingName: name,
-            category: $("category").value.trim(),
-            center: $("center").value.trim(),
-            certificateNumber: $("certificateNumber").value.trim(),
-            issueDate: $("issueDate").value,
-            expirationDate: expirationDate,
-            copRequired: copRequired,
-copStatus: copRequired ? $("copStatus").value : "Not Required",
-copCertificateNumber: copRequired
-    ? $("copCertificateNumber").value.trim()
-    : "",
-copIssueDate: copRequired ? $("copIssueDate").value : "",
-copExpirationDate: copRequired ? copExpirationDate : "",
-copCertificateFile: copRequired
-    ? (previous?.copCertificateFile || null)
-    : null,
-copFileName: copRequired ? (previous?.copFileName || "") : "",
-copFileType: copRequired ? (previous?.copFileType || "") : "",
-copExpirationNA: copRequired ? copExpirationNA : false,
-            certificateFile: previous?.certificateFile || null,
-            fileName: previous?.fileName || "",
-            fileType: previous?.fileType || ""
-        };
-
-        if (previous) record.id = previous.id;
-
-        if (selectedFile) {
-            record.certificateFile = selectedFile;
-            record.fileName = selectedFile.name;
-            record.fileType = selectedFile.type;
-        }
-        
-         if (copRequired && selectedCOPFile) {
-         record.copCertificateFile = selectedCOPFile;
-         record.copFileName = selectedCOPFile.name;
-         record.copFileType = selectedCOPFile.type;
-        }
-        
-
-        
 form.addEventListener("submit", function(event) {
     event.preventDefault();
 
@@ -214,11 +106,12 @@ form.addEventListener("submit", function(event) {
 
     const copRequired = $("copRequired").value === "Required";
     const copExpirationNA = $("copExpirationNA").checked;
+
     const copExpirationDate = copExpirationNA
         ? ""
         : $("copExpirationDate").value;
 
-    const expirationNA = $("expirationNA")?.checked || false;
+    const expirationNA = $("expirationNA").checked;
     const expirationDate = expirationNA
         ? ""
         : $("expirationDate").value;
@@ -233,13 +126,18 @@ form.addEventListener("submit", function(event) {
         return;
     }
 
+    if (copRequired && !copExpirationNA && !copExpirationDate) {
+        alert("Enter COP expiration date or select N/A.");
+        return;
+    }
+
     if (selectedFile) {
         const allowed =
             selectedFile.type === "application/pdf" ||
             selectedFile.type.startsWith("image/");
 
         if (!allowed || selectedFile.size > 10 * 1024 * 1024) {
-            alert("Training certificate must be a PDF or image up to 10 MB.");
+            alert("Training certificate must be PDF or image up to 10 MB.");
             return;
         }
     }
@@ -250,7 +148,7 @@ form.addEventListener("submit", function(event) {
             selectedCOPFile.type.startsWith("image/");
 
         if (!allowed || selectedCOPFile.size > 10 * 1024 * 1024) {
-            alert("COP certificate must be a PDF or image up to 10 MB.");
+            alert("COP certificate must be PDF or image up to 10 MB.");
             return;
         }
     }
@@ -363,8 +261,8 @@ form.addEventListener("submit", function(event) {
         };
     });
 });
+                
         
-
 function displayTrainings() {
     if (!db) return;
 

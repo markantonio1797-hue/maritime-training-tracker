@@ -624,45 +624,12 @@ button:active {
     }
     }
 
-      /* SECTION NAVIGATION */
 
-.section-navigation {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    padding: 10px 0;
-    margin-bottom: 15px;
-}
+/* =================================
+   SECTION NAVIGATION
+================================= */
 
-.nav-button {
-    flex: 0 0 auto;
-    padding: 12px 16px;
-    border: 1px solid #294761;
-    border-radius: 10px;
-    background: #142b40;
-    color: #ffffff;
-    font-size: 13px;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.nav-button.active {
-    background: #1769aa;
-    border-color: #39a9ff;
-}
-
-.app-section {
-    display: none;
-}
-
-.app-section.active {
-    display: block;
-}
-
-.app-section[hidden] {
-    display: none !important;
-}  
-/* MAIN DASHBOARD MENU */
+/* DASHBOARD MENU */
 
 .section-navigation {
     display: grid;
@@ -672,8 +639,8 @@ button:active {
     overflow: visible;
 }
 
-.nav-button {
-    min-height: 155px;
+.section-navigation .nav-button {
+    min-height: 145px;
     padding: 18px 12px !important;
     border-radius: 18px !important;
     background: linear-gradient(145deg, #1b3856, #101c30) !important;
@@ -687,40 +654,70 @@ button:active {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 10px;
 }
 
-.nav-button:active {
-    transform: scale(.96);
-}
-
-.nav-button.active {
-    border: 2px solid var(--gold) !important;
-    background: linear-gradient(145deg, #294e6d, #14243b) !important;
-}
-
-.nav-button:first-child {
+.section-navigation .nav-button:nth-child(1) {
     border-top: 3px solid #39aaff !important;
 }
 
-.nav-button:nth-child(2) {
+.section-navigation .nav-button:nth-child(2) {
     border-top: 3px solid #35d9ee !important;
 }
 
-.nav-button:nth-child(3) {
+.section-navigation .nav-button:nth-child(3) {
     border-top: 3px solid #31d69a !important;
 }
 
-.nav-button:nth-child(4) {
+.section-navigation .nav-button:nth-child(4) {
     border-top: 3px solid var(--gold) !important;
 }
 
-/* SECTION CONTENT */
+/* BACK TO DASHBOARD BUTTON */
+
+.app-section > .nav-button {
+    display: block;
+    width: 100%;
+    min-height: auto;
+    margin-bottom: 18px;
+    padding: 13px 16px !important;
+    border-radius: 10px !important;
+    background: linear-gradient(135deg, #b88b3e, #f5c66a) !important;
+    color: #101a29 !important;
+    font-size: 14px !important;
+    text-align: center;
+}
+
+/* SECTION VISIBILITY */
 
 .app-section {
     width: 100%;
     animation: sectionFade .25s ease;
 }
+
+.app-section[hidden] {
+    display: none !important;
+}
+
+.app-section.active:not(.dashboard) {
+    display: block;
+}
+
+/* DASHBOARD GRID */
+
+.dashboard.app-section.active {
+    display: grid;
+}
+
+/* CONSISTENT SECTION PANELS */
+
+.app-section .panel {
+    width: 100%;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 18px;
+}
+
+/* SECTION ANIMATION */
 
 @keyframes sectionFade {
     from {
@@ -733,41 +730,20 @@ button:active {
     }
 }
 
-/* LARGE RECORD PANELS */
-
-.app-section .panel {
-    padding: 22px;
-    border-radius: 18px;
-}
-
-/* MOBILE */
+/* MOBILE LAYOUT */
 
 @media (max-width: 380px) {
-    .nav-button {
-        min-height: 135px;
-        font-size: 13px !important;
-        padding: 14px 10px !important;
+    .section-navigation {
+        gap: 9px;
     }
-}
-/* RESTORE DASHBOARD ORIGINAL LAYOUT */
 
-.dashboard.app-section.active {
-    display: grid;
-}
-/* FIX SECTION VISIBILITY */
+    .section-navigation .nav-button {
+        min-height: 125px;
+        padding: 14px 10px !important;
+        font-size: 13px !important;
+    }
 
-.app-section[hidden] {
-    display: none !important;
-}
-
-/* ACTIVE SECTION */
-
-.app-section.active {
-    display: block;
-}
-
-/* DASHBOARD LAYOUT */
-
-.dashboard.app-section.active {
-    display: grid;
-}
+    .app-section .panel {
+        padding: 16px;
+    }
+    }

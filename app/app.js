@@ -31,7 +31,7 @@ function getStatus(date) {
     return "Valid";
 }
 
-const request = indexedDB.open(DB_NAME, 1);
+const request = indexedDB.open(DB_NAME, 2);
 
 request.onupgradeneeded = function(event) {
     const database = event.target.result;

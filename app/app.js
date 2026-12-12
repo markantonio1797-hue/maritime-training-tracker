@@ -905,6 +905,7 @@ $("importBackup").addEventListener("change", async function() {
 
     this.value = "";
 });
+
 // SECTION NAVIGATION
 
 document.querySelectorAll(".nav-button").forEach(function(button) {
@@ -913,14 +914,7 @@ document.querySelectorAll(".nav-button").forEach(function(button) {
 
         const targetSection = button.dataset.section;
 
-        // Hide Home Dashboard
-        const dashboard = document.querySelector(".dashboard");
-        const navigation = document.querySelector(".section-navigation");
-
-        if (dashboard) dashboard.hidden = true;
-        if (navigation) navigation.hidden = true;
-
-        // Hide all sections
+        // Hide all app sections
         document.querySelectorAll(".app-section").forEach(function(section) {
             section.hidden = true;
             section.classList.remove("active");
@@ -934,9 +928,15 @@ document.querySelectorAll(".nav-button").forEach(function(button) {
             selectedSection.classList.add("active");
         }
 
+        // Reset navigation button states
+        document.querySelectorAll(".nav-button").forEach(function(navButton) {
+            navButton.classList.remove("active");
+        });
+
     });
 
 });
+
 // SAVE MEDICAL RECORD
 const medicalForm = document.getElementById("medicalForm");
 

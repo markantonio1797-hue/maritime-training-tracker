@@ -70,6 +70,7 @@ request.onsuccess = function(event) {
     displayTrainings();
     displayRenewalHistory();
     displayDocuments();
+    displayMedicalRecords();
 };
 
 request.onerror = function() {

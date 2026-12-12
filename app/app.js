@@ -525,22 +525,33 @@ function displayRenewalHistory() {
     });
 }
 
+
 cancelEdit.addEventListener("click", resetForm);
+
 searchInput.addEventListener("input", displayTrainings);
+
 statusFilter.addEventListener("change", displayTrainings);
 
 if ($("expirationNA")) {
     $("expirationNA").addEventListener("change", function() {
         $("expirationDate").disabled = this.checked;
-        if (this.checked) $("expirationDate").value = "";
+
+        if (this.checked) {
+            $("expirationDate").value = "";
+        }
     });
-    if ($("copExpirationNA")) {
+}
+
+if ($("copExpirationNA")) {
     $("copExpirationNA").addEventListener("change", function() {
         $("copExpirationDate").disabled = this.checked;
-        if (this.checked) $("copExpirationDate").value = "";
+
+        if (this.checked) {
+            $("copExpirationDate").value = "";
+        }
     });
-    }
 }
+
 
 /* BACKUP */
 

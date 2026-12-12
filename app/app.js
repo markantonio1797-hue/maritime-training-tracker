@@ -982,4 +982,48 @@ function displayMedicalRecords() {
 
     });
 }
+// SEARCH MEDICAL RECORDS
+document.getElementById("medicalSearch").addEventListener("input", function() {
+
+    const search = this.value.toLowerCase();
+
+    getAll(MEDICAL_STORE, function(records) {
+
+        const filtered = records.filter(function(record) {
+            return (record.name || "").toLowerCase().includes(search) ||
+                   (record.number || "").toLowerCase().includes(search);
+        });
+
+        const list = document.getElementById("medicalList");
+        list.innerHTML = "";
+
+        if (filtered.length === 0) {
+            list.innerHTML = "<p>No matching medical records found.</p>";
+            return;
+        }
+
+        filtered.forEach(function(record) {
+
+            const item = document.createElement("div");
+            item.className = "panel";
+
+            const title = document.createElement("h3");
+            title.textContent = record.name;
+
+            const number = document.createElement("p");
+            number.textContent = "Reference Number: " + (record.number || "N/A");
+
+            const expiry = document.createElement("p");
+            expiry.textContent = "Expiration Date: " + (record.expirationDate || "N/A");
+
+            item.appendChild(title);
+            item.appendChild(number);
+            item.appendChild(expiry);
+
+            list.appendChild(item);
+        });
+
+    });
+
+});
             

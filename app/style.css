@@ -749,3 +749,8 @@ button:active {
         padding: 14px 10px !important;
     }
 }
+/* RESTORE DASHBOARD ORIGINAL LAYOUT */
+
+.dashboard.app-section.active {
+    display: grid;
+}

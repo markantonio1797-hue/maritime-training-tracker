@@ -49,6 +49,20 @@ request.onupgradeneeded = function(event) {
             autoIncrement: true
         });
     }
+
+    if (!database.objectStoreNames.contains(DOCUMENT_STORE)) {
+        database.createObjectStore(DOCUMENT_STORE, {
+            keyPath: "id",
+            autoIncrement: true
+        });
+    }
+
+    if (!database.objectStoreNames.contains(MEDICAL_STORE)) {
+        database.createObjectStore(MEDICAL_STORE, {
+            keyPath: "id",
+            autoIncrement: true
+        });
+    }
 };
 
 request.onsuccess = function(event) {

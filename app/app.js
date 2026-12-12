@@ -123,6 +123,54 @@ documentForm.addEventListener("submit", async function(event) {
         alert("Unable to save document.");
     };
 });
+// DISPLAY DOCUMENT / ID RECORDS
+function displayDocuments() {
+
+    if (!db) return;
+
+    const list = document.getElementById("documentList");
+
+    getAll(DOCUMENT_STORE, function(records) {
+
+        list.innerHTML = "";
+
+        if (records.length === 0) {
+            list.innerHTML = "<p>No document records yet.</p>";
+            return;
+        }
+
+        records.forEach(function(record) {
+
+            const item = document.createElement("div");
+            item.className = "panel";
+
+            const title = document.createElement("h3");
+            title.textContent = record.name;
+
+            const number = document.createElement("p");
+            number.textContent = "Document Number: " + (record.number || "N/A");
+
+            const issue = document.createElement("p");
+            issue.textContent = "Issue Date: " + (record.issueDate || "N/A");
+
+            const expiry = document.createElement("p");
+            expiry.textContent = "Expiration Date: " + (record.expirationDate || "N/A");
+
+            const fileName = document.createElement("p");
+            fileName.textContent = "Attachment: " + (record.fileName || "No file attached");
+
+            item.appendChild(title);
+            item.appendChild(number);
+            item.appendChild(issue);
+            item.appendChild(expiry);
+            item.appendChild(fileName);
+
+            list.appendChild(item);
+
+        });
+
+    });
+}
 
 function resetForm() {
     form.reset();

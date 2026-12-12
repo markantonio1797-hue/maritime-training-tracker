@@ -889,4 +889,96 @@ document.querySelectorAll(".nav-button").forEach(function(button) {
     });
 
 });
+// SAVE MEDICAL RECORD
+const medicalForm = document.getElementById("medicalForm");
+
+medicalForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    if (!db) {
+        alert("Database is not ready.");
+        return;
+    }
+
+    const file = document.getElementById("medicalFile").files[0];
+
+    if (file && file.size > 10 * 1024 * 1024) {
+        alert("File must not exceed 10 MB.");
+        return;
+    }
+
+    const record = {
+        name: document.getElementById("medicalName").value.trim(),
+        number: document.getElementById("medicalNumber").value.trim(),
+        issueDate: document.getElementById("medicalIssueDate").value,
+        expirationDate: document.getElementById("medicalExpirationDate").value,
+        file: file || null,
+        fileName: file ? file.name : "",
+        fileType: file ? file.type : "",
+        dateAdded: new Date().toISOString()
+    };
+
+    const tx = db.transaction(MEDICAL_STORE, "readwrite");
+
+    tx.objectStore(MEDICAL_STORE).add(record);
+
+    tx.oncomplete = function() {
+        medicalForm.reset();
+        displayMedicalRecords();
+        alert("Medical record saved successfully!");
+    };
+
+    tx.onerror = function() {
+        alert("Unable to save medical record.");
+    };
+});
+
+// DISPLAY MEDICAL RECORDS
+function displayMedicalRecords() {
+
+    if (!db) return;
+
+    const list = document.getElementById("medicalList");
+
+    getAll(MEDICAL_STORE, function(records) {
+
+        list.innerHTML = "";
+
+        if (records.length === 0) {
+            list.innerHTML = "<p>No medical records yet.</p>";
+            return;
+        }
+
+        records.forEach(function(record) {
+
+            const item = document.createElement("div");
+            item.className = "panel";
+
+            const title = document.createElement("h3");
+            title.textContent = record.name;
+
+            const number = document.createElement("p");
+            number.textContent = "Reference Number: " + (record.number || "N/A");
+
+            const issue = document.createElement("p");
+            issue.textContent = "Issue Date: " + (record.issueDate || "N/A");
+
+            const expiry = document.createElement("p");
+            expiry.textContent = "Expiration Date: " + (record.expirationDate || "N/A");
+
+            const attachment = document.createElement("p");
+            attachment.textContent = "Attachment: " + (record.fileName || "No file attached");
+
+            item.appendChild(title);
+            item.appendChild(number);
+            item.appendChild(issue);
+            item.appendChild(expiry);
+            item.appendChild(attachment);
+
+            list.appendChild(item);
+
+        });
+
+    });
+}
             

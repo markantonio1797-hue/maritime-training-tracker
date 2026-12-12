@@ -80,6 +80,49 @@ function getAll(storeName, callback) {
     const req = tx.objectStore(storeName).getAll();
     req.onsuccess = () => callback(req.result);
 }
+// SAVE DOCUMENT / ID
+const documentForm = document.getElementById("documentForm");
+
+documentForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    if (!db) {
+        alert("Database is not ready.");
+        return;
+    }
+
+    const file = document.getElementById("documentFile").files[0];
+
+    if (file && file.size > 10 * 1024 * 1024) {
+        alert("File must not exceed 10 MB.");
+        return;
+    }
+
+    const record = {
+        name: document.getElementById("documentName").value.trim(),
+        number: document.getElementById("documentNumber").value.trim(),
+        issueDate: document.getElementById("documentIssueDate").value,
+        expirationDate: document.getElementById("documentExpirationDate").value,
+        file: file || null,
+        fileName: file ? file.name : "",
+        fileType: file ? file.type : "",
+        dateAdded: new Date().toISOString()
+    };
+
+    const tx = db.transaction(DOCUMENT_STORE, "readwrite");
+
+    tx.objectStore(DOCUMENT_STORE).add(record);
+
+    tx.oncomplete = function() {
+        documentForm.reset();
+        displayDocuments();
+        alert("Document saved successfully!");
+    };
+
+    tx.onerror = function() {
+        alert("Unable to save document.");
+    };
+});
 
 function resetForm() {
     form.reset();

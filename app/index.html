@@ -422,6 +422,34 @@
     </section>
 
     </section>
+    <section id="archiveSection" class="app-section" hidden>
+
+    <section class="panel">
+        <h2>📁 File Storage / Archive</h2>
+
+        <p class="file-note">
+            View and manage active, expired, and renewed documents.
+            Archived files will remain stored until manually deleted.
+        </p>
+
+        <input
+            type="search"
+            id="archiveSearch"
+            placeholder="Search archived documents..."
+        >
+
+        <select id="archiveFilter">
+            <option value="All">All Archived Files</option>
+            <option value="Expired">Expired</option>
+            <option value="Renewed">Renewed</option>
+        </select>
+
+        <div id="archiveList">
+            <p>No archived files yet.</p>
+        </div>
+    </section>
+
+    </section>
 </main>
 
 <script src="app.js"></script>

@@ -747,3 +747,102 @@ button:active {
         padding: 16px;
     }
     }
+
+/* =====================================
+   DOCUMENT / ID - PROFESSIONAL DESIGN
+===================================== */
+
+#documentSection > .panel {
+    background: linear-gradient(145deg, #142b43, #0b192b);
+    border-top: 3px solid #35d9ee;
+}
+
+#documentSection > .panel h2 {
+    color: #35d9ee;
+}
+
+#documentSection #saveDocumentButton {
+    width: 100%;
+    margin-top: 12px;
+    background: linear-gradient(135deg, #167b91, #35d9ee) !important;
+    color: #07111f !important;
+}
+
+#documentSection #documentFile {
+    display: block;
+    min-height: 52px;
+    border: 1px dashed #35d9ee !important;
+    padding: 12px !important;
+}
+
+/* =====================================
+   MEDICAL - PROFESSIONAL DESIGN
+===================================== */
+
+#medicalSection > .panel {
+    background: linear-gradient(145deg, #14352f, #0b192b);
+    border-top: 3px solid #31d69a;
+}
+
+#medicalSection > .panel h2 {
+    color: #31d69a;
+}
+
+#medicalSection #saveMedicalButton {
+    width: 100%;
+    margin-top: 12px;
+    background: linear-gradient(135deg, #16865f, #31d69a) !important;
+    color: #07111f !important;
+}
+
+#medicalSection #medicalFile {
+    display: block;
+    min-height: 52px;
+    border: 1px dashed #31d69a !important;
+    padding: 12px !important;
+}
+
+/* =====================================
+   FILE STORAGE / ARCHIVE
+===================================== */
+
+#archiveSection > .panel {
+    background: linear-gradient(145deg, #302943, #101a2b);
+    border-top: 3px solid var(--gold);
+}
+
+#archiveSection > .panel h2 {
+    color: var(--gold);
+}
+
+#archiveSection #archiveSearch,
+#archiveSection #archiveFilter {
+    margin-bottom: 12px;
+}
+
+/* =====================================
+   CONSISTENT FORM DESIGN
+===================================== */
+
+#documentSection input,
+#documentSection select,
+#medicalSection input,
+#medicalSection select,
+#archiveSection input,
+#archiveSection select {
+    border-radius: 12px !important;
+}
+
+#documentSection form,
+#medicalSection form {
+    margin-top: 12px;
+}
+
+/* SECTION HEADINGS */
+
+#documentSection > h2,
+#medicalSection > h2,
+#archiveSection > h2 {
+    color: var(--gold);
+    margin-bottom: 16px;
+}

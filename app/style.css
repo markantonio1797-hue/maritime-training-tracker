@@ -780,26 +780,23 @@ button:active {
 ===================================== */
 
 #medicalSection > .panel {
-    background: linear-gradient(145deg, #14352f, #0b192b);
-    border-top: 3px solid #31d69a;
+    background: linear-gradient(145deg, #351b25, #10121f);
+    border-top: 3px solid #e63946;
 }
 
 #medicalSection > .panel h2 {
-    color: #31d69a;
+    color: #ff6875;
 }
 
 #medicalSection #saveMedicalButton {
     width: 100%;
     margin-top: 12px;
-    background: linear-gradient(135deg, #16865f, #31d69a) !important;
-    color: #07111f !important;
+    background: linear-gradient(135deg, #a51d32, #e63946) !important;
+    color: #ffffff !important;
 }
 
 #medicalSection #medicalFile {
-    display: block;
-    min-height: 52px;
-    border: 1px dashed #31d69a !important;
-    padding: 12px !important;
+    border: 1px dashed #e63946 !important;
 }
 
 /* =====================================

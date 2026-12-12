@@ -621,19 +621,30 @@ $("exportBackup").addEventListener("click", async function() {
     }
 });
 
+
 $("saveBackup").addEventListener("click", function() {
     const text = $("backupOutput").value;
-    if (!text) return;
+    if (!text) {
+        alert("Generate backup first.");
+        return;
+    }
 
-    const blob = new Blob([text], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
+    if (window.Native && typeof Native.shareText === "function") {
+        Native.shareText(text);
+    } else {
+        const blob = new Blob([text], {
+            type: "application/json"
+        });
 
-    link.href = url;
-    link.download = "Maritime-Training-Backup.json";
-    link.click();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
 
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+        link.href = url;
+        link.download = "Maritime-Training-Backup.json";
+        link.click();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
 });
 
 $("importBackup").addEventListener("change", async function() {

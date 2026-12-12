@@ -671,19 +671,6 @@ protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         }
 
         @JavascriptInterface
-        public void shareText(final String text) {
-            runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    Intent i = new Intent(Intent.ACTION_SEND);
-                    i.setType("text/plain");
-                    i.putExtra(Intent.EXTRA_TEXT, text);
-                    startActivity(Intent.createChooser(i, "Share via"));
-                }
-            });
-        }
-
-        @JavascriptInterface
         public void openUrl(final String url) {
             runOnUiThread(new Runnable() {
                 @Override

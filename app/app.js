@@ -126,6 +126,7 @@ documentForm.addEventListener("submit", async function(event) {
     };
 });
 // DISPLAY DOCUMENT / ID RECORDS
+// DISPLAY DOCUMENT / ID RECORDS
 function displayDocuments() {
 
     if (!db) return;
@@ -166,6 +167,47 @@ function displayDocuments() {
             item.appendChild(issue);
             item.appendChild(expiry);
             item.appendChild(fileName);
+
+            if (record.file) {
+
+                const viewButton = document.createElement("button");
+                viewButton.textContent = "View File";
+
+                viewButton.onclick = function() {
+                    const blob = record.file instanceof Blob
+                        ? record.file
+                        : new Blob([record.file], { type: record.fileType || "application/octet-stream" });
+
+                    const url = URL.createObjectURL(blob);
+                    window.open(url, "_blank");
+                };
+
+                const downloadButton = document.createElement("button");
+                downloadButton.textContent = "Download File";
+
+                downloadButton.onclick = function() {
+                    const blob = record.file instanceof Blob
+                        ? record.file
+                        : new Blob([record.file], { type: record.fileType || "application/octet-stream" });
+
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement("a");
+
+                    link.href = url;
+                    link.download = record.fileName || "document";
+
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+
+                    setTimeout(function() {
+                        URL.revokeObjectURL(url);
+                    }, 1000);
+                };
+
+                item.appendChild(viewButton);
+                item.appendChild(downloadButton);
+            }
 
             list.appendChild(item);
 

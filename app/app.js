@@ -69,6 +69,7 @@ request.onsuccess = function(event) {
     db = event.target.result;
     displayTrainings();
     displayRenewalHistory();
+    displayDocuments();
 };
 
 request.onerror = function() {

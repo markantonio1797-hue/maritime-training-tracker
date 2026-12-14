@@ -808,7 +808,6 @@ function decodeRecords(records, fileFields) {
 }
 
 async function createBackup() {
-async function createBackup() {
 
     const [trainings, history, documents, medical] =
         await Promise.all([

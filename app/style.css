@@ -2219,3 +2219,221 @@ button:active {
     color: #FFFFFF !important;
     text-shadow: 1px 2px 3px #000000 !important;
 }
+
+/* ==========================================
+   MARITIME TRACKER PRO
+   FINAL FOUR SECTION BUTTON DESIGN
+========================================== */
+
+/* COMMON BUTTON STRUCTURE */
+
+#trainingSection button,
+#documentSection button,
+#medicalSection button,
+#archiveSection button {
+    min-height: 44px;
+    padding: 11px 16px;
+    border-radius: 10px !important;
+    font-size: 13px;
+    font-weight: 800 !important;
+    letter-spacing: 0.3px;
+    line-height: 1.25;
+    cursor: pointer;
+    transition: transform 0.15s ease,
+                filter 0.15s ease;
+    box-shadow: 0 3px 8px #0006;
+}
+
+#trainingSection button:active,
+#documentSection button:active,
+#medicalSection button:active,
+#archiveSection button:active {
+    transform: scale(0.97);
+    filter: brightness(1.12);
+}
+
+/* ==========================================
+   1. TRAINING CERTIFICATE
+   ROYAL BLUE / GOLD
+========================================== */
+
+#trainingSection button {
+    background: linear-gradient(135deg, #b88b3e, #f5c66a) !important;
+    color: #071729 !important;
+    border: 1px solid #f5c66a !important;
+}
+
+#trainingSection .nav-button {
+    width: 100%;
+    background: linear-gradient(145deg, #12396b, #071b38) !important;
+    color: #ffffff !important;
+    border: 1px solid #d9ad45 !important;
+}
+
+#trainingSection .edit-button {
+    background: linear-gradient(135deg, #b88b3e, #f5c66a) !important;
+    color: #071729 !important;
+}
+
+#trainingSection .delete-button {
+    background: linear-gradient(135deg, #8f1d2c, #dc3545) !important;
+    color: #ffffff !important;
+}
+
+/* ==========================================
+   2. DOCUMENT / ID
+   BLUE / CYAN
+========================================== */
+
+#documentSection button {
+    background: linear-gradient(135deg, #087b9b, #35d9ee) !important;
+    color: #071729 !important;
+    border: 1px solid #35d9ee !important;
+}
+
+#documentSection .nav-button {
+    width: 100%;
+    background: linear-gradient(145deg, #10456c, #071b35) !important;
+    color: #ffffff !important;
+}
+
+#documentSection .edit-button {
+    background: linear-gradient(135deg, #087b9b, #35d9ee) !important;
+    color: #071729 !important;
+}
+
+#documentSection .delete-button {
+    background: linear-gradient(135deg, #8f1d2c, #dc3545) !important;
+    color: #ffffff !important;
+}
+
+/* ==========================================
+   3. MEDICAL
+   DARK RED / CRIMSON
+========================================== */
+
+#medicalSection button {
+    background: linear-gradient(135deg, #781527, #c6283d) !important;
+    color: #ffffff !important;
+    border: 1px solid #e63946 !important;
+}
+
+#medicalSection .nav-button {
+    width: 100%;
+    background: linear-gradient(145deg, #641727, #260b18) !important;
+    color: #ffffff !important;
+}
+
+#medicalSection .edit-button {
+    background: linear-gradient(135deg, #a51d32, #e63946) !important;
+    color: #ffffff !important;
+}
+
+#medicalSection .delete-button {
+    background: linear-gradient(135deg, #570b18, #a71930) !important;
+    color: #ffffff !important;
+}
+
+/* ==========================================
+   4. FILE STORAGE
+   DARK NAVY / GOLD
+========================================== */
+
+#archiveSection button {
+    background: linear-gradient(135deg, #b88b3e, #f5c66a) !important;
+    color: #071729 !important;
+    border: 1px solid #d9ad45 !important;
+}
+
+#archiveSection .nav-button {
+    width: 100%;
+    background: linear-gradient(145deg, #172c46, #071729) !important;
+    color: #ffffff !important;
+}
+
+#archiveSection .edit-button {
+    background: linear-gradient(135deg, #b88b3e, #f5c66a) !important;
+    color: #071729 !important;
+}
+
+#archiveSection .delete-button {
+    background: linear-gradient(135deg, #8f1d2c, #dc3545) !important;
+    color: #ffffff !important;
+}
+
+/* ==========================================
+   SAVE / UPDATE BUTTONS
+========================================== */
+
+#trainingSection form button,
+#documentSection form button,
+#medicalSection form button,
+#archiveSection form button {
+    width: 100%;
+    min-height: 48px;
+    margin-top: 10px;
+}
+
+/* CANCEL EDIT BUTTONS */
+
+#trainingSection #cancelEdit,
+#documentSection #cancelDocumentEdit,
+#medicalSection #cancelMedicalEdit {
+    background: linear-gradient(135deg, #39485c, #17283d) !important;
+    color: #ffffff !important;
+    border: 1px solid #718096 !important;
+}
+
+/* BACK TO DASHBOARD BUTTONS */
+
+#trainingSection .nav-button,
+#documentSection .nav-button,
+#medicalSection .nav-button,
+#archiveSection .nav-button {
+    width: 100%;
+    min-height: 44px;
+    margin-bottom: 12px;
+}
+
+/* RECORD ACTION BUTTONS */
+
+#trainingSection .edit-button,
+#trainingSection .delete-button,
+#documentSection .edit-button,
+#documentSection .delete-button,
+#medicalSection .edit-button,
+#medicalSection .delete-button,
+#archiveSection .edit-button,
+#archiveSection .delete-button {
+    width: auto;
+    min-width: 76px;
+    min-height: 40px;
+    margin: 4px 3px;
+    padding: 9px 13px;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 380px) {
+    #trainingSection button,
+    #documentSection button,
+    #medicalSection button,
+    #archiveSection button {
+        font-size: 12px;
+        padding: 10px 12px;
+        min-height: 42px;
+    }
+
+    #trainingSection .edit-button,
+    #trainingSection .delete-button,
+    #documentSection .edit-button,
+    #documentSection .delete-button,
+    #medicalSection .edit-button,
+    #medicalSection .delete-button,
+    #archiveSection .edit-button,
+    #archiveSection .delete-button {
+        min-width: 68px;
+        padding: 9px 10px;
+    }
+        }
+

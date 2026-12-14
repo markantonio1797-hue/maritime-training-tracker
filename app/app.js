@@ -425,6 +425,8 @@ function deleteDocument(id) {
 
     tx.oncomplete = function() {
         displayDocuments();
+        updateDashboard();
+
         alert("Document deleted successfully!");
     };
 
@@ -432,6 +434,7 @@ function deleteDocument(id) {
         alert("Unable to delete document.");
     };
 }
+                
 
 // CANCEL DOCUMENT EDIT
 

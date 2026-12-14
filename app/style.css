@@ -504,18 +504,40 @@ button:active {
 }
 
 
-/* PREMIUM MARITIME CERTIFICATE STATUS OVERVIEW */
 
-.status-overview {
-    margin-bottom: 20px;
-    padding: 20px;
-    background: linear-gradient(145deg, #102B45, #071729);
-    border: 1px solid rgba(245, 198, 106, 0.65);
+/* PREMIUM CERTIFICATE STATUS OVERVIEW */
+#dashboardSection .status-overview {
+    background:
+        linear-gradient(145deg, #18334F 0%, #0C1D30 55%, #071321 100%);
+    border: 1px solid rgba(245, 198, 106, 0.75);
     border-radius: 18px;
+    padding: 20px;
     box-shadow:
         0 8px 20px rgba(0, 0, 0, 0.35),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    position: relative;
+    overflow: hidden;
 }
+
+#dashboardSection .status-overview h2 {
+    color: #FFFFFF;
+    font-weight: 900;
+    border-bottom: 1px solid rgba(245, 198, 106, 0.45);
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+    text-shadow: 0 2px 3px #000000;
+}
+
+#dashboardSection .status-overview .progress-info {
+    color: #FFFFFF;
+    font-weight: 800;
+}
+
+#dashboardSection .status-overview .progress-info strong {
+    color: #F5C66A;
+    font-weight: 900;
+}
+
 
 /* SECTION TITLE */
 

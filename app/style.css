@@ -880,3 +880,156 @@ button:active {
     color: #f5c66a;
     font-weight: 700;
 }
+
+/* =========================================
+   PREMIUM MARITIME - FOUR SECTION THEME
+   ========================================= */
+
+/* COMMON CARD DESIGN */
+
+.section-navigation .nav-button {
+    position: relative;
+    overflow: hidden;
+    border-radius: 20px !important;
+    color: #f3f6ff !important;
+    font-weight: 800 !important;
+    box-shadow: 0 8px 24px #0007;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.section-navigation .nav-button:active {
+    transform: scale(.97);
+}
+
+/* 1. TRAINING CERTIFICATE - GOLD / ROYAL BLUE */
+
+.section-navigation .nav-button:nth-child(1) {
+    background:
+        radial-gradient(circle at 90% 10%, #2861a055, transparent 45%),
+        linear-gradient(145deg, #12396b, #071b38) !important;
+    border: 1px solid #d9ad45 !important;
+    border-top: 4px solid #f5c66a !important;
+    box-shadow: 0 5px 20px #e5ae3530;
+}
+
+#trainingSection .panel {
+    background: linear-gradient(145deg, #12396b, #091a32);
+    border: 1px solid #d9ad4544;
+    border-top: 3px solid #f5c66a;
+}
+
+#trainingSection .panel h2 {
+    color: #f5c66a;
+}
+
+#trainingSection form button,
+#trainingSection #saveButton {
+    background: linear-gradient(135deg, #b88b3e, #f5c66a) !important;
+    color: #07111f !important;
+}
+
+/* 2. DOCUMENT / ID - BLUE / CYAN */
+
+.section-navigation .nav-button:nth-child(2) {
+    background:
+        radial-gradient(circle at 90% 10%, #1688cc55, transparent 45%),
+        linear-gradient(145deg, #10456c, #071b35) !important;
+    border: 1px solid #35d9ee55 !important;
+    border-top: 4px solid #35d9ee !important;
+    box-shadow: 0 5px 20px #35d9ee22;
+}
+
+#documentSection .panel {
+    background: linear-gradient(145deg, #10456c, #091a32);
+    border: 1px solid #35d9ee44;
+    border-top: 3px solid #35d9ee;
+}
+
+#documentSection .panel h2 {
+    color: #35d9ee;
+}
+
+#documentSection #saveDocumentButton {
+    background: linear-gradient(135deg, #087b9b, #35d9ee) !important;
+    color: #07111f !important;
+}
+
+/* 3. MEDICAL - TEAL / TURQUOISE */
+
+.section-navigation .nav-button:nth-child(3) {
+    background:
+        radial-gradient(circle at 90% 10%, #00bda855, transparent 45%),
+        linear-gradient(145deg, #104c50, #071d2c) !important;
+    border: 1px solid #20d9bd55 !important;
+    border-top: 4px solid #20d9bd !important;
+    box-shadow: 0 5px 20px #20d9bd22;
+}
+
+#medicalSection .panel {
+    background: linear-gradient(145deg, #104c50, #091d2c);
+    border: 1px solid #20d9bd44;
+    border-top: 3px solid #20d9bd;
+}
+
+#medicalSection .panel h2 {
+    color: #20d9bd;
+}
+
+#medicalSection #saveMedicalButton {
+    background: linear-gradient(135deg, #078c7b, #20d9bd) !important;
+    color: #061b20 !important;
+}
+
+/* 4. FILE STORAGE - VIOLET / BLUE */
+
+.section-navigation .nav-button:nth-child(4) {
+    background:
+        radial-gradient(circle at 90% 10%, #9255e855, transparent 45%),
+        linear-gradient(145deg, #382b69, #111b3b) !important;
+    border: 1px solid #a77bff55 !important;
+    border-top: 4px solid #a77bff !important;
+    box-shadow: 0 5px 20px #a77bff22;
+}
+
+#archiveSection .panel {
+    background: linear-gradient(145deg, #382b69, #111b3b);
+    border: 1px solid #a77bff44;
+    border-top: 3px solid #a77bff;
+}
+
+#archiveSection .panel h2 {
+    color: #b99aff;
+}
+
+#archiveSection form button {
+    background: linear-gradient(135deg, #6544b5, #a77bff) !important;
+    color: #ffffff !important;
+}
+
+/* MATCHING FILE INPUT ACCENTS */
+
+#documentSection #documentFile {
+    border-color: #35d9ee !important;
+}
+
+#medicalSection #medicalFile {
+    border-color: #20d9bd !important;
+}
+
+/* CONSISTENT PROFESSIONAL PANELS */
+
+#trainingSection .panel,
+#documentSection .panel,
+#medicalSection .panel,
+#archiveSection .panel {
+    border-radius: 18px;
+    box-shadow: 0 8px 25px #0005;
+}
+
+/* MOBILE TOUCH FEEDBACK */
+
+@media (max-width: 380px) {
+    .section-navigation .nav-button {
+        border-radius: 17px !important;
+    }
+}

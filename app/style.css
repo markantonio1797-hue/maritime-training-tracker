@@ -2197,3 +2197,25 @@ button:active {
     font-weight: 800 !important;
     text-shadow: 1px 2px 3px #000000 !important;
 }
+
+/* DARKER STAT CARD BACKGROUND */
+#dashboardSection .stat-card {
+    filter: brightness(0.78);
+}
+
+/* CLEAR NUMBERS WITH THICK BLACK OUTLINE */
+#dashboardSection .stat-content p {
+    font-size: 42px !important;
+    font-weight: 900 !important;
+    -webkit-text-stroke: 2.5px #000000 !important;
+    paint-order: stroke fill;
+    text-shadow: none !important;
+}
+
+/* KEEP TEXT BRIGHT AND READABLE */
+#dashboardSection .stat-content h3,
+#dashboardSection .stat-content span {
+    filter: none;
+    color: #FFFFFF !important;
+    text-shadow: 1px 2px 3px #000000 !important;
+}

@@ -1589,3 +1589,50 @@ button:active {
         font-size: 9px;
     }
     }
+
+/* =================================
+   ENLARGED NAVIGATION CARD ARTWORK
+================================= */
+
+#dashboardSection .section-navigation .nav-button {
+    min-height: 155px;
+    padding-left: 46%;
+    padding-right: 20px;
+}
+
+#dashboardSection .section-navigation .nav-button::before {
+    left: -5px;
+    top: 0;
+    width: 49%;
+    height: 100%;
+    background-size: 145% auto;
+    background-position: center;
+}
+
+/* Keep text clear of the artwork */
+
+#dashboardSection .nav-content {
+    position: relative;
+    z-index: 2;
+}
+
+#dashboardSection .nav-content strong {
+    font-size: 13px;
+}
+
+#dashboardSection .nav-content small {
+    font-size: 10px;
+}
+
+@media (max-width: 380px) {
+    #dashboardSection .section-navigation .nav-button {
+        min-height: 145px;
+        padding-left: 44%;
+        padding-right: 15px;
+    }
+
+    #dashboardSection .section-navigation .nav-button::before {
+        width: 47%;
+        background-size: 145% auto;
+    }
+}

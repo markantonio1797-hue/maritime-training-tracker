@@ -1951,3 +1951,55 @@ button:active {
 #dashboardSection .stat-arrow {
     display: none !important;
 }
+/* DASHBOARD PREMIUM TEXT COLORS */
+
+/* WHITE TEXT WITH GOLD OUTLINE */
+
+#dashboardSection .stat-content h3,
+#dashboardSection .stat-content span {
+    color: #FFFFFF !important;
+    -webkit-text-stroke: 0.35px #F5C66A;
+    text-shadow:
+        0 2px 4px #000,
+        0 0 5px rgba(245,198,106,0.7) !important;
+    font-weight: 900;
+}
+
+/* TOTAL TRAININGS - BLUE GLOW */
+
+#dashboardSection .total-card .stat-content p {
+    color: #38BDF8 !important;
+    text-shadow:
+        0 0 5px #38BDF8,
+        0 0 12px #0284C7,
+        0 0 22px #0284C7 !important;
+}
+
+/* VALID - GREEN */
+
+#dashboardSection .valid-card .stat-content p {
+    color: #22E68A !important;
+    text-shadow:
+        0 0 5px #22E68A,
+        0 0 12px #059669 !important;
+}
+
+/* EXPIRING SOON - ORANGE GLOW */
+
+#dashboardSection .expiring-card .stat-content p {
+    color: #FF9D32 !important;
+    text-shadow:
+        0 0 5px #FF9D32,
+        0 0 12px #F97316,
+        0 0 22px #EA580C !important;
+}
+
+/* EXPIRED - RED GLOW */
+
+#dashboardSection .expired-card .stat-content p {
+    color: #FF3838 !important;
+    text-shadow:
+        0 0 5px #FF3838,
+        0 0 12px #DC2626,
+        0 0 22px #B91C1C !important;
+}

@@ -2450,3 +2450,42 @@ button:active {
     }
         }
 
+/* ALL SECTIONS - HORIZONTAL RECORD BUTTONS */
+
+#trainingSection .button-group,
+#trainingSection .action-buttons,
+#trainingSection .form-actions,
+#documentSection .button-group,
+#documentSection .action-buttons,
+#documentSection .form-actions,
+#medicalSection .button-group,
+#medicalSection .action-buttons,
+#medicalSection .form-actions,
+#archiveSection .button-group,
+#archiveSection .action-buttons,
+#archiveSection .form-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    width: 100% !important;
+    gap: 10px !important;
+}
+
+#trainingSection .button-group button,
+#trainingSection .action-buttons button,
+#trainingSection .form-actions button,
+#documentSection .button-group button,
+#documentSection .action-buttons button,
+#documentSection .form-actions button,
+#medicalSection .button-group button,
+#medicalSection .action-buttons button,
+#medicalSection .form-actions button,
+#archiveSection .button-group button,
+#archiveSection .action-buttons button,
+#archiveSection .form-actions button {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+}
+

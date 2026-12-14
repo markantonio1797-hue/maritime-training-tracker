@@ -853,3 +853,30 @@ button:active {
     color: var(--gold);
     margin-bottom: 16px;
 }
+
+/* =====================================
+   FOOTER - PROFESSIONAL DESIGN
+===================================== */
+
+.app-footer {
+    width: 100%;
+    text-align: center;
+    padding: 18px 12px 22px;
+    margin-top: 25px;
+    border-top: 1px solid #ffffff18;
+    background: linear-gradient(180deg, #0b1729, #07111f);
+}
+
+.app-footer p {
+    color: #9aacc5;
+    font-size: 10px;
+    line-height: 1.7;
+    letter-spacing: 0.5px;
+    text-align: center;
+    margin: 0;
+}
+
+.app-footer strong {
+    color: #f5c66a;
+    font-weight: 700;
+}

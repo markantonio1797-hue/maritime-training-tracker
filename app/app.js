@@ -646,22 +646,7 @@ function displayTrainings() {
     getAll(STORE_NAME, function(records) {
         trainingList.innerHTML = "";
 
-        let counts = {
-            Valid: 0,
-            "Expiring Soon": 0,
-            Expired: 0,
-            "N/A": 0
-        };
-
-        records.forEach(r => counts[getStatus(r.expirationDate)]++);
-
-        $("totalCount").textContent = records.length;
-        $("validCount").textContent = counts.Valid;
-        $("expiringCount").textContent = counts["Expiring Soon"];
-        $("expiredCount").textContent = counts.Expired;
-
-        updateOverview(counts, records.length);
-        displayUpcoming(records);
+        updateDashboard();
 
         const query = searchInput.value.toLowerCase().trim();
         const filter = statusFilter.value;

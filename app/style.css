@@ -2077,3 +2077,34 @@ button:active {
     font-size: 40px !important;
     text-shadow: none !important;
 }
+
+/* COMPACT NAVIGATION CARDS */
+#dashboardSection .section-navigation {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 3px solid #D6AD55;
+    position: relative;
+    gap: 14px;
+}
+
+/* GOLD DIVIDER ACCENT */
+#dashboardSection .section-navigation::before {
+    content: "⚓  NAVIGATION MENU  ⚓";
+    display: block;
+    grid-column: 1 / -1;
+    text-align: center;
+    color: #F5C66A;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    padding-bottom: 8px;
+    text-shadow: 0 2px 4px #000;
+}
+
+/* SMALLER NAVIGATION CARDS */
+#dashboardSection .section-navigation .nav-button {
+    min-height: 115px !important;
+    border-radius: 14px;
+    background-size: cover;
+}
+

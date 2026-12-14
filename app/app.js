@@ -82,50 +82,7 @@ function getAll(storeName, callback) {
     const req = tx.objectStore(storeName).getAll();
     req.onsuccess = () => callback(req.result);
 }
-// SAVE DOCUMENT / ID
-const documentForm = document.getElementById("documentForm");
 
-documentForm.addEventListener("submit", async function(event) {
-    event.preventDefault();
-
-    if (!db) {
-        alert("Database is not ready.");
-        return;
-    }
-
-    const file = document.getElementById("documentFile").files[0];
-
-    if (file && file.size > 10 * 1024 * 1024) {
-        alert("File must not exceed 10 MB.");
-        return;
-    }
-
-    const record = {
-        name: document.getElementById("documentName").value.trim(),
-        number: document.getElementById("documentNumber").value.trim(),
-        issueDate: document.getElementById("documentIssueDate").value,
-        expirationDate: document.getElementById("documentExpirationDate").value,
-        file: file || null,
-        fileName: file ? file.name : "",
-        fileType: file ? file.type : "",
-        dateAdded: new Date().toISOString()
-    };
-
-    const tx = db.transaction(DOCUMENT_STORE, "readwrite");
-
-    tx.objectStore(DOCUMENT_STORE).add(record);
-
-    tx.oncomplete = function() {
-        documentForm.reset();
-        displayDocuments();
-        alert("Document saved successfully!");
-    };
-
-    tx.onerror = function() {
-        alert("Unable to save document.");
-    };
-});
-// DISPLAY DOCUMENT / ID RECORDS
 // DISPLAY DOCUMENT / ID RECORDS
 function displayDocuments() {
 
@@ -1359,15 +1316,16 @@ medicalForm.addEventListener("submit", function(event) {
 });
 
 
-// DISPLAY MEDICAL RECORDS
+
 function displayMedicalRecords() {
 
     if (!db) return;
 
-    const list = document.getElementById("medicalList");
+    const list = $("medicalList");
 
     getAll(MEDICAL_STORE, function(records) {
-                const medicalCount = $("medicalCount");
+
+        const medicalCount = $("medicalCount");
 
         if (medicalCount) {
             medicalCount.textContent = records.length;
@@ -1375,7 +1333,7 @@ function displayMedicalRecords() {
 
         list.innerHTML = "";
 
-        if (records.length === 0) {
+        if (!records.length) {
             list.innerHTML = "<p>No medical records yet.</p>";
             return;
         }
@@ -1389,22 +1347,26 @@ function displayMedicalRecords() {
             title.textContent = record.name;
 
             const number = document.createElement("p");
-            number.textContent = "Reference Number: " + (record.number || "N/A");
+            number.textContent =
+                "Reference Number: " + (record.number || "N/A");
 
             const issue = document.createElement("p");
-            issue.textContent = "Issue Date: " + (record.issueDate || "N/A");
+            issue.textContent =
+                "Issue Date: " + (record.issueDate || "N/A");
 
             const expiry = document.createElement("p");
-            expiry.textContent = "Expiration Date: " + (record.expirationDate || "N/A");
+            expiry.textContent =
+                "Expiration Date: " + (record.expirationDate || "N/A");
 
             const attachment = document.createElement("p");
-            attachment.textContent = "Attachment: " + (record.fileName || "No file attached");
+            attachment.textContent =
+                "Attachment: " + (record.fileName || "No file attached");
 
-            item.appendChild(title);
-            item.appendChild(number);
-            item.appendChild(issue);
-            item.appendChild(expiry);
-            item.appendChild(attachment);
+            const status = document.createElement("span");
+            status.className = "status";
+            status.textContent = getStatus(record.expirationDate);
+
+            item.append(title, number, issue, expiry, attachment, status);
 
             if (record.file) {
 
@@ -1420,6 +1382,7 @@ function displayMedicalRecords() {
                 viewButton.onclick = function() {
                     const url = URL.createObjectURL(blob);
                     window.open(url, "_blank");
+                    setTimeout(() => URL.revokeObjectURL(url), 60000);
                 };
 
                 const downloadButton = document.createElement("button");
@@ -1436,20 +1399,50 @@ function displayMedicalRecords() {
                     link.click();
                     link.remove();
 
-                    setTimeout(function() {
-                        URL.revokeObjectURL(url);
-                    }, 1000);
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
                 };
 
-                item.appendChild(viewButton);
-                item.appendChild(downloadButton);
+                item.append(viewButton, downloadButton);
             }
 
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "Delete";
+            deleteButton.className = "delete-button";
+            deleteButton.onclick = function() {
+                deleteMedical(record.id);
+            };
+
+            item.appendChild(deleteButton);
             list.appendChild(item);
-
         });
-
     });
+}
+
+
+// DELETE MEDICAL RECORD
+function deleteMedical(id) {
+
+    if (!confirm("Are you sure you want to delete this medical record?")) {
+        return;
+    }
+
+    const tx = db.transaction(MEDICAL_STORE, "readwrite");
+
+    tx.objectStore(MEDICAL_STORE).delete(id);
+
+    tx.oncomplete = function() {
+        displayMedicalRecords();
+        updateDashboard();
+
+        alert("Medical record deleted successfully!");
+    };
+
+    tx.onerror = function() {
+        alert("Unable to delete medical record.");
+    };
+}
+                
+
                     }
 // SEARCH MEDICAL RECORDS
 document.getElementById("medicalSearch").addEventListener("input", function() {

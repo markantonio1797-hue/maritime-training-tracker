@@ -2068,3 +2068,12 @@ button:active {
 #dashboardSection .expired-card .stat-content p {
     color: #FF3838 !important;
 }
+/* DASHBOARD NUMBERS - BLACK OUTLINE */
+
+#dashboardSection .stat-content p {
+    -webkit-text-stroke: 1.5px #000000 !important;
+    paint-order: stroke fill;
+    font-weight: 900 !important;
+    font-size: 40px !important;
+    text-shadow: none !important;
+}

@@ -1044,7 +1044,7 @@ button:active {
     align-items: center;
     background:
         linear-gradient(90deg, #07111f 5%, #07111fbb 55%, #07111f55),
-        url("../maritime-header-art(1).png") center 45% / cover no-repeat;
+        url("maritime-header-art(1).png") center 45% / cover no-repeat;
     border-bottom: 2px solid #d9ae59;
 }
 

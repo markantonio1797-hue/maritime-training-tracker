@@ -245,15 +245,15 @@ documentForm.addEventListener("submit", function(event) {
             store.add(record);
         }
 
-        tx.oncomplete = function() {
+                tx.oncomplete = function() {
             resetDocumentForm();
             displayDocuments();
+            updateDashboard();
 
             alert(previous
                 ? "Document updated successfully!"
                 : "Document saved successfully!");
         };
-
         tx.onerror = function() {
             alert("Unable to save document.");
         };

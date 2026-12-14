@@ -632,27 +632,32 @@ button:active {
 /* DASHBOARD MENU */
 
 .section-navigation {
+    grid-column: 1 / -1;
+    width: 100%;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
+    gap: 16px;
     margin: 20px 0 25px;
     overflow: visible;
 }
 
 .section-navigation .nav-button {
-    min-height: 145px;
-    padding: 18px 12px !important;
-    border-radius: 18px !important;
+    width: 100%;
+    min-height: 165px;
+    padding: 22px 16px !important;
+    border-radius: 20px !important;
     background: linear-gradient(145deg, #1b3856, #101c30) !important;
     border: 1px solid #ffffff25 !important;
     color: var(--white) !important;
-    font-size: 15px !important;
+    font-size: 17px !important;
     font-weight: 800 !important;
     text-align: left;
     white-space: normal;
+    overflow-wrap: anywhere;
     box-shadow: 0 8px 22px #0006;
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     justify-content: center;
 }
 
@@ -671,6 +676,7 @@ button:active {
 .section-navigation .nav-button:nth-child(4) {
     border-top: 3px solid var(--gold) !important;
 }
+
 
 /* BACK TO DASHBOARD BUTTON */
 
@@ -732,21 +738,24 @@ button:active {
 
 /* MOBILE LAYOUT */
 
+
 @media (max-width: 380px) {
     .section-navigation {
-        gap: 9px;
+        grid-column: 1 / -1;
+        gap: 12px;
     }
 
     .section-navigation .nav-button {
-        min-height: 125px;
-        padding: 14px 10px !important;
-        font-size: 13px !important;
+        min-height: 150px;
+        padding: 18px 12px !important;
+        font-size: 15px !important;
     }
 
     .app-section .panel {
         padding: 16px;
     }
     }
+        
 
 /* =====================================
    DOCUMENT / ID - PROFESSIONAL DESIGN

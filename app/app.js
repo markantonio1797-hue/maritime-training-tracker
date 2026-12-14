@@ -183,59 +183,108 @@ function displayDocuments() {
                 };
 
                 const downloadButton = document.createElement("button");
-                downloadButton.textContent = "Download File";
 
-                downloadButton.onclick = function() {
-                    const blob = record.file instanceof Blob
-                        ? record.file
-                        : new Blob([record.file], { type: record.fileType || "application/octet-stream" });
 
-                    const url = URL.createObjectURL(blob);
-                    const link = document.createElement("a");
+// DOCUMENT / ID MANAGEMENT
 
-                    link.href = url;
-                    link.download = record.fileName || "document";
+const documentForm = $("documentForm");
+const documentSearch = $("documentSearch");
+const cancelDocumentEdit = $("cancelDocumentEdit");
 
-                    document.body.appendChild(link);
-                    link.click();
-                    link.remove();
-
-                    setTimeout(function() {
-                        URL.revokeObjectURL(url);
-                    }, 1000);
-                };
-
-                item.appendChild(viewButton);
-                item.appendChild(downloadButton);
-            }
-
-            list.appendChild(item);
-
-        });
-
-    });
+function resetDocumentForm() {
+    documentForm.reset();
+    $("documentId").value = "";
+    $("saveDocumentButton").textContent = "Save Document";
+    cancelDocumentEdit.hidden = true;
 }
-// SEARCH DOCUMENTS
-document.getElementById("documentSearch").addEventListener("input", function() {
 
-    const search = this.value.toLowerCase();
+documentForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    if (!db) {
+        alert("Database is not ready.");
+        return;
+    }
+
+    const file = $("documentFile").files[0];
+
+    if (file && file.size > 10 * 1024 * 1024) {
+        alert("File must not exceed 10 MB.");
+        return;
+    }
+
+    const id = $("documentId").value;
 
     getAll(DOCUMENT_STORE, function(records) {
 
-        const filtered = records.filter(function(record) {
-            return (record.name || "").toLowerCase().includes(search) ||
-                   (record.number || "").toLowerCase().includes(search);
+        const previous = id
+            ? records.find(r => r.id === Number(id))
+            : null;
+
+        const record = {
+            name: $("documentName").value.trim(),
+            number: $("documentNumber").value.trim(),
+            issueDate: $("documentIssueDate").value,
+            expirationDate: $("documentExpirationDate").value,
+            file: file || previous?.file || null,
+            fileName: file ? file.name : (previous?.fileName || ""),
+            fileType: file ? file.type : (previous?.fileType || ""),
+            dateAdded: previous?.dateAdded || new Date().toISOString()
+        };
+
+        if (previous) {
+            record.id = previous.id;
+        }
+
+        const tx = db.transaction(DOCUMENT_STORE, "readwrite");
+        const store = tx.objectStore(DOCUMENT_STORE);
+
+        if (previous) {
+            store.put(record);
+        } else {
+            store.add(record);
+        }
+
+        tx.oncomplete = function() {
+            resetDocumentForm();
+            displayDocuments();
+
+            alert(previous
+                ? "Document updated successfully!"
+                : "Document saved successfully!");
+        };
+
+        tx.onerror = function() {
+            alert("Unable to save document.");
+        };
+
+    });
+});
+
+// DISPLAY DOCUMENT RECORDS
+
+function displayDocuments() {
+    if (!db) return;
+
+    getAll(DOCUMENT_STORE, function(records) {
+
+        const list = $("documentList");
+        const search = documentSearch.value.toLowerCase().trim();
+
+        const filtered = records.filter(function(r) {
+            return (r.name || "").toLowerCase().includes(search) ||
+                   (r.number || "").toLowerCase().includes(search);
         });
 
-        const list = document.getElementById("documentList");
         list.innerHTML = "";
 
-        if (filtered.length === 0) {
-            list.innerHTML = "<p>No matching documents found.</p>";
+        if (!filtered.length) {
+            list.innerHTML = "<p>No document records found.</p>";
             return;
         }
 
         filtered.forEach(function(record) {
+
             const item = document.createElement("div");
             item.className = "panel";
 
@@ -243,21 +292,155 @@ document.getElementById("documentSearch").addEventListener("input", function() {
             title.textContent = record.name;
 
             const number = document.createElement("p");
-            number.textContent = "Document Number: " + (record.number || "N/A");
+            number.textContent =
+                "Document Number: " + (record.number || "N/A");
+
+            const issue = document.createElement("p");
+            issue.textContent =
+                "Issue Date: " + (record.issueDate || "N/A");
 
             const expiry = document.createElement("p");
-            expiry.textContent = "Expiration Date: " + (record.expirationDate || "N/A");
+            expiry.textContent =
+                "Expiration Date: " + (record.expirationDate || "N/A");
 
-            item.appendChild(title);
-            item.appendChild(number);
-            item.appendChild(expiry);
+            const attachment = document.createElement("p");
+            attachment.textContent =
+                "Attachment: " + (record.fileName || "No file attached");
 
+            const status = document.createElement("span");
+            status.className = "status";
+            status.textContent = getStatus(record.expirationDate);
+
+            item.append(
+                title,
+                number,
+                issue,
+                expiry,
+                attachment,
+                status
+            );
+
+            if (record.file) {
+
+                const viewButton = document.createElement("button");
+                viewButton.textContent = "View File";
+
+                viewButton.onclick = function() {
+                    const blob = record.file instanceof Blob
+                        ? record.file
+                        : new Blob([record.file], {
+                            type: record.fileType || "application/octet-stream"
+                        });
+
+                    const url = URL.createObjectURL(blob);
+                    window.open(url, "_blank");
+
+                    setTimeout(() => URL.revokeObjectURL(url), 60000);
+                };
+
+                item.appendChild(viewButton);
+
+                const downloadButton = document.createElement("button");
+                downloadButton.textContent = "Download File";
+
+                downloadButton.onclick = function() {
+                    const blob = record.file instanceof Blob
+                        ? record.file
+                        : new Blob([record.file], {
+                            type: record.fileType || "application/octet-stream"
+                        });
+
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement("a");
+
+                    link.href = url;
+                    link.download = record.fileName || "document";
+                    link.click();
+
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+                };
+
+                item.appendChild(downloadButton);
+            }
+
+            const editButton = document.createElement("button");
+            editButton.textContent = "Edit";
+            editButton.className = "edit-button";
+
+            editButton.onclick = function() {
+                editDocument(record.id);
+            };
+
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "Delete";
+            deleteButton.className = "delete-button";
+
+            deleteButton.onclick = function() {
+                deleteDocument(record.id);
+            };
+
+            item.append(editButton, deleteButton);
             list.appendChild(item);
+
         });
-
     });
+}
 
-});
+// EDIT DOCUMENT
+
+function editDocument(id) {
+
+    getAll(DOCUMENT_STORE, function(records) {
+
+        const record = records.find(r => r.id === id);
+        if (!record) return;
+
+        $("documentId").value = record.id;
+        $("documentName").value = record.name || "";
+        $("documentNumber").value = record.number || "";
+        $("documentIssueDate").value = record.issueDate || "";
+        $("documentExpirationDate").value =
+            record.expirationDate || "";
+
+        $("documentFile").value = "";
+
+        $("saveDocumentButton").textContent = "Update Document";
+        cancelDocumentEdit.hidden = false;
+
+        documentForm.scrollIntoView({ behavior: "smooth" });
+    });
+}
+
+// DELETE DOCUMENT
+
+function deleteDocument(id) {
+
+    if (!confirm(
+        "Are you sure you want to delete this document?"
+    )) return;
+
+    const tx = db.transaction(DOCUMENT_STORE, "readwrite");
+
+    tx.objectStore(DOCUMENT_STORE).delete(id);
+
+    tx.oncomplete = function() {
+        displayDocuments();
+        alert("Document deleted successfully!");
+    };
+
+    tx.onerror = function() {
+        alert("Unable to delete document.");
+    };
+}
+
+// CANCEL DOCUMENT EDIT
+
+cancelDocumentEdit.addEventListener("click", resetDocumentForm);
+
+// SEARCH DOCUMENTS
+
+documentSearch.addEventListener("input", displayDocuments);
+                                          
 
 function resetForm() {
     form.reset();
@@ -1092,7 +1275,7 @@ medicalForm.addEventListener("submit", function(event) {
     };
 });
 
-// DISPLAY MEDICAL RECORDS
+
 // DISPLAY MEDICAL RECORDS
 function displayMedicalRecords() {
 

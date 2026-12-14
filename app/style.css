@@ -2003,3 +2003,31 @@ button:active {
         0 0 12px #DC2626,
         0 0 22px #B91C1C !important;
 }
+/* DASHBOARD NUMBERS - BOLD AND LARGE */
+
+#dashboardSection .stat-content p {
+    font-size: 40px !important;
+    font-weight: 900 !important;
+    text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8) !important;
+    -webkit-text-stroke: 0 !important;
+}
+
+/* TOTAL TRAININGS - BLUE */
+#dashboardSection .total-card .stat-content p {
+    color: #38BDF8 !important;
+}
+
+/* VALID - GREEN */
+#dashboardSection .valid-card .stat-content p {
+    color: #22E68A !important;
+}
+
+/* EXPIRING SOON - ORANGE */
+#dashboardSection .expiring-card .stat-content p {
+    color: #FF9D32 !important;
+}
+
+/* EXPIRED - RED */
+#dashboardSection .expired-card .stat-content p {
+    color: #FF3838 !important;
+}

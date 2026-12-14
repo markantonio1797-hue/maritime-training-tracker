@@ -1345,9 +1345,11 @@ medicalForm.addEventListener("submit", function(event) {
 
     tx.objectStore(MEDICAL_STORE).add(record);
 
-    tx.oncomplete = function() {
+        tx.oncomplete = function() {
         medicalForm.reset();
         displayMedicalRecords();
+        updateDashboard();
+
         alert("Medical record saved successfully!");
     };
 

@@ -1820,3 +1820,38 @@ button:active {
 #dashboardSection .nav-icon {
     display: none;
     }
+/* NAME ONLY - NO ARROW OR DESCRIPTION */
+
+#dashboardSection .nav-arrow {
+    display: none !important;
+}
+
+#dashboardSection .nav-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    margin: 0;
+}
+
+#dashboardSection .nav-content strong {
+    display: block;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 800;
+    text-shadow: 0 2px 6px #000000;
+}
+
+#dashboardSection .nav-content small {
+    display: none !important;
+}
+
+#dashboardSection .nav-button {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+    text-align: left;
+}
+
+#dashboardSection .nav-icon {
+    display: none !important;
+    }

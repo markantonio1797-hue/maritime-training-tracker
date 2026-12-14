@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "maritime-tracker-v1";
+const CACHE_NAME = "maritime-tracker-v2";
 
 const APP_FILES = [
   "./",
@@ -7,7 +7,8 @@ const APP_FILES = [
   "./style.css",
   "./app.js",
   "./manifest.json",
-  "./icon.svg"
+  "./icon.svg",
+  "../maritime-header-art(1).png"
 ];
 
 self.addEventListener("install", event => {
@@ -51,9 +52,17 @@ self.addEventListener("fetch", event => {
         }
 
         return response;
+      }).catch(() => {
+        if (event.request.mode === "navigate") {
+          return caches.match("./index.html");
+        }
+
+        return new Response("", {
+          status: 503,
+          statusText: "Offline resource unavailable"
+        });
       });
-    }).catch(() => {
-      return caches.match("./index.html");
     })
   );
 });
+                      

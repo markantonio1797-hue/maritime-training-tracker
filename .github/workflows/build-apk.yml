@@ -42,6 +42,7 @@ jobs:
         run: |
              mkdir -p android-app/src/main/assets
              cp -R app/. android-app/src/main/assets/
+             cp "maritime-header-art(1).png" android-app/src/main/assets/
 
              echo "Checking application files..."
              ls -la android-app/src/main/assets/

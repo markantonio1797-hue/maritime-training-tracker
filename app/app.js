@@ -807,6 +807,99 @@ function displayUpcoming(records) {
         container.appendChild(item);
     });
 }
+                
+// CENTRALIZED DASHBOARD
+function updateDashboard() {
+    if (!db) return;
+
+    Promise.all([
+        new Promise(resolve => getAll(STORE_NAME, resolve)),
+        new Promise(resolve => getAll(DOCUMENT_STORE, resolve)),
+        new Promise(resolve => getAll(MEDICAL_STORE, resolve))
+    ]).then(function(results) {
+        const trainings = results[0];
+        const documents = results[1];
+        const medical = results[2];
+
+        const allRecords = [
+            ...trainings.map(r => ({
+                name: r.trainingName || "Training",
+                expirationDate: r.expirationDate,
+                category: "Training"
+            })),
+            ...documents.map(r => ({
+                name: r.name || "Document",
+                expirationDate: r.expirationDate,
+                category: "Document / ID"
+            })),
+            ...medical.map(r => ({
+                name: r.name || "Medical",
+                expirationDate: r.expirationDate,
+                category: "Medical"
+            }))
+        ];
+
+        const counts = {
+            Valid: 0,
+            "Expiring Soon": 0,
+            Expired: 0,
+            "N/A": 0
+        };
+
+        allRecords.forEach(function(r) {
+            const status = getStatus(r.expirationDate);
+            if (counts[status] !== undefined) {
+                counts[status]++;
+            }
+        });
+
+        $("totalCount").textContent = allRecords.length;
+        $("validCount").textContent = counts.Valid;
+        $("expiringCount").textContent = counts["Expiring Soon"];
+        $("expiredCount").textContent = counts.Expired;
+
+        updateOverview(counts, allRecords.length);
+
+        displayAllUpcoming(allRecords);
+    });
+}
+
+
+// UPCOMING EXPIRY - ALL CATEGORIES
+function displayAllUpcoming(records) {
+    const container = $("upcomingExpiryList");
+    container.innerHTML = "";
+
+    const upcoming = records
+        .filter(r => getStatus(r.expirationDate) === "Expiring Soon")
+        .sort((a, b) =>
+            a.expirationDate.localeCompare(b.expirationDate)
+        );
+
+    if (!upcoming.length) {
+        container.innerHTML =
+            '<p class="empty-message">No upcoming expiry.</p>';
+        return;
+    }
+
+    upcoming.forEach(function(r) {
+        const item = document.createElement("div");
+        item.className = "upcoming-item";
+
+        const title = document.createElement("h3");
+        title.textContent = r.name;
+
+        const category = document.createElement("p");
+        category.textContent = "Category: " + r.category;
+
+        const date = document.createElement("p");
+        date.textContent = "Expiration Date: " + r.expirationDate;
+
+        item.append(title, category, date);
+        container.appendChild(item);
+    });
+}
+                
 
 function editTraining(id) {
     getAll(STORE_NAME, function(records) {

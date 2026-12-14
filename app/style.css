@@ -1033,3 +1033,214 @@ button:active {
         border-radius: 17px !important;
     }
 }
+
+/* =====================================
+   PREMIUM MARITIME DASHBOARD
+===================================== */
+
+.anime-header {
+    min-height: 280px;
+    display: flex;
+    align-items: center;
+    background:
+        linear-gradient(90deg, #07111f 5%, #07111fbb 55%, #07111f55),
+        url("../maritime-header-art(1).png") center 45% / cover no-repeat;
+    border-bottom: 2px solid #d9ae59;
+}
+
+.anime-header::before {
+    display: none;
+}
+
+.hero-character {
+    display: none;
+}
+
+.hero-badge {
+    background: #d9ae5918;
+    border-color: #d9ae59;
+    color: #f5c66a;
+}
+
+.anime-header h1 {
+    font-size: clamp(30px, 8vw, 44px);
+    letter-spacing: 3px;
+}
+
+.anime-header h2 {
+    color: #f5c66a;
+    line-height: 1.4;
+}
+
+/* DASHBOARD GRID */
+
+.dashboard {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+}
+
+/* STATISTICS CARDS */
+
+.stat-card {
+    min-height: 155px;
+    padding: 17px 13px;
+    border-radius: 17px;
+    background: linear-gradient(145deg, #172d47, #0b192b);
+    border: 1px solid #ffffff20;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+}
+
+.stat-card .stat-icon {
+    font-size: 29px;
+}
+
+.stat-card h3 {
+    font-size: 12px;
+    color: #bdcce0;
+}
+
+.stat-card p {
+    font-size: 34px;
+    margin: 2px 0;
+}
+
+.stat-card span {
+    font-size: 10px;
+}
+
+.stat-arrow {
+    position: absolute;
+    right: 12px;
+    bottom: 13px;
+    color: #ffffff55;
+    font-size: 13px;
+}
+
+.total-card {
+    border-left: 3px solid #39aaff;
+    box-shadow: 0 0 16px #39aaff18;
+}
+
+.valid-card {
+    border-left: 3px solid #31d69a;
+    box-shadow: 0 0 16px #31d69a18;
+}
+
+.expiring-card {
+    border-left: 3px solid #f5c66a;
+    box-shadow: 0 0 16px #f5c66a18;
+}
+
+.expired-card {
+    border-left: 3px solid #ff536d;
+    box-shadow: 0 0 16px #ff536d18;
+}
+
+/* FOUR SECTION MENU */
+
+.section-navigation {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+    margin: 8px 0 15px;
+}
+
+.section-navigation .nav-button {
+    min-height: 145px;
+    padding: 17px 13px !important;
+    border-radius: 17px !important;
+    background: linear-gradient(145deg, #172d47, #0b192b) !important;
+    border: 1px solid #ffffff20 !important;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 9px;
+    position: relative;
+    text-align: left;
+}
+
+.nav-icon {
+    font-size: 32px;
+}
+
+.nav-content {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.nav-content strong {
+    color: #f3f6ff;
+    font-size: 13px;
+}
+
+.nav-content small {
+    color: #9aacc5;
+    font-size: 10px;
+    line-height: 1.5;
+    font-weight: normal;
+}
+
+.nav-arrow {
+    position: absolute;
+    right: 12px;
+    bottom: 13px;
+    color: #ffffff70;
+}
+
+.training-menu {
+    border-top: 3px solid #39aaff !important;
+}
+
+.document-menu {
+    border-top: 3px solid #35d9ee !important;
+}
+
+.medical-menu {
+    border-top: 3px solid #ff536d !important;
+}
+
+.archive-menu {
+    border-top: 3px solid #f5c66a !important;
+}
+
+/* DASHBOARD PANELS */
+
+.dashboard .panel {
+    grid-column: 1 / -1;
+    border-radius: 17px;
+    background: linear-gradient(145deg, #142943, #0b1728);
+    border: 1px solid #ffffff18;
+}
+
+.dashboard .panel h2 {
+    font-size: 16px;
+}
+
+/* MOBILE */
+
+@media (max-width: 380px) {
+    .stat-card {
+        min-height: 140px;
+        padding: 13px 10px;
+    }
+
+    .stat-card p {
+        font-size: 29px;
+    }
+
+    .section-navigation .nav-button {
+        min-height: 135px;
+        padding: 13px 10px !important;
+    }
+
+    .nav-content strong {
+        font-size: 12px;
+    }
+    }

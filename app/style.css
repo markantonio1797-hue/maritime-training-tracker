@@ -1882,25 +1882,16 @@ button:active {
     );
 }
 
-/* TITLE ONLY */
+/* REMOVE NAVIGATION CARD TITLES */
 
-#dashboardSection .nav-icon,
-#dashboardSection .nav-content small,
-#dashboardSection .nav-arrow {
+#dashboardSection .section-navigation .nav-button .nav-content,
+#dashboardSection .section-navigation .nav-button .nav-icon,
+#dashboardSection .section-navigation .nav-button .nav-arrow {
     display: none !important;
 }
 
-#dashboardSection .nav-content {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    padding: 14px 5px;
-    text-align: center;
-}
+/* REMOVE TITLE OVERLAY */
 
-#dashboardSection .nav-content strong {
-    color: white;
-    font-size: 14px;
-    font-weight: 800;
-    text-shadow: 0 2px 6px black;
-    }
+#dashboardSection .section-navigation .nav-button::after {
+    content: none !important;
+}

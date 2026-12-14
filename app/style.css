@@ -1739,3 +1739,84 @@ button:active {
     }
     }
             
+
+/* FLOATING MARITIME CARD ARTWORK */
+
+#dashboardSection .section-navigation .nav-button {
+    position: relative;
+    min-height: 160px;
+    padding: 15px 12px 15px 43%;
+    overflow: hidden;
+    isolation: isolate;
+    background: linear-gradient(145deg, #193653, #091729);
+    border: 1px solid rgba(245, 198, 106, 0.5);
+    border-radius: 18px;
+}
+
+/* REMOVE DARK FULL IMAGE OVERLAY */
+
+#dashboardSection .section-navigation .nav-button::after {
+    display: none;
+}
+
+/* FLOATING IMAGE */
+
+#dashboardSection .section-navigation .nav-button::before {
+    content: "";
+    position: absolute;
+    left: 2%;
+    top: 5%;
+    width: 43%;
+    height: 90%;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    filter: drop-shadow(0 8px 7px rgba(0,0,0,.65));
+    z-index: 0;
+}
+
+/* INDIVIDUAL ARTWORK */
+
+#dashboardSection .training-menu::before {
+    background-image: url("training-card.png");
+}
+
+#dashboardSection .document-menu::before {
+    background-image: url("document-card.png");
+}
+
+#dashboardSection .medical-menu::before {
+    background-image: url("medical-card.png");
+}
+
+#dashboardSection .archive-menu::before {
+    background-image: url("file-storage-card.png");
+}
+
+/* TEXT */
+
+#dashboardSection .nav-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    margin-left: 0;
+}
+
+#dashboardSection .nav-content strong {
+    color: #ffffff;
+    font-size: 13px;
+}
+
+#dashboardSection .nav-content small {
+    color: #c5d5e8;
+    font-size: 10px;
+}
+
+#dashboardSection .nav-arrow {
+    z-index: 2;
+    color: #f5c66a;
+}
+
+#dashboardSection .nav-icon {
+    display: none;
+    }

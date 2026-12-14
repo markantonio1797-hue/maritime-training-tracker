@@ -83,64 +83,6 @@ function getAll(storeName, callback) {
     req.onsuccess = () => callback(req.result);
 }
 
-// DISPLAY DOCUMENT / ID RECORDS
-function displayDocuments() {
-
-    if (!db) return;
-
-    const list = document.getElementById("documentList");
-
-    getAll(DOCUMENT_STORE, function(records) {
-
-        list.innerHTML = "";
-
-        if (records.length === 0) {
-            list.innerHTML = "<p>No document records yet.</p>";
-            return;
-        }
-
-        records.forEach(function(record) {
-
-            const item = document.createElement("div");
-            item.className = "panel";
-
-            const title = document.createElement("h3");
-            title.textContent = record.name;
-
-            const number = document.createElement("p");
-            number.textContent = "Document Number: " + (record.number || "N/A");
-
-            const issue = document.createElement("p");
-            issue.textContent = "Issue Date: " + (record.issueDate || "N/A");
-
-            const expiry = document.createElement("p");
-            expiry.textContent = "Expiration Date: " + (record.expirationDate || "N/A");
-
-            const fileName = document.createElement("p");
-            fileName.textContent = "Attachment: " + (record.fileName || "No file attached");
-
-            item.appendChild(title);
-            item.appendChild(number);
-            item.appendChild(issue);
-            item.appendChild(expiry);
-            item.appendChild(fileName);
-
-            if (record.file) {
-
-                const viewButton = document.createElement("button");
-                viewButton.textContent = "View File";
-
-                viewButton.onclick = function() {
-                    const blob = record.file instanceof Blob
-                        ? record.file
-                        : new Blob([record.file], { type: record.fileType || "application/octet-stream" });
-
-                    const url = URL.createObjectURL(blob);
-                    window.open(url, "_blank");
-                };
-
-                const downloadButton = document.createElement("button");
-
 
 // DOCUMENT / ID MANAGEMENT
 
@@ -1510,7 +1452,7 @@ function editMedical(id) {
     });
 }
                 
-                    }
+                    
 // SEARCH MEDICAL RECORDS
 document.getElementById("medicalSearch").addEventListener("input", function() {
 

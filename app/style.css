@@ -2161,3 +2161,39 @@ button:active {
     padding-bottom: 12px;
     margin-bottom: 18px;
 }
+
+/* IMPROVED STAT CARD TEXT VISIBILITY */
+
+#dashboardSection .stat-content {
+    width: 56% !important;
+    padding: 10px 8px;
+    background: linear-gradient(
+        90deg,
+        rgba(4, 13, 25, 0.65),
+        rgba(4, 13, 25, 0.90)
+    );
+    border-radius: 12px;
+    position: relative;
+    z-index: 3;
+}
+
+#dashboardSection .stat-content h3 {
+    color: #FFFFFF !important;
+    font-size: 15px !important;
+    font-weight: 900 !important;
+    text-shadow: 1px 2px 3px #000000 !important;
+}
+
+#dashboardSection .stat-content p {
+    font-size: 42px !important;
+    font-weight: 900 !important;
+    -webkit-text-stroke: 1.5px #000000 !important;
+    paint-order: stroke fill;
+}
+
+#dashboardSection .stat-content span {
+    color: #FFFFFF !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    text-shadow: 1px 2px 3px #000000 !important;
+}

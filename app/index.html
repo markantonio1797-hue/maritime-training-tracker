@@ -25,94 +25,94 @@
 
 <main class="container">
     
+
 <section id="dashboardSection" class="dashboard app-section active">
 
-        <section class="panel status-overview">
-            <h2>⚓ Certificate Status Overview</h2>
+    <section class="panel status-overview">
+        <h2>⚓ Certificate Status Overview</h2>
 
-            <div class="progress-info">
-                <span>Valid Certificates</span>
-                <strong id="validPercent">0%</strong>
-            </div>
-            <div class="progress-track">
-                <div id="validProgress" class="progress-fill valid-fill"></div>
-            </div>
-
-            <div class="progress-info">
-                <span>Expiring Soon</span>
-                <strong id="expiringPercent">0%</strong>
-            </div>
-            <div class="progress-track">
-                <div id="expiringProgress" class="progress-fill expiring-fill"></div>
-            </div>
-
-            <div class="progress-info">
-                <span>Expired Certificates</span>
-                <strong id="expiredPercent">0%</strong>
-            </div>
-            <div class="progress-track">
-                <div id="expiredProgress" class="progress-fill expired-fill"></div>
-            </div>
-        </section>
-        <nav class="section-navigation">
-    <but
-
-        <section class="panel upcoming-panel">
-            <h2>📅 Upcoming Certificate Expiry</h2>
-            <div id="upcomingExpiryList">
-                <p class="empty-message">Loading certificates...</p>
-            </div>
-        </section>
-
-        <div class="stat-card total-card">
-            <div class="stat-icon">🎓</div>
-            <h3>Total Trainings</h3>
-            <p id="totalCount">0</p>
-            <span>Training Records</span>
+        <div class="progress-info">
+            <span>Valid Certificates</span>
+            <strong id="validPercent">0%</strong>
+        </div>
+        <div class="progress-track">
+            <div id="validProgress" class="progress-fill valid-fill"></div>
         </div>
 
-        <div class="stat-card valid-card">
-            <div class="stat-icon">🛡️</div>
-            <h3>Valid</h3>
-            <p id="validCount">0</p>
-            <span>Active Certificates</span>
+        <div class="progress-info">
+            <span>Expiring Soon</span>
+            <strong id="expiringPercent">0%</strong>
+        </div>
+        <div class="progress-track">
+            <div id="expiringProgress" class="progress-fill expiring-fill"></div>
         </div>
 
-        <div class="stat-card expiring-card">
-            <div class="stat-icon">⏳</div>
-            <h3>Expiring Soon</h3>
-            <p id="expiringCount">0</p>
-            <span>Needs Attention</span>
+        <div class="progress-info">
+            <span>Expired Certificates</span>
+            <strong id="expiredPercent">0%</strong>
         </div>
-
-        <div class="stat-card expired-card">
-            <div class="stat-icon">⚠️</div>
-            <h3>Expired</h3>
-            <p id="expiredCount">0</p>
-            <span>Renewal Required</span>
+        <div class="progress-track">
+            <div id="expiredProgress" class="progress-fill expired-fill"></div>
         </div>
-        
-        <nav class="section-navigation">
-
-    <button type="button" class="nav-button" data-section="trainingSection">
-        🎓 Training Certificate
-    </button>
-
-    <button type="button" class="nav-button" data-section="documentSection">
-        🪪 Document / ID
-    </button>
-
-    <button type="button" class="nav-button" data-section="medicalSection">
-        🩺 Medical
-    </button>
-
-    <button type="button" class="nav-button" data-section="archiveSection">
-        📁 File Storage
-    </button>
-
-        </nav>
-
     </section>
+
+    <section class="panel upcoming-panel">
+        <h2>📅 Upcoming Certificate Expiry</h2>
+        <div id="upcomingExpiryList">
+            <p class="empty-message">Loading certificates...</p>
+        </div>
+    </section>
+
+    <div class="stat-card total-card">
+        <div class="stat-icon">🎓</div>
+        <h3>Total Trainings</h3>
+        <p id="totalCount">0</p>
+        <span>Training Records</span>
+    </div>
+
+    <div class="stat-card valid-card">
+        <div class="stat-icon">🛡️</div>
+        <h3>Valid</h3>
+        <p id="validCount">0</p>
+        <span>Active Certificates</span>
+    </div>
+
+    <div class="stat-card expiring-card">
+        <div class="stat-icon">⏳</div>
+        <h3>Expiring Soon</h3>
+        <p id="expiringCount">0</p>
+        <span>Needs Attention</span>
+    </div>
+
+    <div class="stat-card expired-card">
+        <div class="stat-icon">⚠️</div>
+        <h3>Expired</h3>
+        <p id="expiredCount">0</p>
+        <span>Renewal Required</span>
+    </div>
+
+    <nav class="section-navigation">
+
+        <button type="button" class="nav-button" data-section="trainingSection">
+            🎓 Training Certificate
+        </button>
+
+        <button type="button" class="nav-button" data-section="documentSection">
+            🪪 Document / ID
+        </button>
+
+        <button type="button" class="nav-button" data-section="medicalSection">
+            🩺 Medical
+        </button>
+
+        <button type="button" class="nav-button" data-section="archiveSection">
+            📁 File Storage
+        </button>
+
+    </nav>
+
+                                  </section>
+    
      
 <section id="trainingSection" class="app-section" hidden>
 

@@ -2318,16 +2318,23 @@ button:active {
     border: 1px solid #e63946 !important;
 }
 
+/* BACK TO DASHBOARD - ROYAL BLUE / RED BORDER */
+
 #medicalSection .nav-button {
     width: 100%;
-    background: linear-gradient(145deg, #641727, #260b18) !important;
+    background: linear-gradient(145deg, #12396b, #071b38) !important;
     color: #ffffff !important;
+    border: 2px solid #e63946 !important;
 }
+
+/* EDIT BUTTON */
 
 #medicalSection .edit-button {
     background: linear-gradient(135deg, #a51d32, #e63946) !important;
     color: #ffffff !important;
 }
+
+/* DELETE BUTTON */
 
 #medicalSection .delete-button {
     background: linear-gradient(135deg, #570b18, #a71930) !important;

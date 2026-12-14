@@ -1457,7 +1457,20 @@ function editMedical(id) {
         });
     });
 }
-                
+  
+// CANCEL MEDICAL EDIT
+cancelMedicalEdit.addEventListener("click", function() {
+
+    medicalForm.reset();
+
+    $("medicalId").value = "";
+
+    $("saveMedicalButton").textContent = "Save Medical Record";
+
+    cancelMedicalEdit.hidden = true;
+
+});
+
                     
 // SEARCH MEDICAL RECORDS
 document.getElementById("medicalSearch").addEventListener("input", function() {

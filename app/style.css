@@ -1013,30 +1013,36 @@ button:active {
     color: #07111f !important;
 }
 
-/* 3. MEDICAL - TEAL / TURQUOISE */
+/* 3. 
+/* MEDICAL - DARK RED / CRIMSON THEME */
 
+/* MEDICAL DASHBOARD MENU */
 .section-navigation .nav-button:nth-child(3) {
     background:
-        radial-gradient(circle at 90% 10%, #00bda855, transparent 45%),
-        linear-gradient(145deg, #104c50, #071d2c) !important;
-    border: 1px solid #20d9bd55 !important;
-    border-top: 4px solid #20d9bd !important;
-    box-shadow: 0 5px 20px #20d9bd22;
+        radial-gradient(circle at 90% 10%, #e6394655, transparent 45%),
+        linear-gradient(145deg, #641727, #260b18) !important;
+    border: 1px solid #e6394655 !important;
+    border-top: 4px solid #e63946 !important;
+    box-shadow: 0 5px 20px #e6394622 !important;
 }
 
+/* MEDICAL RECORDS AND RECORD LIST */
 #medicalSection .panel {
-    background: linear-gradient(145deg, #104c50, #091d2c);
-    border: 1px solid #20d9bd44;
-    border-top: 3px solid #20d9bd;
+    background: linear-gradient(145deg, #641727, #260b18) !important;
+    border: 1px solid #e6394655 !important;
+    border-top: 3px solid #e63946 !important;
 }
 
+/* MEDICAL PANEL TITLES */
 #medicalSection .panel h2 {
-    color: #20d9bd;
+    color: #ff6675 !important;
 }
 
+/* SAVE MEDICAL BUTTON */
 #medicalSection #saveMedicalButton {
-    background: linear-gradient(135deg, #078c7b, #20d9bd) !important;
-    color: #061b20 !important;
+    background: linear-gradient(135deg, #781527, #e63946) !important;
+    color: #ffffff !important;
+    border: 1px solid #ff6675 !important;
 }
 
 /* 4. FILE STORAGE - VIOLET / BLUE */

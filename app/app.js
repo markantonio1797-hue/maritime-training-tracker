@@ -1450,6 +1450,7 @@ function editMedical(id) {
         $("medicalFile").value = "";
 
         $("saveMedicalButton").textContent = "Update Medical Record";
+        cancelMedicalEdit.hidden = false;
 
         medicalForm.scrollIntoView({
             behavior: "smooth"

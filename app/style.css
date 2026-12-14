@@ -1895,3 +1895,59 @@ button:active {
 #dashboardSection .section-navigation .nav-button::after {
     content: none !important;
 }
+/* MARITIME DASHBOARD ARTWORK */
+
+#dashboardSection .stat-card {
+    min-height: 155px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+/* FOUR DASHBOARD IMAGES */
+
+#dashboardSection .total-card {
+    background-image: url("./total-trainings-card.png");
+}
+
+#dashboardSection .valid-card {
+    background-image: url("./valid-card.png");
+}
+
+#dashboardSection .expiring-card {
+    background-image: url("./expiring-soon-card.png");
+}
+
+#dashboardSection .expired-card {
+    background-image: url("./expired-card.png");
+}
+
+/* HIDE OLD EMOJI ICONS */
+
+#dashboardSection .stat-icon {
+    display: none !important;
+}
+
+/* POSITION TEXT */
+
+#dashboardSection .stat-content {
+    position: relative;
+    z-index: 2;
+    width: 52%;
+    margin-left: auto;
+    text-align: right;
+}
+
+#dashboardSection .stat-content h3,
+#dashboardSection .stat-content p,
+#dashboardSection .stat-content span {
+    color: white;
+    text-shadow: 0 2px 5px black;
+}
+
+#dashboardSection .stat-arrow {
+    display: none !important;
+}

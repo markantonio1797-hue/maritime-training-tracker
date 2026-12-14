@@ -503,33 +503,63 @@ button:active {
     font-size: 12px;
 }
 
-/* PROGRESS OVERVIEW */
+
+/* PREMIUM MARITIME CERTIFICATE STATUS OVERVIEW */
 
 .status-overview {
     margin-bottom: 20px;
+    padding: 20px;
+    background: linear-gradient(145deg, #102B45, #071729);
+    border: 1px solid rgba(245, 198, 106, 0.65);
+    border-radius: 18px;
+    box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
+
+/* SECTION TITLE */
+
+.status-overview h2 {
+    color: #FFFFFF;
+    font-size: 17px;
+    font-weight: 900;
+    text-shadow: 0 2px 3px #000000;
+    border-bottom: 1px solid rgba(245, 198, 106, 0.45);
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+}
+
+/* LABELS AND PERCENTAGES */
 
 .progress-info {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin: 16px 0 8px;
-    color: #cbd8e9;
-    font-size: 13px;
+    margin: 17px 0 9px;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 800;
 }
 
 .progress-info strong {
-    color: var(--gold);
+    color: #F5C66A;
+    font-size: 17px;
+    font-weight: 900;
 }
+
+/* PROGRESS TRACK */
 
 .progress-track {
     width: 100%;
-    height: 12px;
-    background: #07111f;
-    border: 1px solid #38516d;
+    height: 14px;
+    background: #050E19;
+    border: 1px solid #536B83;
     border-radius: 20px;
     overflow: hidden;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.7);
 }
+
+/* PROGRESS FILL */
 
 .progress-fill {
     width: 0%;
@@ -538,17 +568,24 @@ button:active {
     transition: width 0.5s ease;
 }
 
+/* VALID - GREEN */
+
 .valid-fill {
-    background: linear-gradient(90deg, #16a875, #31d69a);
+    background: linear-gradient(90deg, #078B5B, #28D995);
 }
+
+/* EXPIRING - ORANGE */
 
 .expiring-fill {
-    background: linear-gradient(90deg, #c18b25, #f5c66a);
+    background: linear-gradient(90deg, #D97706, #FFB547);
 }
 
+/* EXPIRED - RED */
+
 .expired-fill {
-    background: linear-gradient(90deg, #d83f61, #ff6683);
+    background: linear-gradient(90deg, #C62843, #FF526D);
 }
+
 
 /* UPCOMING EXPIRY */
 

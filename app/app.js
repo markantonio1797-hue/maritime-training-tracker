@@ -1272,6 +1272,7 @@ document.querySelectorAll(".nav-button").forEach(function(button) {
 // SAVE MEDICAL RECORD
 const medicalForm = document.getElementById("medicalForm");
 
+
 medicalForm.addEventListener("submit", function(event) {
     event.preventDefault();
 
@@ -1280,40 +1281,70 @@ medicalForm.addEventListener("submit", function(event) {
         return;
     }
 
-    const file = document.getElementById("medicalFile").files[0];
+    const file = $("medicalFile").files[0];
 
     if (file && file.size > 10 * 1024 * 1024) {
         alert("File must not exceed 10 MB.");
         return;
     }
 
-    const record = {
-        name: document.getElementById("medicalName").value.trim(),
-        number: document.getElementById("medicalNumber").value.trim(),
-        issueDate: document.getElementById("medicalIssueDate").value,
-        expirationDate: document.getElementById("medicalExpirationDate").value,
-        file: file || null,
-        fileName: file ? file.name : "",
-        fileType: file ? file.type : "",
-        dateAdded: new Date().toISOString()
-    };
+    const id = $("medicalId").value;
 
-    const tx = db.transaction(MEDICAL_STORE, "readwrite");
+    getAll(MEDICAL_STORE, function(records) {
 
-    tx.objectStore(MEDICAL_STORE).add(record);
+        const previous = id
+            ? records.find(r => r.id === Number(id))
+            : null;
+
+        const record = {
+            name: $("medicalName").value.trim(),
+            number: $("medicalNumber").value.trim(),
+            issueDate: $("medicalIssueDate").value,
+            expirationDate: $("medicalExpirationDate").value,
+
+            file: file || previous?.file || null,
+            fileName: file
+                ? file.name
+                : (previous?.fileName || ""),
+            fileType: file
+                ? file.type
+                : (previous?.fileType || ""),
+
+            dateAdded: previous?.dateAdded || new Date().toISOString()
+        };
+
+        if (previous) {
+            record.id = previous.id;
+        }
+
+        const tx = db.transaction(MEDICAL_STORE, "readwrite");
+        const store = tx.objectStore(MEDICAL_STORE);
+
+        if (previous) {
+            store.put(record);
+        } else {
+            store.add(record);
+        }
 
         tx.oncomplete = function() {
-        medicalForm.reset();
-        displayMedicalRecords();
-        updateDashboard();
+            medicalForm.reset();
+            $("medicalId").value = "";
+            $("saveMedicalButton").textContent = "Save Medical Record";
 
-        alert("Medical record saved successfully!");
-    };
+            displayMedicalRecords();
+            updateDashboard();
 
-    tx.onerror = function() {
-        alert("Unable to save medical record.");
-    };
+            alert(previous
+                ? "Medical record updated successfully!"
+                : "Medical record saved successfully!");
+        };
+
+        tx.onerror = function() {
+            alert("Unable to save medical record.");
+        };
+    });
 });
+                
 
 
 
@@ -1405,6 +1436,13 @@ function displayMedicalRecords() {
                 item.append(viewButton, downloadButton);
             }
 
+                        const editButton = document.createElement("button");
+            editButton.textContent = "Edit";
+            editButton.className = "edit-button";
+            editButton.onclick = function() {
+                editMedical(record.id);
+            };
+
             const deleteButton = document.createElement("button");
             deleteButton.textContent = "Delete";
             deleteButton.className = "delete-button";
@@ -1412,7 +1450,7 @@ function displayMedicalRecords() {
                 deleteMedical(record.id);
             };
 
-            item.appendChild(deleteButton);
+            item.append(editButton, deleteButton);
             list.appendChild(item);
         });
     });
@@ -1443,6 +1481,35 @@ function deleteMedical(id) {
 }
                 
 
+// EDIT MEDICAL RECORD
+function editMedical(id) {
+
+    getAll(MEDICAL_STORE, function(records) {
+
+        const record = records.find(r => r.id === id);
+
+        if (!record) {
+            alert("Medical record not found.");
+            return;
+        }
+
+        $("medicalId").value = record.id;
+        $("medicalName").value = record.name || "";
+        $("medicalNumber").value = record.number || "";
+        $("medicalIssueDate").value = record.issueDate || "";
+        $("medicalExpirationDate").value =
+            record.expirationDate || "";
+
+        $("medicalFile").value = "";
+
+        $("saveMedicalButton").textContent = "Update Medical Record";
+
+        medicalForm.scrollIntoView({
+            behavior: "smooth"
+        });
+    });
+}
+                
                     }
 // SEARCH MEDICAL RECORDS
 document.getElementById("medicalSearch").addEventListener("input", function() {

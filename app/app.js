@@ -1218,6 +1218,7 @@ document.querySelectorAll(".nav-button").forEach(function(button) {
 // SAVE MEDICAL RECORD
 const medicalForm = document.getElementById("medicalForm");
 
+const cancelMedicalEdit = document.getElementById("cancelMedicalEdit");
 
 medicalForm.addEventListener("submit", function(event) {
     event.preventDefault();

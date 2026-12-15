@@ -1439,6 +1439,7 @@ if (record.file) {
     );
 
     item.appendChild(viewButton);
+}
 
     const downloadButton = document.createElement("button");
     downloadButton.textContent = "Download File";

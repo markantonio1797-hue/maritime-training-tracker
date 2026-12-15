@@ -98,6 +98,7 @@ function resetDocumentForm() {
     cancelDocumentEdit.hidden = true;
 }
 
+
 documentForm.addEventListener("submit", function(event) {
     event.preventDefault();
 
@@ -121,11 +122,13 @@ documentForm.addEventListener("submit", function(event) {
             ? records.find(r => r.id === Number(id))
             : null;
 
+        const newExpiration = $("documentExpirationDate").value;
+
         const record = {
             name: $("documentName").value.trim(),
             number: $("documentNumber").value.trim(),
             issueDate: $("documentIssueDate").value,
-            expirationDate: $("documentExpirationDate").value,
+            expirationDate: newExpiration,
             file: file || previous?.file || null,
             fileName: file ? file.name : (previous?.fileName || ""),
             fileType: file ? file.type : (previous?.fileType || ""),
@@ -136,30 +139,55 @@ documentForm.addEventListener("submit", function(event) {
             record.id = previous.id;
         }
 
-        const tx = db.transaction(DOCUMENT_STORE, "readwrite");
+        const tx = db.transaction(
+            previous ? [DOCUMENT_STORE, HISTORY_STORE] : [DOCUMENT_STORE],
+            "readwrite"
+        );
+
         const store = tx.objectStore(DOCUMENT_STORE);
 
         if (previous) {
             store.put(record);
+
+            if (
+                previous.expirationDate &&
+                newExpiration &&
+                previous.expirationDate !== newExpiration
+            ) {
+                tx.objectStore(HISTORY_STORE).add({
+                    trainingName: record.name,
+                    category: "Document / ID",
+                    previousExpiry: previous.expirationDate,
+                    newExpiry: newExpiration,
+                    renewalDate: new Date().toISOString().split("T")[0]
+                });
+            }
+
         } else {
             store.add(record);
         }
 
-                tx.oncomplete = function() {
+        tx.oncomplete = function() {
             resetDocumentForm();
             displayDocuments();
             updateDashboard();
+
+            if (typeof displayRenewalHistory === "function") {
+                displayRenewalHistory();
+            }
 
             alert(previous
                 ? "Document updated successfully!"
                 : "Document saved successfully!");
         };
+
         tx.onerror = function() {
             alert("Unable to save document.");
         };
 
     });
 });
+                
 
 // DISPLAY DOCUMENT RECORDS
 

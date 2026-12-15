@@ -2740,3 +2740,37 @@ button:active {
         font-size: 21px;
     }
 }
+/* FIX LOGIN INPUT VISIBILITY */
+
+#loginForm,
+#setupForm {
+    display: block;
+    width: 100%;
+    visibility: visible;
+    opacity: 1;
+}
+
+.auth-dialog input {
+    display: block !important;
+    width: 100% !important;
+    min-height: 44px !important;
+    padding: 11px 12px !important;
+    color: #ffffff !important;
+    font-size: 15px !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    border-radius: 9px !important;
+}
+
+.auth-dialog input::placeholder {
+    color: #9aacc5 !important;
+    opacity: 1;
+}
+
+.password-wrapper {
+    width: 100%;
+}
+
+.password-wrapper input {
+    width: 100% !important;
+}

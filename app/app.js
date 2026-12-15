@@ -220,48 +220,44 @@ function displayDocuments() {
                 status
             );
 
-            if (record.file) {
+            
+if (record.file) {
 
-                const viewButton = document.createElement("button");
-                viewButton.textContent = "View File";
+    const blob = record.file instanceof Blob
+        ? record.file
+        : new Blob([record.file], {
+            type: record.fileType || "application/octet-stream"
+        });
 
-                viewButton.onclick = function() {
-                    const blob = record.file instanceof Blob
-                        ? record.file
-                        : new Blob([record.file], {
-                            type: record.fileType || "application/octet-stream"
-                        });
+    const viewButton = createTrainingViewButton(
+        blob,
+        "View File"
+    );
 
-                    const url = URL.createObjectURL(blob);
-                    window.open(url, "_blank");
+    item.appendChild(viewButton);
 
-                    setTimeout(() => URL.revokeObjectURL(url), 60000);
-                };
+    const downloadButton = document.createElement("button");
+    downloadButton.textContent = "Download File";
+    downloadButton.className = "download-button";
 
-                item.appendChild(viewButton);
+    downloadButton.onclick = function() {
 
-                const downloadButton = document.createElement("button");
-                downloadButton.textContent = "Download File";
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
 
-                downloadButton.onclick = function() {
-                    const blob = record.file instanceof Blob
-                        ? record.file
-                        : new Blob([record.file], {
-                            type: record.fileType || "application/octet-stream"
-                        });
+        link.href = url;
+        link.download = record.fileName || "document";
 
-                    const url = URL.createObjectURL(blob);
-                    const link = document.createElement("a");
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
 
-                    link.href = url;
-                    link.download = record.fileName || "document";
-                    link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+    };
 
-                    setTimeout(() => URL.revokeObjectURL(url), 1000);
-                };
-
-                item.appendChild(downloadButton);
-            }
+    item.appendChild(downloadButton);
+}
+            
 
             const editButton = document.createElement("button");
             editButton.textContent = "Edit";

@@ -1517,3 +1517,182 @@ document.getElementById("medicalSearch").addEventListener("input", function() {
 
 });
             
+
+// =====================================
+// FILE STORAGE / ARCHIVE
+// =====================================
+
+const archiveSearch = document.getElementById("archiveSearch");
+const archiveFilter = document.getElementById("archiveFilter");
+
+function displayArchive() {
+
+    if (!db) return;
+
+    Promise.all([
+        new Promise(resolve => getAll(STORE_NAME, resolve)),
+        new Promise(resolve => getAll(HISTORY_STORE, resolve)),
+        new Promise(resolve => getAll(DOCUMENT_STORE, resolve)),
+        new Promise(resolve => getAll(MEDICAL_STORE, resolve))
+    ]).then(function(results) {
+
+        const trainings = results[0];
+        const history = results[1];
+        const documents = results[2];
+        const medical = results[3];
+
+        let files = [];
+
+        trainings.forEach(function(r) {
+
+            if (r.certificateFile) {
+                files.push({
+                    title: r.trainingName,
+                    category: "Training Certificate",
+                    file: r.certificateFile,
+                    fileName: r.fileName || "Certificate",
+                    expirationDate: r.expirationDate,
+                    renewed: history.some(h =>
+                        h.trainingName === r.trainingName &&
+                        h.newExpiry === r.expirationDate
+                    )
+                });
+            }
+
+            if (r.copCertificateFile) {
+                files.push({
+                    title: r.trainingName + " - COP",
+                    category: "COP Certificate",
+                    file: r.copCertificateFile,
+                    fileName: r.copFileName || "COP Certificate",
+                    expirationDate: r.expirationDate,
+                    renewed: false
+                });
+            }
+
+        });
+
+        documents.forEach(function(r) {
+            if (r.file) {
+                files.push({
+                    title: r.name,
+                    category: "Document / ID",
+                    file: r.file,
+                    fileName: r.fileName || "Document",
+                    expirationDate: r.expirationDate,
+                    renewed: false
+                });
+            }
+        });
+
+        medical.forEach(function(r) {
+            if (r.file) {
+                files.push({
+                    title: r.name,
+                    category: "Medical",
+                    file: r.file,
+                    fileName: r.fileName || "Medical Document",
+                    expirationDate: r.expirationDate,
+                    renewed: false
+                });
+            }
+        });
+
+        const search = archiveSearch.value.toLowerCase();
+        const filter = archiveFilter.value;
+
+        files = files.filter(function(file) {
+
+            const matchesSearch =
+                (file.title || "").toLowerCase().includes(search) ||
+                file.fileName.toLowerCase().includes(search) ||
+                file.category.toLowerCase().includes(search);
+
+            const expired = file.expirationDate &&
+                new Date(file.expirationDate) < new Date(
+                    new Date().toDateString()
+                );
+
+            const matchesFilter =
+                filter === "All" ||
+                (filter === "Expired" && expired) ||
+                (filter === "Renewed" && file.renewed);
+
+            return matchesSearch && matchesFilter;
+        });
+
+        const list = document.getElementById("archiveList");
+
+        list.innerHTML = "";
+
+        if (!files.length) {
+            list.innerHTML = "<p>No archived files found.</p>";
+            return;
+        }
+
+        files.forEach(function(file) {
+
+            const item = document.createElement("div");
+            item.className = "panel";
+
+            const title = document.createElement("h3");
+            title.textContent = file.title || "Untitled";
+
+            const category = document.createElement("p");
+            category.textContent = "Category: " + file.category;
+
+            const fileName = document.createElement("p");
+            fileName.textContent = "File: " + file.fileName;
+
+            item.append(title, category, fileName);
+
+            const blob = file.file instanceof Blob
+                ? file.file
+                : new Blob([file.file], {
+                    type: "application/octet-stream"
+                });
+
+            const viewButton = document.createElement("button");
+            viewButton.textContent = "View File";
+
+            viewButton.onclick = function() {
+                const url = URL.createObjectURL(blob);
+                window.open(url, "_blank");
+
+                setTimeout(function() {
+                    URL.revokeObjectURL(url);
+                }, 60000);
+            };
+
+            const downloadButton = document.createElement("button");
+            downloadButton.textContent = "Download File";
+
+            downloadButton.onclick = function() {
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+
+                link.href = url;
+                link.download = file.fileName;
+
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+
+                setTimeout(function() {
+                    URL.revokeObjectURL(url);
+                }, 60000);
+            };
+
+            item.append(viewButton, downloadButton);
+            list.appendChild(item);
+
+        });
+
+    }).catch(function(error) {
+        console.error("Archive loading error:", error);
+    });
+
+}
+
+archiveSearch.addEventListener("input", displayArchive);
+archiveFilter.addEventListener("change", displayArchive);

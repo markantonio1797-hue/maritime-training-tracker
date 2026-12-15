@@ -10,6 +10,117 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    
+<!-- SECURE LOGIN OVERLAY -->
+<div id="authOverlay" class="auth-overlay">
+
+    <div class="auth-dialog">
+
+        <div class="auth-header">
+            <div class="auth-icon">⚓</div>
+            <h2>Welcome Seafarer!</h2>
+            <p>Please Login your account.</p>
+        </div>
+
+        <!-- BIBLE VERSE -->
+        <div class="auth-verse">
+            <div class="verse-icon">📖</div>
+            <p>
+                “The Lord will watch over your coming and
+                going both now and forevermore.”
+            </p>
+            <strong>PSALM 121:8 (NIV)</strong>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form id="loginForm">
+
+            <label for="loginUsername">Username</label>
+            <input
+                type="text"
+                id="loginUsername"
+                placeholder="Enter your username"
+                autocomplete="username"
+                required
+            >
+
+            <label for="loginPassword">Password</label>
+            <div class="password-wrapper">
+                <input
+                    type="password"
+                    id="loginPassword"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+                <button type="button" id="toggleLoginPassword">
+                    👁
+                </button>
+            </div>
+
+            <p id="loginError" class="auth-error"></p>
+
+            <button type="submit" class="auth-submit">
+                LOGIN
+            </button>
+
+        </form>
+
+        <!-- FIRST TIME ADMIN SETUP -->
+        <form id="setupForm" hidden>
+
+            <h3>Create Admin Account</h3>
+            <p class="setup-description">
+                Create your administrator account to secure your app.
+            </p>
+
+            <label for="setupUsername">Administrator Username</label>
+            <input
+                type="text"
+                id="setupUsername"
+                placeholder="Create username"
+                autocomplete="username"
+                required
+            >
+
+            <label for="setupPassword">Create Password</label>
+            <input
+                type="password"
+                id="setupPassword"
+                placeholder="Create password"
+                autocomplete="new-password"
+                required
+                minlength="8"
+            >
+
+            <label for="confirmPassword">Confirm Password</label>
+            <input
+                type="password"
+                id="confirmPassword"
+                placeholder="Confirm password"
+                autocomplete="new-password"
+                required
+                minlength="8"
+            >
+
+            <p id="setupError" class="auth-error"></p>
+
+            <button type="submit" class="auth-submit">
+                CREATE ADMIN ACCOUNT
+            </button>
+
+        </form>
+
+        <div class="auth-footer">
+            ⚓ GOD BLESS ALL SEAFARERS
+            <small>AUTHORIZED ACCESS ONLY</small>
+        </div>
+
+    </div>
+
+</div>
+<!-- END SECURE LOGIN OVERLAY -->
+    
 
 <header class="anime-header">
     <div class="hero-overlay">

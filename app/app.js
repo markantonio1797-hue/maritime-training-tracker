@@ -1657,14 +1657,86 @@ function displayArchive() {
             const viewButton = document.createElement("button");
             viewButton.textContent = "View File";
 
-            viewButton.onclick = function() {
-                const url = URL.createObjectURL(blob);
-                window.open(url, "_blank");
+            
+viewButton.onclick = function() {
 
-                setTimeout(function() {
-                    URL.revokeObjectURL(url);
-                }, 60000);
-            };
+    const url = URL.createObjectURL(blob);
+
+    const preview = document.createElement("div");
+
+    preview.style.cssText = `
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
+        background: #050b14;
+        z-index: 99999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
+        box-sizing: border-box;
+    `;
+
+    const closeButton = document.createElement("button");
+    closeButton.textContent = "✕ CLOSE";
+
+    closeButton.style.cssText = `
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        z-index: 2;
+        padding: 12px 18px;
+        background: #b83232;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 14px;
+    `;
+
+    const fileType = file.fileType || blob.type;
+
+    let viewer;
+
+    if (fileType.startsWith("image/")) {
+
+        viewer = document.createElement("img");
+        viewer.src = url;
+
+        viewer.style.cssText = `
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+        `;
+
+    } else {
+
+        viewer = document.createElement("iframe");
+        viewer.src = url;
+
+        viewer.style.cssText = `
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: white;
+        `;
+    }
+
+    function closePreview() {
+        URL.revokeObjectURL(url);
+        preview.remove();
+    }
+
+    closeButton.onclick = closePreview;
+
+    preview.append(viewer, closeButton);
+    document.body.appendChild(preview);
+};
+            
 
             const downloadButton = document.createElement("button");
             downloadButton.textContent = "Download File";

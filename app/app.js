@@ -1351,7 +1351,6 @@ medicalForm.addEventListener("submit", function(event) {
                 
 
 
-
 function displayMedicalRecords() {
 
     if (!db) return;
@@ -1403,49 +1402,26 @@ function displayMedicalRecords() {
 
             item.append(title, number, issue, expiry, attachment, status);
 
-            
-if (record.file) {
+            if (record.file) {
 
-    const blob = record.file instanceof Blob
-        ? record.file
-        : new Blob([record.file], {
-            type: record.fileType || "application/octet-stream"
-        });
+                const blob = record.file instanceof Blob
+                    ? record.file
+                    : new Blob([record.file], {
+                        type: record.fileType || "application/octet-stream"
+                    });
 
-    const viewButton = createTrainingViewButton(
-        blob,
-        "View Medical File"
-    );
+                const viewButton = createTrainingViewButton(
+                    blob,
+                    "View Medical File"
+                );
 
-    item.appendChild(viewButton);
-}
+                item.appendChild(viewButton);
+            }
 
-    const downloadButton = document.createElement("button");
-    downloadButton.textContent = "Download File";
-    downloadButton.className = "download-button";
-
-    downloadButton.onclick = function() {
-
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-
-        link.href = url;
-        link.download = record.fileName || "medical-document";
-
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-
-        setTimeout(() => URL.revokeObjectURL(url), 60000);
-    };
-
-    item.appendChild(downloadButton);
-        }
-            
-
-                        const editButton = document.createElement("button");
+            const editButton = document.createElement("button");
             editButton.textContent = "Edit";
             editButton.className = "edit-button";
+
             editButton.onclick = function() {
                 editMedical(record.id);
             };
@@ -1453,15 +1429,20 @@ if (record.file) {
             const deleteButton = document.createElement("button");
             deleteButton.textContent = "Delete";
             deleteButton.className = "delete-button";
+
             deleteButton.onclick = function() {
                 deleteMedical(record.id);
             };
 
             item.append(editButton, deleteButton);
             list.appendChild(item);
+
         });
     });
 }
+
+
+
 
 
 // DELETE MEDICAL RECORD

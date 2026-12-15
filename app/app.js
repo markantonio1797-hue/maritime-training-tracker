@@ -1317,11 +1317,13 @@ medicalForm.addEventListener("submit", function(event) {
             ? records.find(r => r.id === Number(id))
             : null;
 
+        const newExpiration = $("medicalExpirationDate").value;
+
         const record = {
             name: $("medicalName").value.trim(),
             number: $("medicalNumber").value.trim(),
             issueDate: $("medicalIssueDate").value,
-            expirationDate: $("medicalExpirationDate").value,
+            expirationDate: newExpiration,
 
             file: file || previous?.file || null,
             fileName: file
@@ -1338,11 +1340,32 @@ medicalForm.addEventListener("submit", function(event) {
             record.id = previous.id;
         }
 
-        const tx = db.transaction(MEDICAL_STORE, "readwrite");
+        const tx = db.transaction(
+            previous
+                ? [MEDICAL_STORE, HISTORY_STORE]
+                : [MEDICAL_STORE],
+            "readwrite"
+        );
+
         const store = tx.objectStore(MEDICAL_STORE);
 
         if (previous) {
             store.put(record);
+
+            if (
+                previous.expirationDate &&
+                newExpiration &&
+                previous.expirationDate !== newExpiration
+            ) {
+                tx.objectStore(HISTORY_STORE).add({
+                    trainingName: record.name,
+                    category: "Medical",
+                    previousExpiry: previous.expirationDate,
+                    newExpiry: newExpiration,
+                    renewalDate: new Date().toISOString().split("T")[0]
+                });
+            }
+
         } else {
             store.add(record);
         }
@@ -1354,6 +1377,10 @@ medicalForm.addEventListener("submit", function(event) {
 
             displayMedicalRecords();
             updateDashboard();
+
+            if (typeof displayRenewalHistory === "function") {
+                displayRenewalHistory();
+            }
 
             alert(previous
                 ? "Medical record updated successfully!"

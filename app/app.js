@@ -1701,7 +1701,7 @@ viewButton.onclick = function() {
         font-size: 14px;
     `;
 
-    const fileType = file.fileType || blob.type;
+    const fileType = (file.fileType || blob.type || "").toLowerCase();
 
     let viewer;
 

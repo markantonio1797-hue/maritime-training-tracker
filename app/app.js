@@ -71,6 +71,7 @@ request.onsuccess = function(event) {
     displayRenewalHistory();
     displayDocuments();
     displayMedicalRecords();
+    displayArchive();
 };
 
 request.onerror = function() {

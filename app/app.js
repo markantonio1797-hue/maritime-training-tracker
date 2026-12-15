@@ -163,6 +163,7 @@ documentForm.addEventListener("submit", function(event) {
 
 // DISPLAY DOCUMENT RECORDS
 
+
 function displayDocuments() {
     if (!db) return;
 
@@ -220,44 +221,21 @@ function displayDocuments() {
                 status
             );
 
-            
-        if (record.file) {
+            if (record.file) {
 
-    const blob = record.file instanceof Blob
-        ? record.file
-        : new Blob([record.file], {
-            type: record.fileType || "application/octet-stream"
-        });
+                const blob = record.file instanceof Blob
+                    ? record.file
+                    : new Blob([record.file], {
+                        type: record.fileType || "application/octet-stream"
+                    });
 
-    const viewButton = createTrainingViewButton(
-        blob,
-        "View File"
-    );
+                const viewButton = createTrainingViewButton(
+                    blob,
+                    "View File"
+                );
 
-    item.appendChild(viewButton);
-        }
-    const downloadButton = document.createElement("button");
-    downloadButton.textContent = "Download File";
-    downloadButton.className = "download-button";
-
-    downloadButton.onclick = function() {
-
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-
-        link.href = url;
-        link.download = record.fileName || "document";
-
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-
-        setTimeout(() => URL.revokeObjectURL(url), 60000);
-    };
-
-    item.appendChild(downloadButton);
-}
-            
+                item.appendChild(viewButton);
+            }
 
             const editButton = document.createElement("button");
             editButton.textContent = "Edit";
@@ -280,7 +258,8 @@ function displayDocuments() {
 
         });
     });
-}
+        }
+
 
 // EDIT DOCUMENT
 

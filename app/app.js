@@ -221,7 +221,7 @@ function displayDocuments() {
             );
 
             
-if (record.file) {
+        if (record.file) {
 
     const blob = record.file instanceof Blob
         ? record.file
@@ -235,7 +235,7 @@ if (record.file) {
     );
 
     item.appendChild(viewButton);
-
+        }
     const downloadButton = document.createElement("button");
     downloadButton.textContent = "Download File";
     downloadButton.className = "download-button";

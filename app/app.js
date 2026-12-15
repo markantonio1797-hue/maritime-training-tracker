@@ -1597,13 +1597,14 @@ function displayArchive() {
         medical.forEach(function(r) {
             if (r.file) {
                 files.push({
-                    title: r.name,
-                    category: "Medical",
-                    file: r.file,
-                    fileName: r.fileName || "Medical Document",
-                    expirationDate: r.expirationDate,
-                    renewed: false
-                });
+    title: r.name,
+    category: "Medical",
+    file: r.file,
+    fileName: r.fileName || "Medical Document",
+    fileType: r.fileType || "",
+    expirationDate: r.expirationDate,
+    renewed: false
+});
             }
         });
 

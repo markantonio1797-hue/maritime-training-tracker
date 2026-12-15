@@ -1851,3 +1851,340 @@ downloadButton.onclick = function() {
 
 archiveSearch.addEventListener("input", displayArchive);
 archiveFilter.addEventListener("change", displayArchive);
+
+
+// =====================================
+// MARITIME SECURE LOGIN SYSTEM
+// =====================================
+
+const AUTH_KEY = "maritime_admin_secure_v1";
+
+const authOverlayEl = $("authOverlay");
+const loginFormEl = $("loginForm");
+const setupFormEl = $("setupForm");
+const loginErrorEl = $("loginError");
+const setupErrorEl = $("setupError");
+const passwordToggleEl = $("toggleLoginPassword");
+
+let isAuthenticated = false;
+
+
+// PASSWORD HASHING - PBKDF2 SHA-256
+
+function authToBase64(buffer) {
+    return btoa(
+        String.fromCharCode(...new Uint8Array(buffer))
+    );
+}
+
+function authFromBase64(value) {
+    return Uint8Array.from(
+        atob(value),
+        character => character.charCodeAt(0)
+    );
+}
+
+async function hashAdminPassword(password, salt) {
+
+    if (!window.crypto || !window.crypto.subtle) {
+        throw new Error(
+            "Secure password storage is unavailable. Please check the APK WebView security context."
+        );
+    }
+
+    const encoder = new TextEncoder();
+
+    const keyMaterial = await crypto.subtle.importKey(
+        "raw",
+        encoder.encode(password),
+        "PBKDF2",
+        false,
+        ["deriveBits"]
+    );
+
+    const hash = await crypto.subtle.deriveBits(
+        {
+            name: "PBKDF2",
+            salt: authFromBase64(salt),
+            iterations: 310000,
+            hash: "SHA-256"
+        },
+        keyMaterial,
+        256
+    );
+
+    return authToBase64(hash);
+}
+
+
+// COMPARE PASSWORD HASH
+
+function comparePasswordHashes(a, b) {
+
+    if (a.length !== b.length) return false;
+
+    let difference = 0;
+
+    for (let i = 0; i < a.length; i++) {
+        difference |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    }
+
+    return difference === 0;
+}
+
+
+// SHOW LOGIN OR ADMIN SETUP
+
+function showAuthMode(mode) {
+
+    if (mode === "setup") {
+
+        loginFormEl.style.display = "none";
+        setupFormEl.style.display = "block";
+
+    } else {
+
+        setupFormEl.style.display = "none";
+        loginFormEl.style.display = "block";
+
+    }
+
+    loginErrorEl.textContent = "";
+    setupErrorEl.textContent = "";
+}
+
+
+// LOCK APPLICATION
+
+function lockApplication() {
+
+    isAuthenticated = false;
+
+    authOverlayEl.style.display = "flex";
+
+    const savedAdmin = localStorage.getItem(AUTH_KEY);
+
+    showAuthMode(savedAdmin ? "login" : "setup");
+
+    loginFormEl.reset();
+    setupFormEl.reset();
+
+}
+
+
+// UNLOCK APPLICATION
+
+function unlockApplication() {
+
+    isAuthenticated = true;
+
+    authOverlayEl.style.display = "none";
+
+    loginFormEl.reset();
+    setupFormEl.reset();
+
+}
+
+
+// FIRST TIME ADMIN ACCOUNT SETUP
+
+setupFormEl.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    setupErrorEl.textContent = "";
+
+    if (localStorage.getItem(AUTH_KEY)) {
+
+        setupErrorEl.textContent =
+            "Administrator account already exists.";
+
+        showAuthMode("login");
+        return;
+    }
+
+    const username = $("setupUsername").value.trim();
+    const password = $("setupPassword").value;
+    const confirmPassword = $("confirmPassword").value;
+
+    if (username.length < 3) {
+
+        setupErrorEl.textContent =
+            "Username must contain at least 3 characters.";
+
+        return;
+    }
+
+    if (password.length < 8) {
+
+        setupErrorEl.textContent =
+            "Password must contain at least 8 characters.";
+
+        return;
+    }
+
+    if (password !== confirmPassword) {
+
+        setupErrorEl.textContent =
+            "Passwords do not match.";
+
+        return;
+    }
+
+    try {
+
+        const salt = authToBase64(
+            crypto.getRandomValues(new Uint8Array(16))
+        );
+
+        const passwordHash = await hashAdminPassword(
+            password,
+            salt
+        );
+
+        const adminAccount = {
+            username: username.toLowerCase(),
+            salt: salt,
+            passwordHash: passwordHash,
+            createdAt: new Date().toISOString()
+        };
+
+        localStorage.setItem(
+            AUTH_KEY,
+            JSON.stringify(adminAccount)
+        );
+
+        alert("Administrator account created successfully!");
+
+        setupFormEl.reset();
+
+        showAuthMode("login");
+
+    } catch (error) {
+
+        setupErrorEl.textContent = error.message;
+
+    }
+
+});
+
+
+// LOGIN VALIDATION
+
+loginFormEl.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    loginErrorEl.textContent = "";
+
+    const username = $("loginUsername").value
+        .trim()
+        .toLowerCase();
+
+    const password = $("loginPassword").value;
+
+    try {
+
+        const savedData = localStorage.getItem(AUTH_KEY);
+
+        if (!savedData) {
+
+            showAuthMode("setup");
+            return;
+        }
+
+        const admin = JSON.parse(savedData);
+
+        const enteredHash = await hashAdminPassword(
+            password,
+            admin.salt
+        );
+
+        const validUsername =
+            username === admin.username;
+
+        const validPassword = comparePasswordHashes(
+            enteredHash,
+            admin.passwordHash
+        );
+
+        if (validUsername && validPassword) {
+
+            unlockApplication();
+
+            alert("Login successful. Welcome Seafarer!");
+
+        } else {
+
+            loginErrorEl.textContent =
+                "Incorrect username or password.";
+
+            $("loginPassword").value = "";
+
+        }
+
+    } catch (error) {
+
+        loginErrorEl.textContent =
+            "Login error: " + error.message;
+
+    }
+
+});
+
+
+// SHOW / HIDE PASSWORD
+
+passwordToggleEl.addEventListener("click", function() {
+
+    const passwordInput = $("loginPassword");
+
+    const showing = passwordInput.type === "text";
+
+    passwordInput.type = showing ? "password" : "text";
+
+    passwordToggleEl.textContent = showing ? "👁" : "🙈";
+
+});
+
+
+// LOGOUT BUTTON
+
+const logoutButton = document.createElement("button");
+
+logoutButton.type = "button";
+logoutButton.textContent = "🔒 LOGOUT";
+
+logoutButton.className = "auth-logout";
+
+logoutButton.style.cssText = `
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 9998;
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: 1px solid #f5c66a;
+    background: #102b45;
+    color: white;
+    font-weight: bold;
+`;
+
+logoutButton.addEventListener("click", function() {
+
+    if (!confirm("Are you sure you want to logout?")) {
+        return;
+    }
+
+    lockApplication();
+
+});
+
+document.body.appendChild(logoutButton);
+
+
+// LOCK EVERY TIME THE APP IS RELOADED
+
+lockApplication();
+
+console.log("Maritime Secure Login initialized.");

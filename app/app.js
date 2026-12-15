@@ -612,27 +612,107 @@ if (hasCOP) {
             badge.textContent = getStatus(r.expirationDate);
             card.appendChild(badge);
 
-            if (r.certificateFile) {
-                const link = document.createElement("a");
-                link.className = "certificate-link";
-                link.href = URL.createObjectURL(r.certificateFile);
-                link.target = "_blank";
-                link.rel = "noopener";
-                link.textContent = "View Certificate: " + r.fileName;
-                card.appendChild(document.createElement("br"));
-                card.appendChild(link);
-            }
             
+function createTrainingViewButton(blob, label) {
+
+    const button = document.createElement("button");
+    button.textContent = label;
+    button.className = "view-button";
+
+    button.addEventListener("click", function() {
+
+        const url = URL.createObjectURL(blob);
+
+        const preview = document.createElement("div");
+
+        preview.style.cssText = `
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100dvh;
+            background: #050b14;
+            z-index: 99999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            box-sizing: border-box;
+        `;
+
+        const close = document.createElement("button");
+        close.textContent = "✕ CLOSE";
+
+        close.style.cssText = `
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            z-index: 2;
+            padding: 12px 18px;
+            background: #b83232;
+            color: white;
+            border: none;
+            border-radius: 10px;
+        `;
+
+        let viewer;
+
+        if ((blob.type || "").startsWith("image/")) {
+
+            viewer = document.createElement("img");
+            viewer.src = url;
+
+            viewer.style.cssText = `
+                max-width: 100%;
+                max-height: 100%;
+                width: auto;
+                height: auto;
+                object-fit: contain;
+            `;
+
+        } else {
+
+            viewer = document.createElement("iframe");
+            viewer.src = url;
+
+            viewer.style.cssText = `
+                width: 100%;
+                height: 100%;
+                border: none;
+                background: white;
+            `;
+        }
+
+        close.onclick = function() {
+            URL.revokeObjectURL(url);
+            preview.remove();
+        };
+
+        preview.append(viewer, close);
+        document.body.appendChild(preview);
+
+    });
+
+    return button;
+}
+
+if (r.certificateFile) {
+    card.appendChild(
+        createTrainingViewButton(
+            r.certificateFile,
+            "View Training Certificate"
+        )
+    );
+}
+
 if (hasCOP && r.copCertificateFile) {
-    const copLink = document.createElement("a");
-    copLink.className = "certificate-link";
-    copLink.href = URL.createObjectURL(r.copCertificateFile);
-    copLink.target = "_blank";
-    copLink.rel = "noopener";
-    copLink.textContent = "View COP Certificate: " + r.copFileName;
-    card.appendChild(document.createElement("br"));
-    card.appendChild(copLink);
-                                       }
+    card.appendChild(
+        createTrainingViewButton(
+            r.copCertificateFile,
+            "View COP Certificate"
+        )
+    );
+    }
+            
             
             const edit = document.createElement("button");
             edit.textContent = "Edit";

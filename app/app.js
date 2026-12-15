@@ -1939,13 +1939,13 @@ function showAuthMode(mode) {
 
     if (mode === "setup") {
 
-        loginFormEl.style.display = "none";
-        setupFormEl.style.display = "block";
+        loginFormEl.hidden = true;
+        setupFormEl.hidden = false;
 
     } else {
 
-        setupFormEl.style.display = "none";
-        loginFormEl.style.display = "block";
+        setupFormEl.hidden = true;
+        loginFormEl.hidden = false;
 
     }
 

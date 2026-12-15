@@ -516,79 +516,7 @@ form.addEventListener("submit", function(event) {
         };
     });
 });
-                
-        
-function displayTrainings() {
-    if (!db) return;
-
-    getAll(STORE_NAME, function(records) {
-        trainingList.innerHTML = "";
-
-        updateDashboard();
-
-        const query = searchInput.value.toLowerCase().trim();
-        const filter = statusFilter.value;
-
-        const filtered = records.filter(function(r) {
-            const status = getStatus(r.expirationDate);
-
-            const matches =
-                (r.trainingName || "").toLowerCase().includes(query) ||
-                (r.category || "").toLowerCase().includes(query) ||
-                (r.certificateNumber || "").toLowerCase().includes(query);
-
-            return matches && (filter === "All" || filter === status);
-        });
-
-        if (!filtered.length) {
-            trainingList.innerHTML =
-                '<p class="empty-message">No training records found.</p>';
-            return;
-        }
-
-        filtered.forEach(function(r) {
-            const card = document.createElement("div");
-            card.className = "training-card";
-
-            const title = document.createElement("h3");
-            title.textContent = r.trainingName;
-            card.appendChild(title);
-
-            
-const hasCOP = r.copRequired === true || r.copStatus === "With COP";
-
-const details = [
-    ["Category", r.category],
-    ["Training Center", r.center],
-    ["Training Certificate No.", r.certificateNumber],
-    ["Training Issue Date", r.issueDate],
-    ["Training Expiration Date", r.expirationDate || "N/A"],
-    ["COP Requirement", hasCOP ? "Required" : "Not Required"]
-];
-
-if (hasCOP) {
-    details.push(
-        ["COP Status", r.copStatus === "With COP" ? "Received" : (r.copStatus || "Pending")],
-        ["COP Certificate No.", r.copCertificateNumber],
-        ["COP Issue Date", r.copIssueDate],
-        ["COP Expiration Date", r.copExpirationDate || "N/A"]
-    );
-}
-            
-
-            details.forEach(function(d) {
-                const p = document.createElement("p");
-                p.textContent = d[0] + ": " + (d[1] || "-");
-                card.appendChild(p);
-            });
-
-            const badge = document.createElement("span");
-            badge.className = "status";
-            badge.textContent = getStatus(r.expirationDate);
-            card.appendChild(badge);
-
-            
-function createTrainingViewButton(blob, label) {
+    function createTrainingViewButton(blob, label) {
 
     const button = document.createElement("button");
     button.textContent = label;
@@ -668,7 +596,79 @@ function createTrainingViewButton(blob, label) {
     });
 
     return button;
+            }
+
+        
+function displayTrainings() {
+    if (!db) return;
+
+    getAll(STORE_NAME, function(records) {
+        trainingList.innerHTML = "";
+
+        updateDashboard();
+
+        const query = searchInput.value.toLowerCase().trim();
+        const filter = statusFilter.value;
+
+        const filtered = records.filter(function(r) {
+            const status = getStatus(r.expirationDate);
+
+            const matches =
+                (r.trainingName || "").toLowerCase().includes(query) ||
+                (r.category || "").toLowerCase().includes(query) ||
+                (r.certificateNumber || "").toLowerCase().includes(query);
+
+            return matches && (filter === "All" || filter === status);
+        });
+
+        if (!filtered.length) {
+            trainingList.innerHTML =
+                '<p class="empty-message">No training records found.</p>';
+            return;
+        }
+
+        filtered.forEach(function(r) {
+            const card = document.createElement("div");
+            card.className = "training-card";
+
+            const title = document.createElement("h3");
+            title.textContent = r.trainingName;
+            card.appendChild(title);
+
+            
+const hasCOP = r.copRequired === true || r.copStatus === "With COP";
+
+const details = [
+    ["Category", r.category],
+    ["Training Center", r.center],
+    ["Training Certificate No.", r.certificateNumber],
+    ["Training Issue Date", r.issueDate],
+    ["Training Expiration Date", r.expirationDate || "N/A"],
+    ["COP Requirement", hasCOP ? "Required" : "Not Required"]
+];
+
+if (hasCOP) {
+    details.push(
+        ["COP Status", r.copStatus === "With COP" ? "Received" : (r.copStatus || "Pending")],
+        ["COP Certificate No.", r.copCertificateNumber],
+        ["COP Issue Date", r.copIssueDate],
+        ["COP Expiration Date", r.copExpirationDate || "N/A"]
+    );
 }
+            
+
+            details.forEach(function(d) {
+                const p = document.createElement("p");
+                p.textContent = d[0] + ": " + (d[1] || "-");
+                card.appendChild(p);
+            });
+
+            const badge = document.createElement("span");
+            badge.className = "status";
+            badge.textContent = getStatus(r.expirationDate);
+            card.appendChild(badge);
+
+            
 
 if (r.certificateFile) {
     card.appendChild(

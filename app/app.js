@@ -1583,13 +1583,14 @@ function displayArchive() {
         documents.forEach(function(r) {
             if (r.file) {
                 files.push({
-                    title: r.name,
-                    category: "Document / ID",
-                    file: r.file,
-                    fileName: r.fileName || "Document",
-                    expirationDate: r.expirationDate,
-                    renewed: false
-                });
+    title: r.name,
+    category: "Document / ID",
+    file: r.file,
+    fileName: r.fileName || "Document",
+    fileType: r.fileType || "",
+    expirationDate: r.expirationDate,
+    renewed: false
+});
             }
         });
 

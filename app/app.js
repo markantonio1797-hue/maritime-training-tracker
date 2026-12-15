@@ -1146,6 +1146,7 @@ $("importBackup").addEventListener("change", async function() {
 
             displayTrainings();
             displayRenewalHistory();
+            displayArchive();
 
             if (documentRecords !== null) {
                 displayDocuments();

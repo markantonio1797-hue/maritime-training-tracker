@@ -2493,7 +2493,9 @@ button:active {
 /* TRAINING CARD - COMPACT SINGLE COLUMN BUTTONS */
 
 .training-card button,
-.training-card .view-button {
+.training-card .view-button,
+#documentList button,
+#medicalList button {
     display: block !important;
     width: 100% !important;
     max-width: 100% !important;

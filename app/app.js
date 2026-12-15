@@ -1749,21 +1749,50 @@ viewButton.onclick = function() {
             const downloadButton = document.createElement("button");
             downloadButton.textContent = "Download File";
 
-            downloadButton.onclick = function() {
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement("a");
+            
+downloadButton.onclick = function() {
 
-                link.href = url;
-                link.download = file.fileName;
+    if (!window.Native ||
+        typeof Native.saveBinaryFile !== "function") {
+        alert("Native download function is unavailable.");
+        return;
+    }
 
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
+    const reader = new FileReader();
 
-                setTimeout(function() {
-                    URL.revokeObjectURL(url);
-                }, 60000);
-            };
+    reader.onload = function() {
+        try {
+            const base64Data = reader.result.split(",")[1];
+
+            const mimeType =
+                blob.type ||
+                file.fileType ||
+                "application/octet-stream";
+
+            const result = Native.saveBinaryFile(
+                file.fileName || "download",
+                base64Data,
+                mimeType
+            );
+
+            if (result.startsWith("failed:")) {
+                alert("Download failed: " + result);
+            } else {
+                alert("File saved successfully: " + result);
+            }
+
+        } catch (error) {
+            alert("Download error: " + error.message);
+        }
+    };
+
+    reader.onerror = function() {
+        alert("Unable to read file.");
+    };
+
+    reader.readAsDataURL(blob);
+};
+                
 
             item.append(viewButton, downloadButton);
             list.appendChild(item);

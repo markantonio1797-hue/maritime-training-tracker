@@ -930,6 +930,7 @@ function deleteTraining(id) {
     tx.oncomplete = displayTrainings;
 }
 
+
 function displayRenewalHistory() {
     if (!db) return;
 
@@ -951,47 +952,35 @@ function displayRenewalHistory() {
             const title = document.createElement("h3");
             title.textContent = item.trainingName;
 
+            const category = document.createElement("p");
+            category.textContent =
+                "Category: " + (item.category || "Training Certificate");
+
             const oldDate = document.createElement("p");
-            oldDate.textContent = "Previous Expiration: " + item.previousExpiry;
+            oldDate.textContent =
+                "Previous Expiration: " + item.previousExpiry;
 
             const newDate = document.createElement("p");
-            newDate.textContent = "New Expiration: " + item.newExpiry;
+            newDate.textContent =
+                "New Expiration: " + item.newExpiry;
 
             const date = document.createElement("p");
-            date.textContent = "Renewal Date: " + item.renewalDate;
+            date.textContent =
+                "Renewal Date: " + item.renewalDate;
 
-            card.append(title, oldDate, newDate, date);
+            card.append(
+                title,
+                category,
+                oldDate,
+                newDate,
+                date
+            );
+
             renewalHistory.appendChild(card);
         });
     });
 }
 
-
-cancelEdit.addEventListener("click", resetForm);
-
-searchInput.addEventListener("input", displayTrainings);
-
-statusFilter.addEventListener("change", displayTrainings);
-
-if ($("expirationNA")) {
-    $("expirationNA").addEventListener("change", function() {
-        $("expirationDate").disabled = this.checked;
-
-        if (this.checked) {
-            $("expirationDate").value = "";
-        }
-    });
-}
-
-if ($("copExpirationNA")) {
-    $("copExpirationNA").addEventListener("change", function() {
-        $("copExpirationDate").disabled = this.checked;
-
-        if (this.checked) {
-            $("copExpirationDate").value = "";
-        }
-    });
-}
 
 
 /* BACKUP */

@@ -1351,13 +1351,19 @@ medicalForm.addEventListener("submit", function(event) {
                 
 
 
-function displayMedicalRecords() {
+function displayMedicalRecords(searchText = "") {
 
     if (!db) return;
 
     const list = $("medicalList");
+    const search = searchText.toLowerCase();
 
-    getAll(MEDICAL_STORE, function(records) {
+    getAll(MEDICAL_STORE, function(allRecords) {
+
+        const records = allRecords.filter(function(record) {
+            return (record.name || "").toLowerCase().includes(search) ||
+                   (record.number || "").toLowerCase().includes(search);
+        });
 
         const medicalCount = $("medicalCount");
 

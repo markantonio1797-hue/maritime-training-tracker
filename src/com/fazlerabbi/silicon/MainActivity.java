@@ -830,6 +830,53 @@ public void shareText(final String text) {
                 return "failed: " + e.getMessage();
             }
         }
+        
+@JavascriptInterface
+public String saveBinaryFile(String name, String base64Data, String mimeType) {
+    try {
+        byte[] bytes = android.util.Base64.decode(
+                base64Data,
+                android.util.Base64.DEFAULT
+        );
+
+        if (Build.VERSION.SDK_INT >= 29) {
+            ContentValues cv = new ContentValues();
+            cv.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+            cv.put(MediaStore.MediaColumns.MIME_TYPE,
+                    mimeType == null ? "application/octet-stream" : mimeType);
+            cv.put(MediaStore.MediaColumns.RELATIVE_PATH,
+                    Environment.DIRECTORY_DOWNLOADS);
+
+            Uri uri = getContentResolver().insert(
+                    MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+
+            if (uri == null) return "failed: could not create file";
+
+            try (OutputStream os = getContentResolver().openOutputStream(uri)) {
+                if (os == null) return "failed: no output stream";
+                os.write(bytes);
+            }
+
+            return "Download/" + name;
+        }
+
+        File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+        if (dir == null) return "failed: no external dir";
+        if (!dir.exists()) dir.mkdirs();
+
+        File file = new File(dir, name);
+
+        try (FileOutputStream fos = new FileOutputStream(file)) {
+            fos.write(bytes);
+        }
+
+        return file.getAbsolutePath();
+
+    } catch (Exception e) {
+        return "failed: " + e.getMessage();
+    }
+}
+        
 
         /**
          * Async round-trip demo: native work off the UI thread, then a JS callback.

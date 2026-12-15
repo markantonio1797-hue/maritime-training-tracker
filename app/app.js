@@ -1424,42 +1424,44 @@ function displayMedicalRecords() {
 
             item.append(title, number, issue, expiry, attachment, status);
 
-            if (record.file) {
+            
+if (record.file) {
 
-                const blob = record.file instanceof Blob
-                    ? record.file
-                    : new Blob([record.file], {
-                        type: record.fileType || "application/octet-stream"
-                    });
+    const blob = record.file instanceof Blob
+        ? record.file
+        : new Blob([record.file], {
+            type: record.fileType || "application/octet-stream"
+        });
 
-                const viewButton = document.createElement("button");
-                viewButton.textContent = "View File";
+    const viewButton = createTrainingViewButton(
+        blob,
+        "View Medical File"
+    );
 
-                viewButton.onclick = function() {
-                    const url = URL.createObjectURL(blob);
-                    window.open(url, "_blank");
-                    setTimeout(() => URL.revokeObjectURL(url), 60000);
-                };
+    item.appendChild(viewButton);
 
-                const downloadButton = document.createElement("button");
-                downloadButton.textContent = "Download File";
+    const downloadButton = document.createElement("button");
+    downloadButton.textContent = "Download File";
+    downloadButton.className = "download-button";
 
-                downloadButton.onclick = function() {
-                    const url = URL.createObjectURL(blob);
-                    const link = document.createElement("a");
+    downloadButton.onclick = function() {
 
-                    link.href = url;
-                    link.download = record.fileName || "medical-document";
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
 
-                    document.body.appendChild(link);
-                    link.click();
-                    link.remove();
+        link.href = url;
+        link.download = record.fileName || "medical-document";
 
-                    setTimeout(() => URL.revokeObjectURL(url), 1000);
-                };
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
 
-                item.append(viewButton, downloadButton);
-            }
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+    };
+
+    item.appendChild(downloadButton);
+        }
+            
 
                         const editButton = document.createElement("button");
             editButton.textContent = "Edit";

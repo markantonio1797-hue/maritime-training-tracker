@@ -2489,3 +2489,33 @@ button:active {
     margin: 0 !important;
 }
 
+
+/* TRAINING CARD - COMPACT SINGLE COLUMN BUTTONS */
+
+.training-card button,
+.training-card .view-button {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 7px 0 !important;
+    padding: 9px 12px !important;
+    font-size: 13px !important;
+    border-radius: 9px !important;
+    box-sizing: border-box !important;
+}
+
+.training-card .view-button {
+    background: linear-gradient(135deg, #176b85, #103b59);
+    color: #ffffff;
+    border: 1px solid #35d9ee;
+}
+
+.training-card .edit-button {
+    background: #245b43;
+    color: #ffffff;
+}
+
+.training-card .delete-button {
+    background: #8b2929;
+    color: #ffffff;
+}

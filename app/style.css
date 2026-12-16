@@ -3293,3 +3293,65 @@ button:active {
     }
 }
 
+/* =====================================
+   BIGGER STAT CARD TEXT
+===================================== */
+
+/* TITLE */
+
+#dashboardSection .stat-content h3 {
+    font-size: 16px !important;
+    line-height: 1.2 !important;
+    font-weight: 900 !important;
+}
+
+/* NUMBER */
+
+#dashboardSection .stat-content p {
+    font-size: 56px !important;
+    line-height: 1 !important;
+    font-weight: 900 !important;
+    margin: 10px 0 !important;
+}
+
+/* DESCRIPTION */
+
+#dashboardSection .stat-content span {
+    font-size: 12px !important;
+    line-height: 1.3 !important;
+    font-weight: 700 !important;
+}
+
+/* SMALL SCREEN */
+
+@media (max-width: 360px) {
+
+    #dashboardSection .stat-content h3 {
+        font-size: 13px !important;
+    }
+
+    #dashboardSection .stat-content p {
+        font-size: 45px !important;
+    }
+
+    #dashboardSection .stat-content span {
+        font-size: 10px !important;
+    }
+}
+
+/* PNG IMAGE - 5X SCALE */
+
+#dashboardSection .stat-icon {
+    overflow: hidden !important;
+}
+
+#dashboardSection .stat-icon img {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    object-fit: contain !important;
+    transform: scale(5) !important;
+    transform-origin: center center !important;
+}
+

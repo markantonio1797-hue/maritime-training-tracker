@@ -2182,6 +2182,12 @@ logoutButton.addEventListener("click", function() {
 });
 
 
+const dashboardSection = document.getElementById("dashboardSection");
+
+if (dashboardSection) {
+    dashboardSection.appendChild(logoutButton);
+}
+
 
 // LOCK EVERY TIME THE APP IS RELOADED
 

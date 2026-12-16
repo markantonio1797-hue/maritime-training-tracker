@@ -502,38 +502,53 @@ if (copRequired && !validateAttachments(selectedCOPFiles)) {
                 ? copExpirationNA
                 : false,
 
-            copCertificateFile: copRequired
-                ? (previous?.copCertificateFile || null)
-                : null,
+            copCertificateFile: copRequired ? (previous?.copCertificateFile || null) : null,
+copFileName: copRequired ? (previous?.copFileName || "") : "",
+copFileType: copRequired ? (previous?.copFileType || "") : "",
 
-            copFileName: copRequired
-                ? (previous?.copFileName || "")
-                : "",
+certificateFile: previous?.certificateFile || null,
+fileName: previous?.fileName || "",
+fileType: previous?.fileType || "",
 
-            copFileType: copRequired
-                ? (previous?.copFileType || "")
-                : "",
+certificateFiles: getExistingAttachments(
+    previous,
+    "certificateFiles",
+    "certificateFile",
+    "fileName",
+    "fileType"
+),
 
-            certificateFile: previous?.certificateFile || null,
-            fileName: previous?.fileName || "",
-            fileType: previous?.fileType || ""
-        };
+copCertificateFiles: copRequired
+    ? getExistingAttachments(
+        previous,
+        "copCertificateFiles",
+        "copCertificateFile",
+        "copFileName",
+        "copFileType"
+    )
+    : []
 
         if (previous) {
             record.id = previous.id;
         }
 
-        if (selectedFile) {
-            record.certificateFile = selectedFile;
-            record.fileName = selectedFile.name;
-            record.fileType = selectedFile.type;
-        }
+        selectedFiles.forEach(function(file) {
+    record.certificateFiles.push({
+        blob: file,
+        fileName: file.name,
+        fileType: file.type
+    });
+});
 
-        if (copRequired && selectedCOPFile) {
-            record.copCertificateFile = selectedCOPFile;
-            record.copFileName = selectedCOPFile.name;
-            record.copFileType = selectedCOPFile.type;
-        }
+if (copRequired) {
+    selectedCOPFiles.forEach(function(file) {
+        record.copCertificateFiles.push({
+            blob: file,
+            fileName: file.name,
+            fileType: file.type
+        });
+    });
+}
 
         const tx = db.transaction(
             [STORE_NAME, HISTORY_STORE],

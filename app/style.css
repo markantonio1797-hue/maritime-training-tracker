@@ -3355,3 +3355,47 @@ button:active {
     transform-origin: center center !important;
 }
 
+
+/* =====================================
+   NAVY BLUE STAT CARDS
+   BOTTOM + RIGHT ACCENT BORDER
+===================================== */
+
+#dashboardSection .stat-card {
+    background: #061a36 !important;
+    background-image: none !important;
+    border: none !important;
+    border-right: 4px solid !important;
+    border-bottom: 4px solid !important;
+    border-radius: 18px !important;
+    box-shadow: 0 7px 18px rgba(0,0,0,0.45) !important;
+    overflow: hidden !important;
+}
+
+/* TOTAL - BLUE */
+
+#dashboardSection .total-card {
+    border-right-color: #168ce4 !important;
+    border-bottom-color: #00cfff !important;
+}
+
+/* VALID - GREEN */
+
+#dashboardSection .valid-card {
+    border-right-color: #27dca0 !important;
+    border-bottom-color: #36f5a0 !important;
+}
+
+/* EXPIRING - GOLD */
+
+#dashboardSection .expiring-card {
+    border-right-color: #d9b56c !important;
+    border-bottom-color: #ffe34a !important;
+}
+
+/* EXPIRED - RED */
+
+#dashboardSection .expired-card {
+    border-right-color: #ed5260 !important;
+    border-bottom-color: #ff5260 !important;
+}

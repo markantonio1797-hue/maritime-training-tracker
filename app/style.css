@@ -2804,3 +2804,19 @@ button:active {
     text-align: center !important;
 }
 
+/* FILE STORAGE UPDATE BUTTON */
+
+#updateArchiveButton {
+    display: block;
+    width: 85%;
+    max-width: 280px;
+    margin: 25px auto 10px;
+    padding: 13px !important;
+    background: linear-gradient(135deg, #102b45, #1b4568) !important;
+    color: #f5c66a !important;
+    border: 1px solid #f5c66a !important;
+    border-radius: 12px !important;
+    text-align: center;
+    font-weight: bold !important;
+}
+

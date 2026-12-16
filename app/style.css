@@ -3351,7 +3351,7 @@ button:active {
     max-width: none !important;
     max-height: none !important;
     object-fit: contain !important;
-    transform: scale(5) !important;
+    transform: scale(3) !important;
     transform-origin: center center !important;
 }
 

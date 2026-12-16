@@ -473,60 +473,63 @@ if (copRequired && !validateAttachments(selectedCOPFiles)) {
             ? records.find(r => r.id === Number(idValue))
             : null;
 
-        const record = {
-            trainingName: name,
-            category: $("category").value.trim(),
-            center: $("center").value.trim(),
-            certificateNumber: $("certificateNumber").value.trim(),
-            issueDate: $("issueDate").value,
-            expirationDate: expirationDate,
+        
+const record = {
+    trainingName: name,
+    category: $("category").value.trim(),
+    center: $("center").value.trim(),
+    certificateNumber: $("certificateNumber").value.trim(),
+    issueDate: $("issueDate").value,
+    expirationDate: expirationDate,
 
-            copRequired: copRequired,
-            copStatus: copRequired
-                ? $("copStatus").value
-                : "Not Required",
+    copRequired: copRequired,
+    copStatus: copRequired
+        ? $("copStatus").value
+        : "Not Required",
 
-            copCertificateNumber: copRequired
-                ? $("copCertificateNumber").value.trim()
-                : "",
+    copCertificateNumber: copRequired
+        ? $("copCertificateNumber").value.trim()
+        : "",
 
-            copIssueDate: copRequired
-                ? $("copIssueDate").value
-                : "",
+    copIssueDate: copRequired
+        ? $("copIssueDate").value
+        : "",
 
-            copExpirationDate: copRequired
-                ? copExpirationDate
-                : "",
+    copExpirationDate: copRequired
+        ? copExpirationDate
+        : "",
 
-            copExpirationNA: copRequired
-                ? copExpirationNA
-                : false,
+    copExpirationNA: copRequired
+        ? copExpirationNA
+        : false,
 
-            copCertificateFile: copRequired ? (previous?.copCertificateFile || null) : null,
-copFileName: copRequired ? (previous?.copFileName || "") : "",
-copFileType: copRequired ? (previous?.copFileType || "") : "",
+    copCertificateFile: previous?.copCertificateFile || null,
+    copFileName: previous?.copFileName || "",
+    copFileType: previous?.copFileType || "",
 
-certificateFile: previous?.certificateFile || null,
-fileName: previous?.fileName || "",
-fileType: previous?.fileType || "",
+    certificateFile: previous?.certificateFile || null,
+    fileName: previous?.fileName || "",
+    fileType: previous?.fileType || "",
 
-certificateFiles: getExistingAttachments(
-    previous,
-    "certificateFiles",
-    "certificateFile",
-    "fileName",
-    "fileType"
-),
-
-copCertificateFiles: copRequired
-    ? getExistingAttachments(
+    certificateFiles: getExistingAttachments(
         previous,
-        "copCertificateFiles",
-        "copCertificateFile",
-        "copFileName",
-        "copFileType"
-    )
-    : []
+        "certificateFiles",
+        "certificateFile",
+        "fileName",
+        "fileType"
+    ),
+
+    copCertificateFiles: copRequired
+        ? getExistingAttachments(
+            previous,
+            "copCertificateFiles",
+            "copCertificateFile",
+            "copFileName",
+            "copFileType"
+        )
+        : []
+};
+
 
         if (previous) {
             record.id = previous.id;

@@ -2986,3 +2986,126 @@ button:active {
         right: 5px;
     }
     }
+
+/* =========================================
+   MARITIME TRACKER PRO
+   FINAL DASHBOARD OVERRIDE
+========================================= */
+
+/* REMOVE DARK FILTER */
+
+#dashboardSection .stat-card {
+    filter: none !important;
+}
+
+/* RESTORE ICONS */
+
+#dashboardSection .stat-icon {
+    display: flex !important;
+    width: 37%;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    font-size: 43px !important;
+}
+
+/* CONTENT POSITION */
+
+#dashboardSection .stat-content {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: 140px !important;
+    margin-left: 0 !important;
+    padding: 0 4px 0 9px !important;
+    background: none !important;
+    border-left: 2px solid rgba(255,255,255,0.55) !important;
+    display: flex !important;
+    flex-direction: column;
+    justify-content: center;
+    text-align: left !important;
+}
+
+/* CARD TITLES */
+
+#dashboardSection .stat-content h3 {
+    color: #ffffff !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    -webkit-text-stroke: 0 !important;
+    text-shadow: 0 2px 3px #000 !important;
+}
+
+/* NUMBERS */
+
+#dashboardSection .stat-content p {
+    font-size: 43px !important;
+    line-height: 1 !important;
+    font-weight: 900 !important;
+    -webkit-text-stroke: 0 !important;
+    paint-order: normal !important;
+    text-shadow: 0 2px 3px #000 !important;
+    margin: 8px 0 !important;
+}
+
+/* TOTAL - WHITE */
+
+#dashboardSection .total-card .stat-content p {
+    color: #ffffff !important;
+}
+
+/* VALID - GREEN */
+
+#dashboardSection .valid-card .stat-content p {
+    color: #20df86 !important;
+}
+
+/* EXPIRING - GOLD */
+
+#dashboardSection .expiring-card .stat-content p {
+    color: #ffc247 !important;
+}
+
+/* EXPIRED - RED */
+
+#dashboardSection .expired-card .stat-content p {
+    color: #ff4050 !important;
+}
+
+/* SUBTEXT */
+
+#dashboardSection .stat-content span {
+    color: #cbd9ed !important;
+    font-size: 10px !important;
+    font-weight: 600 !important;
+    -webkit-text-stroke: 0 !important;
+    text-shadow: none !important;
+}
+
+/* MOBILE */
+
+@media (max-width: 360px) {
+
+    #dashboardSection .stat-icon {
+        width: 34%;
+        font-size: 32px !important;
+    }
+
+    #dashboardSection .stat-content {
+        height: 125px !important;
+        padding-left: 7px !important;
+        padding-right: 2px !important;
+    }
+
+    #dashboardSection .stat-content h3 {
+        font-size: 11px !important;
+    }
+
+    #dashboardSection .stat-content p {
+        font-size: 35px !important;
+    }
+
+    #dashboardSection .stat-content span {
+        font-size: 9px !important;
+    }
+}

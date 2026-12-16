@@ -1903,11 +1903,6 @@ button:active {
     background-image: url("./expired-card.png");
 }
 
-/* HIDE OLD EMOJI ICONS */
-
-#dashboardSection .stat-icon {
-    display: none !important;
-}
 
 /* POSITION TEXT */
 
@@ -2012,7 +2007,7 @@ button:active {
 /* DASHBOARD NUMBERS - BLACK OUTLINE */
 
 #dashboardSection .stat-content p {
-    -webkit-text-stroke: 1.5px #000000 !important;
+
     paint-order: stroke fill;
     font-weight: 900 !important;
     font-size: 40px !important;
@@ -2106,7 +2101,6 @@ button:active {
 #dashboardSection .stat-content p {
     font-size: 42px !important;
     font-weight: 900 !important;
-    -webkit-text-stroke: 1.5px #000000 !important;
     paint-order: stroke fill;
 }
 
@@ -2115,11 +2109,6 @@ button:active {
     font-size: 12px !important;
     font-weight: 800 !important;
     text-shadow: 1px 2px 3px #000000 !important;
-}
-
-/* DARKER STAT CARD BACKGROUND */
-#dashboardSection .stat-card {
-    filter: brightness(0.78);
 }
 
 /* CLEAR NUMBERS WITH THICK BLACK OUTLINE */

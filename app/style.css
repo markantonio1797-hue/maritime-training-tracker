@@ -3255,3 +3255,41 @@ button:active {
     }
 }
 
+/* =====================================
+   EXTRA LARGE STAT CARD IMAGE
+===================================== */
+
+#dashboardSection .stat-card {
+    overflow: hidden !important;
+}
+
+#dashboardSection .stat-icon {
+    width: 50% !important;
+    flex: 0 0 50% !important;
+    height: 100% !important;
+    min-height: 178px !important;
+    overflow: hidden !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+#dashboardSection .stat-icon img {
+    width: 145% !important;
+    height: 145% !important;
+    max-width: none !important;
+    max-height: none !important;
+    object-fit: contain !important;
+    transform: scale(1.25) !important;
+}
+
+/* SMALL SCREEN */
+
+@media (max-width: 360px) {
+    #dashboardSection .stat-icon img {
+        width: 140% !important;
+        height: 140% !important;
+        transform: scale(1.2) !important;
+    }
+}
+

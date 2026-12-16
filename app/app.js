@@ -2157,19 +2157,25 @@ logoutButton.type = "button";
 logoutButton.textContent = "🔒 LOGOUT";
 logoutButton.className = "auth-logout";
 
+
 logoutButton.style.cssText = `
     display: block;
     width: 85%;
     max-width: 260px;
-    margin: 25px auto 20px;
+    margin: 30px auto 20px auto;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
     padding: 12px 16px;
     border-radius: 10px;
     border: 1px solid #f5c66a;
     background: #102b45;
     color: white;
     font-weight: bold;
+    text-align: center;
     cursor: pointer;
 `;
+
 
 logoutButton.addEventListener("click", function() {
 

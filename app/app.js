@@ -1655,34 +1655,53 @@ function displayArchive() {
 
         let files = [];
 
-        trainings.forEach(function(r) {
+        
+trainings.forEach(function(r) {
 
-            if (r.certificateFile) {
-                files.push({
-                    title: r.trainingName,
-                    category: "Training Certificate",
-                    file: r.certificateFile,
-                    fileName: r.fileName || "Certificate",
-                    expirationDate: r.expirationDate,
-                    renewed: history.some(h =>
-                        h.trainingName === r.trainingName &&
-                        h.newExpiry === r.expirationDate
-                    )
-                });
-            }
+    const certificateAttachments =
+        Array.isArray(r.certificateFiles) &&
+        r.certificateFiles.length
+            ? r.certificateFiles
+            : (r.certificateFile ? [{
+                blob: r.certificateFile,
+                fileName: r.fileName || "Certificate",
+                fileType: r.fileType || ""
+            }] : []);
 
-            if (r.copCertificateFile) {
-                files.push({
-                    title: r.trainingName + " - COP",
-                    category: "COP Certificate",
-                    file: r.copCertificateFile,
-                    fileName: r.copFileName || "COP Certificate",
-                    expirationDate: r.expirationDate,
-                    renewed: false
-                });
-            }
-
+    if (certificateAttachments.length) {
+        files.push({
+            title: r.trainingName,
+            category: "Training Certificate",
+            attachments: certificateAttachments,
+            expirationDate: r.expirationDate,
+            renewed: history.some(h =>
+                h.trainingName === r.trainingName &&
+                h.newExpiry === r.expirationDate
+            )
         });
+    }
+
+    const copAttachments =
+        Array.isArray(r.copCertificateFiles) &&
+        r.copCertificateFiles.length
+            ? r.copCertificateFiles
+            : (r.copCertificateFile ? [{
+                blob: r.copCertificateFile,
+                fileName: r.copFileName || "COP Certificate",
+                fileType: r.copFileType || ""
+            }] : []);
+
+    if (r.copRequired && copAttachments.length) {
+        files.push({
+            title: r.trainingName + " - COP",
+            category: "COP Certificate",
+            attachments: copAttachments,
+            expirationDate: r.copExpirationDate || r.expirationDate,
+            renewed: false
+        });
+    }
+
+});
 
         documents.forEach(function(r) {
             if (r.file) {
@@ -1712,6 +1731,8 @@ function displayArchive() {
             }
         });
 
+         if (el.tagName === "IMG") {
+             
         const search = archiveSearch.value.toLowerCase();
         const filter = archiveFilter.value;
 
@@ -1744,164 +1765,238 @@ function displayArchive() {
             return;
         }
 
-        files.forEach(function(file) {
+        
+files.forEach(function(file) {
 
-            const item = document.createElement("div");
-            item.className = "panel";
+    const item = document.createElement("div");
+    item.className = "panel";
 
-            const title = document.createElement("h3");
-            title.textContent = file.title || "Untitled";
+    const title = document.createElement("h3");
+    title.textContent = file.title || "Untitled";
 
-            const category = document.createElement("p");
-            category.textContent = "Category: " + file.category;
+    const category = document.createElement("p");
+    category.textContent = "Category: " + file.category;
 
-            const fileName = document.createElement("p");
-            fileName.textContent = "File: " + file.fileName;
+    const attachments = Array.isArray(file.attachments)
+        ? file.attachments
+        : [{
+            blob: file.file,
+            fileName: file.fileName || "Attachment",
+            fileType: file.fileType || ""
+        }];
 
-            item.append(title, category, fileName);
+    const fileCount = document.createElement("p");
+    fileCount.textContent =
+        "Total Attachments: " + attachments.length;
 
-            const blob = file.file instanceof Blob
-                ? file.file
-                : new Blob([file.file], {
-                    type: "application/octet-stream"
+    item.append(title, category, fileCount);
+
+    const viewButton = document.createElement("button");
+    viewButton.textContent = "VIEW ALL FILES";
+
+    viewButton.onclick = function() {
+
+        const preview = document.createElement("div");
+
+        preview.style.cssText = `
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100dvh;
+            background: #050b14;
+            z-index: 99999;
+            overflow-y: auto;
+            padding: 75px 12px 25px;
+            box-sizing: border-box;
+        `;
+
+        const closeButton = document.createElement("button");
+        closeButton.textContent = "✕ CLOSE";
+
+        closeButton.style.cssText = `
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            z-index: 100000;
+            padding: 12px 18px;
+            background: #b83232;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+        `;
+
+        closeButton.onclick = function() {
+            preview.querySelectorAll("img, iframe").forEach(function(el) {
+
+                    URL.revokeObjectURL(el.src);
+                } else {
+                    URL.revokeObjectURL(el.src);
+                }
+            });
+            preview.remove();
+        };
+
+        const heading = document.createElement("h2");
+        heading.textContent = file.title || "Attachments";
+        heading.style.color = "#ffffff";
+
+        preview.append(closeButton, heading);
+
+        attachments.forEach(function(attachment, index) {
+
+            const blob = attachment.blob instanceof Blob
+                ? attachment.blob
+                : new Blob([attachment.blob], {
+                    type: attachment.fileType || "application/octet-stream"
                 });
 
-            const viewButton = document.createElement("button");
-            viewButton.textContent = "View File";
+            const url = URL.createObjectURL(blob);
 
-            
-viewButton.onclick = function() {
+            const section = document.createElement("div");
+            section.style.cssText = `
+                margin: 18px 0;
+                padding: 12px;
+                background: #142337;
+                border-radius: 12px;
+            `;
 
-    const url = URL.createObjectURL(blob);
+            const name = document.createElement("p");
+            name.textContent =
+                (index + 1) + ". " +
+                (attachment.fileName || "Attachment");
 
-    const preview = document.createElement("div");
+            name.style.cssText = `
+                color: #ffffff;
+                font-weight: bold;
+                overflow-wrap: anywhere;
+            `;
 
-    preview.style.cssText = `
-        position: fixed;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        height: 100dvh;
-        background: #050b14;
-        z-index: 99999;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 12px;
-        box-sizing: border-box;
-    `;
-
-    const closeButton = document.createElement("button");
-    closeButton.textContent = "✕ CLOSE";
-
-    closeButton.style.cssText = `
-        position: absolute;
-        top: 15px;
-        right: 15px;
-        z-index: 2;
-        padding: 12px 18px;
-        background: #b83232;
-        color: white;
-        border: none;
-        border-radius: 10px;
-        font-size: 14px;
-    `;
-
-    const fileType = (file.fileType || blob.type || "").toLowerCase();
-
-    let viewer;
-
-    if (fileType.startsWith("image/")) {
-
-        viewer = document.createElement("img");
-        viewer.src = url;
-
-        viewer.style.cssText = `
-            max-width: 100%;
-            max-height: 100%;
-            width: auto;
-            height: auto;
-            object-fit: contain;
-            display: block;
-        `;
-
-    } else {
-
-        viewer = document.createElement("iframe");
-        viewer.src = url;
-
-        viewer.style.cssText = `
-            width: 100%;
-            height: 100%;
-            border: none;
-            background: white;
-        `;
-    }
-
-    function closePreview() {
-        URL.revokeObjectURL(url);
-        preview.remove();
-    }
-
-    closeButton.onclick = closePreview;
-
-    preview.append(viewer, closeButton);
-    document.body.appendChild(preview);
-};
-            
-
-            const downloadButton = document.createElement("button");
-            downloadButton.textContent = "Download File";
-
-            
-downloadButton.onclick = function() {
-
-    if (!window.Native ||
-        typeof Native.saveBinaryFile !== "function") {
-        alert("Native download function is unavailable.");
-        return;
-    }
-
-    const reader = new FileReader();
-
-    reader.onload = function() {
-        try {
-            const base64Data = reader.result.split(",")[1];
-
-            const mimeType =
+            const type = (
+                attachment.fileType ||
                 blob.type ||
-                file.fileType ||
-                "application/octet-stream";
+                ""
+            ).toLowerCase();
 
-            const result = Native.saveBinaryFile(
-                file.fileName || "download",
-                base64Data,
-                mimeType
-            );
+            let viewer;
 
-            if (result.startsWith("failed:")) {
-                alert("Download failed: " + result);
+            if (type.startsWith("image/")) {
+
+                viewer = document.createElement("img");
+                viewer.src = url;
+
+                viewer.style.cssText = `
+                    display: block;
+                    width: 100%;
+                    height: auto;
+                    max-height: none;
+                    object-fit: contain;
+                    border-radius: 8px;
+                `;
+
+            } else if (
+                type === "application/pdf" ||
+                (attachment.fileName || "").toLowerCase().endsWith(".pdf")
+            ) {
+
+                viewer = document.createElement("iframe");
+                viewer.src = url;
+
+                viewer.style.cssText = `
+                    width: 100%;
+                    height: 75vh;
+                    border: none;
+                    background: white;
+                    border-radius: 8px;
+                `;
+
             } else {
-                alert("File saved successfully: " + result);
+
+                viewer = document.createElement("p");
+                viewer.textContent = "Preview unavailable for this file type.";
+                viewer.style.color = "#ffffff";
             }
 
-        } catch (error) {
-            alert("Download error: " + error.message);
-        }
-    };
-
-    reader.onerror = function() {
-        alert("Unable to read file.");
-    };
-
-    reader.readAsDataURL(blob);
-};
-                
-
-            item.append(viewButton, downloadButton);
-            list.appendChild(item);
+            section.append(name, viewer);
+            preview.appendChild(section);
 
         });
+
+        document.body.appendChild(preview);
+    };
+
+    const downloadButton = document.createElement("button");
+    downloadButton.textContent = "DOWNLOAD ALL FILES";
+
+    downloadButton.onclick = function() {
+
+        if (!window.Native ||
+            typeof Native.saveBinaryFile !== "function") {
+            alert("Native download function is unavailable.");
+            return;
+        }
+
+        let index = 0;
+
+        function downloadNext() {
+
+            if (index >= attachments.length) {
+                alert("All files have been processed.");
+                return;
+            }
+
+            const attachment = attachments[index];
+
+            const blob = attachment.blob instanceof Blob
+                ? attachment.blob
+                : new Blob([attachment.blob], {
+                    type: attachment.fileType || "application/octet-stream"
+                });
+
+            const reader = new FileReader();
+
+            reader.onload = function() {
+
+                try {
+
+                    const base64Data = reader.result.split(",")[1];
+
+                    const result = Native.saveBinaryFile(
+                        attachment.fileName || "attachment_" + (index + 1),
+                        base64Data,
+                        blob.type || attachment.fileType || "application/octet-stream"
+                    );
+
+                    if (result.startsWith("failed:")) {
+                        alert("Download failed: " + result);
+                        return;
+                    }
+
+                    index++;
+                    downloadNext();
+
+                } catch (error) {
+                    alert("Download error: " + error.message);
+                }
+            };
+
+            reader.onerror = function() {
+                alert("Unable to read file.");
+            };
+
+            reader.readAsDataURL(blob);
+        }
+
+        downloadNext();
+    };
+
+    item.append(viewButton, downloadButton);
+    list.appendChild(item);
+
+});
+
+
+
 
     }).catch(function(error) {
         console.error("Archive loading error:", error);

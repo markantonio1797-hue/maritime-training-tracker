@@ -3186,3 +3186,72 @@ button:active {
     }
 }
 
+/* =====================================
+   HALF-CARD PNG IMAGE DESIGN
+===================================== */
+
+#dashboardSection .stat-card {
+    position: relative !important;
+    overflow: hidden !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 0 !important;
+}
+
+/* LEFT IMAGE AREA */
+
+#dashboardSection .stat-icon {
+    width: 50% !important;
+    flex: 0 0 50% !important;
+    height: 100% !important;
+    min-height: 155px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    position: relative !important;
+    z-index: 2 !important;
+}
+
+#dashboardSection .stat-icon img {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 155px !important;
+    object-fit: contain !important;
+    transform: scale(1.35) !important;
+}
+
+/* RIGHT TEXT AREA */
+
+#dashboardSection .stat-content {
+    width: 50% !important;
+    flex: 0 0 50% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 8px !important;
+    border-left: 0 !important;
+    text-align: right !important;
+    align-items: flex-end !important;
+    position: relative !important;
+    z-index: 2 !important;
+}
+
+/* SMALL SCREEN */
+
+@media (max-width: 360px) {
+    #dashboardSection .stat-icon {
+        width: 47% !important;
+        flex-basis: 47% !important;
+    }
+
+    #dashboardSection .stat-content {
+        width: 53% !important;
+        flex-basis: 53% !important;
+    }
+
+    #dashboardSection .stat-icon img {
+        transform: scale(1.25) !important;
+    }
+}
+

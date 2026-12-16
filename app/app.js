@@ -1738,10 +1738,17 @@ trainings.forEach(function(r) {
 
         files = files.filter(function(file) {
 
-            const matchesSearch =
-                (file.title || "").toLowerCase().includes(search) ||
-                file.fileName.toLowerCase().includes(search) ||
-                file.category.toLowerCase().includes(search);
+            
+const matchesSearch =
+    (file.title || "").toLowerCase().includes(search) ||
+    (file.fileName || "").toLowerCase().includes(search) ||
+    (file.category || "").toLowerCase().includes(search) ||
+    (file.attachments || []).some(function(attachment) {
+        return (attachment.fileName || "")
+            .toLowerCase()
+            .includes(search);
+    });
+    
 
             const expired = file.expirationDate &&
                 new Date(file.expirationDate) < new Date(
@@ -1826,16 +1833,18 @@ files.forEach(function(file) {
             font-size: 14px;
         `;
 
-        closeButton.onclick = function() {
-            preview.querySelectorAll("img, iframe").forEach(function(el) {
+        
+closeButton.onclick = function() {
 
-                    URL.revokeObjectURL(el.src);
-                } else {
-                    URL.revokeObjectURL(el.src);
-                }
-            });
-            preview.remove();
-        };
+    preview.querySelectorAll("img, iframe").forEach(function(el) {
+        if (el.src && el.src.startsWith("blob:")) {
+            URL.revokeObjectURL(el.src);
+        }
+    });
+
+    preview.remove();
+};
+        
 
         const heading = document.createElement("h2");
         heading.textContent = file.title || "Attachments";

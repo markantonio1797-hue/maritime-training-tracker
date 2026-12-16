@@ -2819,4 +2819,40 @@ button:active {
     text-align: center;
     font-weight: bold !important;
 }
+/* TRAINING FORM AND RECORDS PANELS */
 
+#trainingSection > .panel {
+    width: 100%;
+    margin: 18px 0;
+    padding: 18px;
+    border-radius: 16px;
+}
+
+/* TRAINING FORM TITLE */
+
+#trainingSection #formTitle {
+    margin-bottom: 18px;
+    color: var(--gold);
+    font-size: 20px;
+}
+
+/* TRAINING RECORDS TITLE */
+
+#trainingSection > .panel h2 {
+    color: var(--gold);
+    margin-bottom: 16px;
+}
+
+/* TRAINING FORM SPACING */
+
+#trainingForm {
+    margin-top: 10px;
+}
+
+/* TRAINING RECORDS SEARCH */
+
+#searchInput,
+#statusFilter {
+    width: 100%;
+    margin-bottom: 12px;
+}

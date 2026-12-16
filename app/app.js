@@ -921,6 +921,11 @@ toggleCOPFields();
         form.scrollIntoView({ behavior: "smooth" });
     });
 }
+// CANCEL TRAINING EDIT
+
+cancelEdit.addEventListener("click", function() {
+    resetForm();
+});
 
 function deleteTraining(id) {
     if (!confirm("Delete this training record?")) return;

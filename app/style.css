@@ -3109,3 +3109,49 @@ button:active {
         font-size: 9px !important;
     }
 }
+
+/* =====================================
+   STAT CARD - PNG LEFT / NUMBER RIGHT
+===================================== */
+
+#dashboardSection .stat-card {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+}
+
+#dashboardSection .stat-icon {
+    display: flex !important;
+    width: 42% !important;
+    flex: 0 0 42% !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+#dashboardSection .stat-icon img {
+    width: 100% !important;
+    max-width: 100px !important;
+    height: 100px !important;
+    object-fit: contain !important;
+}
+
+#dashboardSection .stat-content {
+    flex: 1 !important;
+    width: 58% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    text-align: right !important;
+    align-items: flex-end !important;
+    padding: 0 5px !important;
+    border-left: 0 !important;
+}
+
+#dashboardSection .stat-content h3,
+#dashboardSection .stat-content p,
+#dashboardSection .stat-content span {
+    width: 100%;
+    text-align: right !important;
+}
+

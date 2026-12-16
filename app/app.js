@@ -1272,11 +1272,7 @@ document.querySelectorAll(".nav-button").forEach(function(button) {
 
         selectedSection.hidden = false;
         selectedSection.classList.add("active");
-        // AUTO REFRESH FILE STORAGE
 
-if (targetSection === "archiveSection") {
-    displayArchive();
-}
 
         document.querySelectorAll(".nav-button").forEach(function(navButton) {
             navButton.classList.remove("active");

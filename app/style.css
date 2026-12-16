@@ -3351,7 +3351,7 @@ button:active {
     max-width: none !important;
     max-height: none !important;
     object-fit: contain !important;
-    transform: scale(3) !important;
+    transform: scale(1.5) !important;
     transform-origin: center center !important;
 }
 
@@ -3398,4 +3398,24 @@ button:active {
 #dashboardSection .expired-card {
     border-right-color: #ed5260 !important;
     border-bottom-color: #ff5260 !important;
+}
+
+/* SOLID STAT NUMBERS - KEEP ORIGINAL COLORS */
+
+#dashboardSection .stat-content p {
+    -webkit-text-fill-color: currentColor !important;
+    -webkit-text-stroke: 0.7px #000000 !important;
+    font-size: 56px !important;
+    font-weight: 1000 !important;
+    line-height: 1 !important;
+    text-shadow: none !important;
+    filter: none !important;
+    opacity: 1 !important;
+    background: none !important;
+}
+
+@media (max-width: 360px) {
+    #dashboardSection .stat-content p {
+        font-size: 45px !important;
+    }
 }

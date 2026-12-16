@@ -2774,3 +2774,14 @@ button:active {
 .password-wrapper input {
     width: 100% !important;
 }
+
+.auth-logout {
+    display: block !important;
+    width: 85% !important;
+    max-width: 260px !important;
+    margin: 30px auto 20px !important;
+    text-align: center !important;
+    position: relative !important;
+    left: auto !important;
+    right: auto !important;
+}

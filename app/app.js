@@ -458,27 +458,13 @@ const selectedCOPFiles = getSelectedFiles("copCertificateFile");
         return;
     }
 
-    if (selectedFile) {
-        const allowed =
-            selectedFile.type === "application/pdf" ||
-            selectedFile.type.startsWith("image/");
+    if (!validateAttachments(selectedFiles)) {
+    return;
+}
 
-        if (!allowed || selectedFile.size > 10 * 1024 * 1024) {
-            alert("Training certificate must be PDF or image up to 10 MB.");
-            return;
-        }
-    }
-
-    if (copRequired && selectedCOPFile) {
-        const allowed =
-            selectedCOPFile.type === "application/pdf" ||
-            selectedCOPFile.type.startsWith("image/");
-
-        if (!allowed || selectedCOPFile.size > 10 * 1024 * 1024) {
-            alert("COP certificate must be PDF or image up to 10 MB.");
-            return;
-        }
-    }
+if (copRequired && !validateAttachments(selectedCOPFiles)) {
+    return;
+}
 
     const idValue = $("trainingId").value;
 

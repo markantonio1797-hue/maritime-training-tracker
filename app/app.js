@@ -83,7 +83,51 @@ function getAll(storeName, callback) {
     const req = tx.objectStore(storeName).getAll();
     req.onsuccess = () => callback(req.result);
 }
+// MULTIPLE FILE ATTACHMENT HELPERS
 
+function getSelectedFiles(inputId) {
+    const input = $(inputId);
+
+    if (!input || !input.files) return [];
+
+    return Array.from(input.files);
+}
+
+function getExistingAttachments(record, arrayField, legacyField, nameField, typeField) {
+    if (Array.isArray(record?.[arrayField])) {
+        return record[arrayField];
+    }
+
+    if (record?.[legacyField]) {
+        return [{
+            blob: record[legacyField],
+            fileName: record[nameField] || "Attachment",
+            fileType: record[typeField] || record[legacyField].type || ""
+        }];
+    }
+
+    return [];
+}
+
+function validateAttachments(files) {
+    for (const file of files) {
+        const allowed =
+            file.type === "application/pdf" ||
+            file.type.startsWith("image/");
+
+        if (!allowed) {
+            alert("Only PDF and image files are allowed.");
+            return false;
+        }
+
+        if (file.size > 10 * 1024 * 1024) {
+            alert("Each file must not exceed 10 MB.");
+            return false;
+        }
+    }
+
+    return true;
+}
 
 // DOCUMENT / ID MANAGEMENT
 

@@ -15,6 +15,7 @@ const searchInput = $("searchInput");
 const statusFilter = $("statusFilter");
 const cancelEdit = $("cancelEdit");
 const certificateFile = $("certificateFile");
+const copCertificateFile = $("copCertificateFile");
 const renewalHistory = $("renewalHistory");
 
 function getStatus(date) {

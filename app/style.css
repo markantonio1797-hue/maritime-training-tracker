@@ -2858,195 +2858,45 @@ button:active {
 }
 
 /* =====================================
-   STATISTIC CARDS - DESIGN 2
-   MODERN MARITIME PREMIUM
-===================================== */
-
-#dashboardSection .stat-card {
-    min-width: 0;
-    min-height: 165px;
-    padding: 14px 10px 48px;
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    position: relative;
-    overflow: hidden;
-    border-radius: 18px;
-    background-image: none !important;
-    box-shadow: 0 7px 18px rgba(0, 0, 0, 0.35);
-}
-
-/* ICON */
-
-#dashboardSection .stat-icon {
-    width: 38%;
-    flex-shrink: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 43px;
-    position: relative;
-    z-index: 2;
-}
-
-/* CONTENT */
-
-#dashboardSection .stat-content {
-    flex: 1;
-    min-width: 0;
-    padding-left: 10px;
-    border-left: 2px solid rgba(255,255,255,0.45);
-    position: relative;
-    z-index: 2;
-}
-
-#dashboardSection .stat-content h3 {
-    font-size: 13px;
-    line-height: 1.3;
-    color: #ffffff;
-    font-weight: 700;
-}
-
-#dashboardSection .stat-content p {
-    font-size: 42px;
-    line-height: 1.1;
-    font-weight: 900;
-    color: #ffffff;
-    margin: 8px 0;
-}
-
-#dashboardSection .stat-content span {
-    position: absolute;
-    bottom: -43px;
-    right: 8px;
-    left: -5px;
-    text-align: right;
-    font-size: 10px;
-    font-weight: 700;
-    color: #ffffff;
-    white-space: normal;
-    z-index: 3;
-}
-
-/* BOTTOM ACCENT */
-
-#dashboardSection .stat-card::after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 9px;
-    z-index: 1;
-}
-
-/* TOTAL - BLUE */
-
-#dashboardSection .total-card {
-    background: linear-gradient(135deg, #07539b, #061a35 75%) !important;
-    border: 2px solid #079df5;
-}
-
-#dashboardSection .total-card::after {
-    background: linear-gradient(90deg, #00cfff, #0066d9);
-}
-
-/* VALID - GREEN */
-
-#dashboardSection .valid-card {
-    background: linear-gradient(135deg, #006b50, #061d35 75%) !important;
-    border: 2px solid #21d76a;
-}
-
-#dashboardSection .valid-card::after {
-    background: linear-gradient(90deg, #39f45d, #008e50);
-}
-
-/* EXPIRING - GOLD */
-
-#dashboardSection .expiring-card {
-    background: linear-gradient(135deg, #78500b, #101b30 75%) !important;
-    border: 2px solid #ffbd19;
-}
-
-#dashboardSection .expiring-card::after {
-    background: linear-gradient(90deg, #ffe34a, #e18a00);
-}
-
-/* EXPIRED - RED */
-
-#dashboardSection .expired-card {
-    background: linear-gradient(135deg, #85202d, #111a31 75%) !important;
-    border: 2px solid #ff4050;
-}
-
-#dashboardSection .expired-card::after {
-    background: linear-gradient(90deg, #ff5260, #c90028);
-}
-
-/* ARROW */
-
-#dashboardSection .stat-arrow {
-    display: flex !important;
-    position: absolute;
-    right: 9px;
-    bottom: 13px;
-    width: 28px;
-    height: 28px;
-    justify-content: center;
-    align-items: center;
-    border-radius: 50%;
-    background: rgba(0,0,0,0.25);
-    color: white;
-    font-size: 20px;
-
-/* =====================================
-   STATISTIC CARDS - REFERENCE DESIGN 2
-   MODERN MARITIME PREMIUM
+   STATISTIC CARDS - FINAL REFERENCE DESIGN
 ===================================== */
 
 #dashboardSection .stat-card {
     min-width: 0;
     min-height: 178px;
-    padding: 14px 9px 48px;
+    padding: 14px 8px 14px;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     position: relative;
     overflow: hidden;
-    border-radius: 20px;
-    background-image: none !important;
-    box-shadow: 0 8px 18px rgba(0,0,0,0.4);
+    border-radius: 21px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
 }
 
-/* ICON CIRCLE */
+/* ICON AREA */
 
 #dashboardSection .stat-icon {
-    width: 36%;
-    aspect-ratio: 1;
+    width: 37%;
     flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 50%;
-    border: 3px solid var(--accent);
-    background: rgba(0,0,0,0.22);
-    font-size: 39px;
+    font-size: 43px;
     position: relative;
     z-index: 2;
 }
 
-/* CONTENT AND DIVIDER */
+/* CONTENT AREA */
 
 #dashboardSection .stat-content {
     flex: 1;
     min-width: 0;
-    height: 100%;
-    align-self: stretch;
+    height: 140px;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 0 5px 38px 10px;
+    padding: 0 4px 0 9px;
     border-left: 2px solid rgba(255,255,255,0.55);
     position: relative;
     z-index: 2;
@@ -3055,42 +2905,35 @@ button:active {
 #dashboardSection .stat-content h3 {
     color: #ffffff;
     font-size: 13px;
-    line-height: 1.3;
+    line-height: 1.25;
     font-weight: 800;
 }
 
 #dashboardSection .stat-content p {
-    color: #ffffff;
     font-size: 43px;
-    line-height: 1.1;
+    line-height: 1;
     font-weight: 900;
     margin: 8px 0;
+    color: #ffffff;
 }
 
 #dashboardSection .stat-content span {
-    position: absolute;
-    bottom: 0;
-    left: 5px;
-    right: 5px;
-    color: #ffffff;
+    color: #cbd9ed;
     font-size: 10px;
     line-height: 1.2;
-    font-weight: 700;
-    text-align: right;
-    z-index: 4;
+    font-weight: 600;
 }
 
-/* ANGLED BOTTOM RIBBON */
+/* BOTTOM GRADIENT RIBBON */
 
 #dashboardSection .stat-card::before {
     content: "";
     position: absolute;
     right: 0;
     bottom: 0;
-    width: 72%;
-    height: 45px;
-    background: var(--ribbon);
-    clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%);
+    width: 75%;
+    height: 17px;
+    clip-path: polygon(12% 0,100% 0,100% 100%,0 100%);
     z-index: 1;
 }
 
@@ -3100,9 +2943,86 @@ button:active {
     left: 0;
     bottom: 0;
     width: 100%;
-    height: 7px;
-    background: var(--accent);
+    height: 5px;
     z-index: 3;
+}
+
+/* TOTAL - BLUE */
+
+#dashboardSection .total-card {
+    background: linear-gradient(120deg,#073b70,#061a36 85%) !important;
+    border: 2px solid #168ce4;
+}
+
+#dashboardSection .total-card::before {
+    background: linear-gradient(90deg,#00cfff,#0054b8);
+}
+
+#dashboardSection .total-card::after {
+    background: linear-gradient(90deg,#00d5ff,#0066dc);
+}
+
+/* VALID - GREEN */
+
+#dashboardSection .valid-card {
+    background: linear-gradient(120deg,#064d4b,#061b35 85%) !important;
+    border: 2px solid #27dca0;
+}
+
+#dashboardSection .valid-card::before {
+    background: linear-gradient(90deg,#22e58b,#00834e);
+}
+
+#dashboardSection .valid-card::after {
+    background: linear-gradient(90deg,#36f5a0,#009c55);
+}
+
+/* EXPIRING - GOLD */
+
+#dashboardSection .expiring-card {
+    background: linear-gradient(120deg,#55421e,#111c32 85%) !important;
+    border: 2px solid #d9b56c;
+}
+
+#dashboardSection .expiring-card::before {
+    background: linear-gradient(90deg,#ffdf55,#c77a0b);
+}
+
+#dashboardSection .expiring-card::after {
+    background: linear-gradient(90deg,#ffe34a,#e18a00);
+}
+
+/* EXPIRED - RED */
+
+#dashboardSection .expired-card {
+    background: linear-gradient(120deg,#70202c,#17182e 85%) !important;
+    border: 2px solid #ed5260;
+}
+
+#dashboardSection .expired-card::before {
+    background: linear-gradient(90deg,#ff5865,#b90028);
+}
+
+#dashboardSection .expired-card::after {
+    background: linear-gradient(90deg,#ff5260,#c90028);
+}
+
+/* NUMBER COLORS */
+
+#dashboardSection .total-card .stat-content p {
+    color: #ffffff !important;
+}
+
+#dashboardSection .valid-card .stat-content p {
+    color: #20df86 !important;
+}
+
+#dashboardSection .expiring-card .stat-content p {
+    color: #ffc247 !important;
+}
+
+#dashboardSection .expired-card .stat-content p {
+    color: #ff4050 !important;
 }
 
 /* ARROW */
@@ -3110,73 +3030,39 @@ button:active {
 #dashboardSection .stat-arrow {
     display: flex !important;
     position: absolute;
-    right: 8px;
-    bottom: 7px;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
     width: 29px;
     height: 29px;
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    background: rgba(0,0,0,0.28);
+    background: rgba(0,105,190,0.45);
     color: #ffffff;
     font-size: 22px;
     font-weight: bold;
     z-index: 5;
 }
 
-/* TOTAL - BLUE */
-
-#dashboardSection .total-card {
-    --accent: #00baff;
-    --ribbon: linear-gradient(110deg,#008de8,#003d91);
-    background: linear-gradient(135deg,#07549e,#06172f 78%) !important;
-    border: 2px solid #078fe8;
-}
-
-/* VALID - GREEN */
-
-#dashboardSection .valid-card {
-    --accent: #35ed62;
-    --ribbon: linear-gradient(110deg,#12d94c,#006c43);
-    background: linear-gradient(135deg,#006c50,#061a32 78%) !important;
-    border: 2px solid #21d76a;
-}
-
-/* EXPIRING - GOLD */
-
-#dashboardSection .expiring-card {
-    --accent: #ffc629;
-    --ribbon: linear-gradient(110deg,#ffc629,#a85b00);
-    background: linear-gradient(135deg,#80520b,#151a2c 78%) !important;
-    border: 2px solid #f5ae16;
-}
-
-/* EXPIRED - RED */
-
-#dashboardSection .expired-card {
-    --accent: #ff4050;
-    --ribbon: linear-gradient(110deg,#ff4050,#a90025);
-    background: linear-gradient(135deg,#84202e,#17172e 78%) !important;
-    border: 2px solid #ed3046;
-}
-
 /* SMALL SCREEN */
 
 @media (max-width: 360px) {
+
     #dashboardSection .stat-card {
         min-height: 155px;
-        padding: 10px 6px 43px;
-        gap: 5px;
+        padding: 10px 5px;
+        gap: 4px;
     }
 
     #dashboardSection .stat-icon {
-        font-size: 31px;
-        border-width: 2px;
+        font-size: 32px;
     }
 
     #dashboardSection .stat-content {
+        height: 125px;
         padding-left: 7px;
-        padding-right: 3px;
+        padding-right: 2px;
     }
 
     #dashboardSection .stat-content h3 {
@@ -3184,15 +3070,17 @@ button:active {
     }
 
     #dashboardSection .stat-content p {
-        font-size: 34px;
+        font-size: 35px;
     }
 
     #dashboardSection .stat-content span {
         font-size: 9px;
     }
 
-    #dashboardSection .stat-card::before {
-        height: 41px;
+    #dashboardSection .stat-arrow {
+        width: 24px;
+        height: 24px;
+        font-size: 18px;
+        right: 5px;
     }
-}
-    
+    }

@@ -3155,3 +3155,34 @@ button:active {
     text-align: right !important;
 }
 
+/* =====================================
+   ENLARGE STAT CARD PNG IMAGES
+===================================== */
+
+#dashboardSection .stat-icon {
+    width: 45% !important;
+    flex: 0 0 45% !important;
+    height: 145px !important;
+}
+
+#dashboardSection .stat-icon img {
+    width: 100% !important;
+    height: 135px !important;
+    max-width: 135px !important;
+    object-fit: contain !important;
+}
+
+/* SMALL SCREEN */
+
+@media (max-width: 360px) {
+    #dashboardSection .stat-icon {
+        width: 42% !important;
+        flex: 0 0 42% !important;
+    }
+
+    #dashboardSection .stat-icon img {
+        height: 110px !important;
+        max-width: 110px !important;
+    }
+}
+

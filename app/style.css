@@ -2785,3 +2785,22 @@ button:active {
     left: auto !important;
     right: auto !important;
 }
+
+/* DASHBOARD LOGOUT BUTTON - CENTER FIX */
+
+#dashboardSection > .auth-logout {
+    grid-column: 1 / -1 !important;
+    justify-self: center !important;
+    align-self: center !important;
+
+    display: block !important;
+    width: 85% !important;
+    max-width: 260px !important;
+
+    margin: 25px auto 20px !important;
+    position: static !important;
+    transform: none !important;
+
+    text-align: center !important;
+}
+

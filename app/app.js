@@ -1861,19 +1861,23 @@ if (updateArchiveButton) {
 
     updateArchiveButton.addEventListener("click", function() {
 
-        updateArchiveButton.disabled = true;
-        updateArchiveButton.textContent = "UPDATING...";
+    updateArchiveButton.disabled = true;
+    updateArchiveButton.textContent = "UPDATING...";
 
-        displayArchive();
-
-        setTimeout(function() {
+    displayArchive()
+        .then(function() {
+            updateArchiveButton.textContent = "✓ UPDATED";
+        })
+        .catch(function(error) {
+            console.error("Update error:", error);
+            alert("Unable to update File Storage.");
+            updateArchiveButton.textContent = "UPDATE FAILED";
+        })
+        .finally(function() {
             updateArchiveButton.disabled = false;
-            updateArchiveButton.textContent = "🔄 UPDATE DATA";
-        }, 1000);
+        });
 
-    });
-
-}
+});
 
 
 // =====================================

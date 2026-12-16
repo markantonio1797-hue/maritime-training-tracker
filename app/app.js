@@ -1853,6 +1853,29 @@ archiveSearch.addEventListener("input", displayArchive);
 archiveFilter.addEventListener("change", displayArchive);
 
 
+// UPDATE ARCHIVE DATA BUTTON
+
+const updateArchiveButton = document.getElementById("updateArchiveButton");
+
+if (updateArchiveButton) {
+
+    updateArchiveButton.addEventListener("click", function() {
+
+        updateArchiveButton.disabled = true;
+        updateArchiveButton.textContent = "UPDATING...";
+
+        displayArchive();
+
+        setTimeout(function() {
+            updateArchiveButton.disabled = false;
+            updateArchiveButton.textContent = "🔄 UPDATE DATA";
+        }, 1000);
+
+    });
+
+}
+
+
 // =====================================
 // MARITIME SECURE LOGIN SYSTEM
 // =====================================

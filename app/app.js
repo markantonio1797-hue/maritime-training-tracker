@@ -1581,7 +1581,7 @@ function displayArchive() {
 
     if (!db) return;
 
-    Promise.all([
+    return Promise.all([
         new Promise(resolve => getAll(STORE_NAME, resolve)),
         new Promise(resolve => getAll(HISTORY_STORE, resolve)),
         new Promise(resolve => getAll(DOCUMENT_STORE, resolve)),

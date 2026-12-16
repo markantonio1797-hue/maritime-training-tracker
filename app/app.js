@@ -1731,7 +1731,6 @@ trainings.forEach(function(r) {
             }
         });
 
-         if (el.tagName === "IMG") {
              
         const search = archiveSearch.value.toLowerCase();
         const filter = archiveFilter.value;

@@ -2148,26 +2148,27 @@ passwordToggleEl.addEventListener("click", function() {
 });
 
 
+
 // LOGOUT BUTTON
 
 const logoutButton = document.createElement("button");
 
 logoutButton.type = "button";
 logoutButton.textContent = "🔒 LOGOUT";
-
 logoutButton.className = "auth-logout";
 
 logoutButton.style.cssText = `
-    position: fixed;
-    top: 12px;
-    right: 12px;
-    z-index: 9998;
-    padding: 10px 16px;
+    display: block;
+    width: 85%;
+    max-width: 260px;
+    margin: 25px auto 20px;
+    padding: 12px 16px;
     border-radius: 10px;
     border: 1px solid #f5c66a;
     background: #102b45;
     color: white;
     font-weight: bold;
+    cursor: pointer;
 `;
 
 logoutButton.addEventListener("click", function() {
@@ -2180,7 +2181,6 @@ logoutButton.addEventListener("click", function() {
 
 });
 
-document.body.appendChild(logoutButton);
 
 
 // LOCK EVERY TIME THE APP IS RELOADED

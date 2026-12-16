@@ -282,8 +282,54 @@
 
     </nav>
 
-</section>
+    <!-- DASHBOARD BACKUP & RESTORE -->
 
+    <section class="panel backup-panel">
+
+        <h2>Backup & Restore</h2>
+
+        <p class="backup-description">
+            Protect your maritime training records and certificates.
+        </p>
+
+        <button type="button" id="exportBackup">
+            Generate Backup
+        </button>
+
+        <label for="importBackup" class="import-label">
+            Restore Backup File
+        </label>
+
+        <input type="file" id="importBackup"
+            accept=".json,application/json">
+
+        <p class="file-note">
+            Backup includes training records, renewal history,
+            and uploaded certificates.
+        </p>
+
+        <div id="backupResult" style="display:none; margin-top:15px;">
+
+            <h3>Backup Data</h3>
+
+            <textarea id="backupOutput" rows="12" readonly
+                style="width:100%;box-sizing:border-box;font-size:12px;"
+                placeholder="Your backup data will appear here."></textarea>
+
+            <button type="button" id="saveBackup">
+                Save Backup File
+            </button>
+
+            <button type="button"
+                onclick="document.getElementById('backupOutput').select(); alert('Select all, then Copy.')">
+                Select Backup Text
+            </button>
+
+        </div>
+
+    </section>
+
+</section>
     
     
     
@@ -402,50 +448,6 @@
         </div>
     </section>
 
-    <section class="panel">
-        <h2>Backup & Restore</h2>
-
-        <p class="backup-description">
-            Protect your maritime training records and certificates.
-        </p>
-
-        <button type="button" id="exportBackup">
-            Generate Backup
-        </button>
-
-        <label for="importBackup" class="import-label">
-            Restore Backup File
-        </label>
-
-        <input type="file" id="importBackup"
-            accept=".json,application/json">
-
-        <p class="file-note">
-            Backup includes training records, renewal history,
-            and uploaded certificates.
-        </p>
-
-        <div id="backupResult" style="display:none; margin-top:15px;">
-
-            <h3>Backup Data</h3>
-
-            <textarea id="backupOutput" rows="12" readonly
-                style="width:100%;box-sizing:border-box;font-size:12px;"
-                placeholder="Your backup data will appear here."></textarea>
-
-            <button type="button" id="saveBackup">
-                Save Backup File
-            </button>
-
-            <button type="button"
-                onclick="document.getElementById('backupOutput').select(); alert('Select all, then Copy.')">
-                Select Backup Text
-            </button>
-
-        </div>
-    </section>
-
-                </section>
     
 <section id="documentSection" class="app-section" hidden>
 

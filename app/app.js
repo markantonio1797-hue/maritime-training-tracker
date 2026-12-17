@@ -1874,12 +1874,125 @@ function displayMedicalRecords(searchText = "") {
             actions.appendChild(editButton);
 
             const deleteButton = document.createElement("button");
+
+function displayMedicalRecords(searchText = "") {
+
+    getAll(MEDICAL_STORE, function(records) {
+
+        const list = $("medicalList");
+        const search = searchText.toLowerCase();
+
+        const filtered = records.filter(function(record) {
+
+            const files = Array.isArray(record.files)
+                ? record.files
+                : (record.file ? [{
+                    fileName: record.fileName || ""
+                }] : []);
+
+            return (
+                (record.name || "").toLowerCase().includes(search) ||
+                (record.number || "").toLowerCase().includes(search) ||
+                (record.hospital || "").toLowerCase().includes(search) ||
+                files.some(file =>
+                    (file.fileName || "").toLowerCase().includes(search)
+                )
+            );
+        });
+
+        if (!filtered.length) {
+            list.innerHTML = "<p>No medical records found.</p>";
+            return;
+        }
+
+        list.innerHTML = "";
+
+        filtered.forEach(function(record) {
+
+            const card = document.createElement("div");
+            card.className = "record-card";
+
+            const attachments = Array.isArray(record.files)
+                ? record.files
+                : (record.file ? [{
+                    blob: record.file,
+                    fileName: record.fileName || "Medical File",
+                    fileType: record.fileType || ""
+                }] : []);
+
+            const expirationText = record.noExpiration
+                ? "N/A - No Expiration Date"
+                : (record.expirationDate || "Not specified");
+
+            const status = record.noExpiration
+                ? "No Expiration"
+                : (!record.expirationDate
+                    ? "Not specified"
+                    : (new Date(record.expirationDate + "T23:59:59") < new Date()
+                        ? "Expired"
+                        : "Valid"));
+
+            const heading = document.createElement("h3");
+            heading.textContent = record.name || "";
+            card.appendChild(heading);
+
+            function addMedicalInfo(label, value) {
+                const paragraph = document.createElement("p");
+                const strong = document.createElement("strong");
+
+                strong.textContent = label + ": ";
+                paragraph.appendChild(strong);
+                paragraph.appendChild(
+                    document.createTextNode(value || "N/A")
+                );
+
+                card.appendChild(paragraph);
+            }
+
+            addMedicalInfo("Reference Number", record.number);
+            addMedicalInfo("Hospital / Clinic", record.hospital);
+            addMedicalInfo("Issue Date", record.issueDate);
+            addMedicalInfo("Expiration Date", expirationText);
+            addMedicalInfo("Status", status);
+            addMedicalInfo("Attachments", String(attachments.length));
+
+            const actions = document.createElement("div");
+            actions.className = "medical-actions";
+
+            if (attachments.length) {
+                const viewButton = document.createElement("button");
+                viewButton.textContent = "View File";
+                viewButton.className = "view-button";
+
+                viewButton.addEventListener("click", function() {
+                    showTrainingAttachments(
+                        attachments,
+                        record.name + " - Medical"
+                    );
+                });
+
+                actions.appendChild(viewButton);
+            }
+
+            const editButton = document.createElement("button");
+            editButton.textContent = "Edit";
+
+            editButton.addEventListener("click", function() {
+                editMedical(record.id);
+            });
+
+            actions.appendChild(editButton);
+
+            const deleteButton = document.createElement("button");
             deleteButton.textContent = "Delete";
+
             deleteButton.addEventListener("click", function() {
                 deleteMedical(record.id);
             });
+
             actions.appendChild(deleteButton);
 
+            card.appendChild(actions);
             list.appendChild(card);
         });
     });

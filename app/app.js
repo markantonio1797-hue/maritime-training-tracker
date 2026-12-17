@@ -417,6 +417,7 @@ function displayDocuments() {
 
 // EDIT DOCUMENT
 
+
 function editDocument(id) {
 
     getAll(DOCUMENT_STORE, function(records) {
@@ -427,9 +428,18 @@ function editDocument(id) {
         $("documentId").value = record.id;
         $("documentName").value = record.name || "";
         $("documentNumber").value = record.number || "";
-        $("documentIssueDate").value = record.issueDate || "";
+
+        $("documentPlaceOfIssue").value =
+            record.placeOfIssue || "";
+
+        $("documentIssueDate").value =
+            record.issueDate || "";
+
         $("documentExpirationDate").value =
             record.expirationDate || "";
+
+        $("documentNoExpiration").checked =
+            record.noExpiration === true;
 
         $("documentFile").value = "";
 
@@ -439,6 +449,7 @@ function editDocument(id) {
         documentForm.scrollIntoView({ behavior: "smooth" });
     });
 }
+
 
 // DELETE DOCUMENT
 

@@ -1502,6 +1502,7 @@ if (targetSection === "archiveSection") {
 });
 
 
+
 // SAVE MEDICAL RECORD
 const medicalForm = document.getElementById("medicalForm");
 
@@ -1515,10 +1516,18 @@ medicalForm.addEventListener("submit", function(event) {
         return;
     }
 
-    const file = $("medicalFile").files[0];
+    const selectedFiles = Array.from($("medicalFile").files);
 
-    if (file && file.size > 10 * 1024 * 1024) {
-        alert("File must not exceed 10 MB.");
+    const invalidFile = selectedFiles.find(function(file) {
+        const allowed =
+            file.type === "application/pdf" ||
+            file.type.startsWith("image/");
+
+        return !allowed || file.size > 10 * 1024 * 1024;
+    });
+
+    if (invalidFile) {
+        alert("Medical files must be PDF or images up to 10 MB each.");
         return;
     }
 
@@ -1532,19 +1541,45 @@ medicalForm.addEventListener("submit", function(event) {
 
         const newExpiration = $("medicalExpirationDate").value;
 
+        const previousFiles = Array.isArray(previous?.files)
+            ? previous.files
+            : (previous?.file ? [{
+                blob: previous.file,
+                fileName: previous.fileName || "Medical File",
+                fileType: previous.fileType || ""
+            }] : []);
+
+        const newFiles = selectedFiles.map(function(file) {
+            return {
+                blob: file,
+                fileName: file.name,
+                fileType: file.type
+            };
+        });
+
+        const medicalFiles = selectedFiles.length
+            ? previousFiles.concat(newFiles)
+            : previousFiles;
+
         const record = {
             name: $("medicalName").value.trim(),
             number: $("medicalNumber").value.trim(),
             issueDate: $("medicalIssueDate").value,
             expirationDate: newExpiration,
 
-            file: file || previous?.file || null,
-            fileName: file
-                ? file.name
-                : (previous?.fileName || ""),
-            fileType: file
-                ? file.type
-                : (previous?.fileType || ""),
+            files: medicalFiles,
+
+            file: medicalFiles.length
+                ? medicalFiles[0].blob
+                : null,
+
+            fileName: medicalFiles.length
+                ? medicalFiles[0].fileName
+                : "",
+
+            fileType: medicalFiles.length
+                ? medicalFiles[0].fileType
+                : "",
 
             dateAdded: previous?.dateAdded || new Date().toISOString()
         };
@@ -1605,7 +1640,7 @@ medicalForm.addEventListener("submit", function(event) {
         };
     });
 });
-                
+
 
 
 function displayMedicalRecords(searchText = "") {

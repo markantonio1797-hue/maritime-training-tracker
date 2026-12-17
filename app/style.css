@@ -3458,3 +3458,29 @@ button:active {
     padding-left: 12px !important;
     margin-left: 0 !important;
 }
+
+/* DOCUMENT N/A CHECKBOX - RIGHT ALIGN */
+
+#documentNoExpiration {
+    width: 20px !important;
+    height: 20px !important;
+    margin: 0 !important;
+    accent-color: var(--gold);
+    flex-shrink: 0;
+}
+
+.file-note:has(#documentNoExpiration) {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    text-align: right !important;
+    width: 100% !important;
+    margin-left: auto !important;
+}
+
+.file-note:has(#documentNoExpiration) label {
+    display: inline-block !important;
+    margin: 0 !important;
+    text-align: right !important;
+}

@@ -1742,6 +1742,7 @@ medicalForm.addEventListener("submit", function(event) {
             
 
 // EDIT MEDICAL RECORD
+
 function editMedical(id) {
 
     getAll(MEDICAL_STORE, function(records) {
@@ -1756,9 +1757,18 @@ function editMedical(id) {
         $("medicalId").value = record.id;
         $("medicalName").value = record.name || "";
         $("medicalNumber").value = record.number || "";
-        $("medicalIssueDate").value = record.issueDate || "";
+
+        $("medicalHospital").value =
+            record.hospital || "";
+
+        $("medicalIssueDate").value =
+            record.issueDate || "";
+
         $("medicalExpirationDate").value =
             record.expirationDate || "";
+
+        $("medicalNoExpiration").checked =
+            record.noExpiration === true;
 
         $("medicalFile").value = "";
 
@@ -1770,6 +1780,7 @@ function editMedical(id) {
         });
     });
 }
+
   
 // CANCEL MEDICAL EDIT
 cancelMedicalEdit.addEventListener("click", function() {

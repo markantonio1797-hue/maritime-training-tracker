@@ -280,7 +280,6 @@ documentForm.addEventListener("submit", function(event) {
 
 // DISPLAY DOCUMENT RECORDS
 
-
 function displayDocuments() {
     if (!db) return;
 
@@ -290,8 +289,18 @@ function displayDocuments() {
         const search = documentSearch.value.toLowerCase().trim();
 
         const filtered = records.filter(function(r) {
+
+            const attachments = Array.isArray(r.files) && r.files.length
+                ? r.files
+                : [];
+
+            const fileMatch = attachments.some(function(file) {
+                return (file.fileName || "").toLowerCase().includes(search);
+            });
+
             return (r.name || "").toLowerCase().includes(search) ||
-                   (r.number || "").toLowerCase().includes(search);
+                   (r.number || "").toLowerCase().includes(search) ||
+                   fileMatch;
         });
 
         list.innerHTML = "";
@@ -321,9 +330,19 @@ function displayDocuments() {
             expiry.textContent =
                 "Expiration Date: " + (record.expirationDate || "N/A");
 
+            const attachments =
+                Array.isArray(record.files) && record.files.length
+                    ? record.files
+                    : (record.file ? [{
+                        blob: record.file,
+                        fileName: record.fileName || "Document File",
+                        fileType: record.fileType || ""
+                    }] : []);
+
             const attachment = document.createElement("p");
-            attachment.textContent =
-                "Attachment: " + (record.fileName || "No file attached");
+            attachment.textContent = attachments.length
+                ? "Attachments: " + attachments.length + " file(s)"
+                : "Attachment: No file attached";
 
             const status = document.createElement("span");
             status.className = "status";
@@ -338,18 +357,18 @@ function displayDocuments() {
                 status
             );
 
-            if (record.file) {
+            if (attachments.length) {
 
-                const blob = record.file instanceof Blob
-                    ? record.file
-                    : new Blob([record.file], {
-                        type: record.fileType || "application/octet-stream"
-                    });
+                const viewButton = document.createElement("button");
+                viewButton.textContent = "View File";
+                viewButton.className = "view-button";
 
-                const viewButton = createTrainingViewButton(
-                    blob,
-                    "View File"
-                );
+                viewButton.onclick = function() {
+                    showTrainingAttachments(
+                        attachments,
+                        record.name + " - Document / ID"
+                    );
+                };
 
                 item.appendChild(viewButton);
             }
@@ -375,7 +394,8 @@ function displayDocuments() {
 
         });
     });
-        }
+}
+
 
 
 // EDIT DOCUMENT

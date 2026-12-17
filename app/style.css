@@ -3484,3 +3484,31 @@ button:active {
     margin: 0 !important;
     text-align: right !important;
 }
+
+/* DOCUMENT N/A CHECKBOX - LEFT ALIGNMENT */
+
+#documentSection #documentForm .file-note:has(#documentNoExpiration) {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    width: 100% !important;
+    margin-left: 0 !important;
+    text-align: left !important;
+    box-sizing: border-box !important;
+}
+
+#documentSection #documentForm #documentNoExpiration {
+    width: 20px !important;
+    height: 20px !important;
+    margin: 0 8px 0 0 !important;
+    accent-color: var(--gold);
+    flex: 0 0 20px !important;
+}
+
+#documentSection #documentForm .file-note label {
+    display: inline-block !important;
+    width: auto !important;
+    margin: 0 !important;
+    text-align: left !important;
+}

@@ -593,13 +593,20 @@ if (copRequired) {
         };
     });
 });
-    function createTrainingViewButton(blob, label) {
+    
+function createTrainingViewButton(blob, label) {
 
     const button = document.createElement("button");
-    button.textContent = label;
+    button.textContent = label || "View File";
     button.className = "view-button";
+    button.type = "button";
 
     button.addEventListener("click", function() {
+
+        if (!blob) {
+            alert("File not found. Please check the saved certificate.");
+            return;
+        }
 
         const url = URL.createObjectURL(blob);
 
@@ -636,7 +643,9 @@ if (copRequired) {
 
         let viewer;
 
-        if ((blob.type || "").startsWith("image/")) {
+        const fileType = blob.type || "";
+
+        if (fileType.startsWith("image/")) {
 
             viewer = document.createElement("img");
             viewer.src = url;
@@ -649,7 +658,10 @@ if (copRequired) {
                 object-fit: contain;
             `;
 
-        } else {
+        } else if (
+            fileType === "application/pdf" ||
+            blob instanceof Blob
+        ) {
 
             viewer = document.createElement("iframe");
             viewer.src = url;
@@ -660,6 +672,12 @@ if (copRequired) {
                 border: none;
                 background: white;
             `;
+
+        } else {
+
+            URL.revokeObjectURL(url);
+            alert("Unsupported file format.");
+            return;
         }
 
         close.onclick = function() {
@@ -673,7 +691,8 @@ if (copRequired) {
     });
 
     return button;
-            }
+}
+
 
 
 function displayTrainings() {

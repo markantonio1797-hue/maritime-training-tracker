@@ -3512,3 +3512,31 @@ button:active {
     margin: 0 !important;
     text-align: left !important;
 }
+
+/* MEDICAL N/A CHECKBOX - LEFT ALIGNMENT */
+
+#medicalSection #medicalForm .file-note:has(#medicalNoExpiration) {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    width: 100% !important;
+    margin-left: 0 !important;
+    text-align: left !important;
+    box-sizing: border-box !important;
+}
+
+#medicalSection #medicalForm #medicalNoExpiration {
+    width: 20px !important;
+    height: 20px !important;
+    margin: 0 8px 0 0 !important;
+    accent-color: var(--gold);
+    flex: 0 0 20px !important;
+}
+
+#medicalSection #medicalForm .file-note label {
+    display: inline-block !important;
+    width: auto !important;
+    margin: 0 !important;
+    text-align: left !important;
+}

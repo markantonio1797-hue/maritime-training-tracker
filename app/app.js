@@ -675,7 +675,7 @@ if (copRequired) {
     return button;
             }
 
-        
+
 function displayTrainings() {
     if (!db) return;
 
@@ -712,27 +712,26 @@ function displayTrainings() {
             title.textContent = r.trainingName;
             card.appendChild(title);
 
-            
-const hasCOP = r.copRequired === true || r.copStatus === "With COP";
+            const hasCOP = r.copRequired === true ||
+                r.copStatus === "With COP";
 
-const details = [
-    ["Category", r.category],
-    ["Training Center", r.center],
-    ["Training Certificate No.", r.certificateNumber],
-    ["Training Issue Date", r.issueDate],
-    ["Training Expiration Date", r.expirationDate || "N/A"],
-    ["COP Requirement", hasCOP ? "Required" : "Not Required"]
-];
+            const details = [
+                ["Category", r.category],
+                ["Training Center", r.center],
+                ["Training Certificate No.", r.certificateNumber],
+                ["Training Issue Date", r.issueDate],
+                ["Training Expiration Date", r.expirationDate || "N/A"],
+                ["COP Requirement", hasCOP ? "Required" : "Not Required"]
+            ];
 
-if (hasCOP) {
-    details.push(
-        ["COP Status", r.copStatus === "With COP" ? "Received" : (r.copStatus || "Pending")],
-        ["COP Certificate No.", r.copCertificateNumber],
-        ["COP Issue Date", r.copIssueDate],
-        ["COP Expiration Date", r.copExpirationDate || "N/A"]
-    );
-}
-            
+            if (hasCOP) {
+                details.push(
+                    ["COP Status", r.copStatus === "With COP" ? "Received" : (r.copStatus || "Pending")],
+                    ["COP Certificate No.", r.copCertificateNumber],
+                    ["COP Issue Date", r.copIssueDate],
+                    ["COP Expiration Date", r.copExpirationDate || "N/A"]
+                );
+            }
 
             details.forEach(function(d) {
                 const p = document.createElement("p");
@@ -745,27 +744,54 @@ if (hasCOP) {
             badge.textContent = getStatus(r.expirationDate);
             card.appendChild(badge);
 
-            
+            const certificateAttachments =
+                Array.isArray(r.certificateFiles) && r.certificateFiles.length
+                    ? r.certificateFiles
+                    : (r.certificateFile ? [{
+                        blob: r.certificateFile,
+                        fileName: r.fileName || "Certificate",
+                        fileType: r.fileType || ""
+                    }] : []);
 
-if (r.certificateFile) {
-    card.appendChild(
-        createTrainingViewButton(
-            r.certificateFile,
-            "View Training Certificate"
-        )
-    );
-}
+            if (certificateAttachments.length) {
+                const viewCertificate = document.createElement("button");
+                viewCertificate.textContent = "View File";
+                viewCertificate.className = "view-button";
 
-if (hasCOP && r.copCertificateFile) {
-    card.appendChild(
-        createTrainingViewButton(
-            r.copCertificateFile,
-            "View COP Certificate"
-        )
-    );
-    }
-            
-            
+                viewCertificate.onclick = function() {
+                    showTrainingAttachments(
+                        certificateAttachments,
+                        r.trainingName
+                    );
+                };
+
+                card.appendChild(viewCertificate);
+            }
+
+            const copAttachments =
+                Array.isArray(r.copCertificateFiles) && r.copCertificateFiles.length
+                    ? r.copCertificateFiles
+                    : (r.copCertificateFile ? [{
+                        blob: r.copCertificateFile,
+                        fileName: r.copFileName || "COP Certificate",
+                        fileType: r.copFileType || ""
+                    }] : []);
+
+            if (hasCOP && copAttachments.length) {
+                const viewCOP = document.createElement("button");
+                viewCOP.textContent = "View File";
+                viewCOP.className = "view-button";
+
+                viewCOP.onclick = function() {
+                    showTrainingAttachments(
+                        copAttachments,
+                        r.trainingName + " - COP"
+                    );
+                };
+
+                card.appendChild(viewCOP);
+            }
+
             const edit = document.createElement("button");
             edit.textContent = "Edit";
             edit.className = "edit-button";
@@ -782,6 +808,7 @@ if (hasCOP && r.copCertificateFile) {
         });
     });
 }
+
 
 function updateOverview(counts, total) {
     ["valid", "expiring", "expired"].forEach(function(key) {

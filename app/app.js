@@ -1912,19 +1912,32 @@ trainings.forEach(function(r) {
             }
         });
 
-        medical.forEach(function(r) {
-            if (r.file) {
-                files.push({
-    title: r.name,
-    category: "Medical",
-    file: r.file,
-    fileName: r.fileName || "Medical Document",
-    fileType: r.fileType || "",
-    expirationDate: r.expirationDate,
-    renewed: false
-});
-            }
+        
+medical.forEach(function(r) {
+
+    const medicalAttachments =
+        Array.isArray(r.files) && r.files.length
+            ? r.files
+            : (r.file ? [{
+                blob: r.file,
+                fileName: r.fileName || "Medical Document",
+                fileType: r.fileType || ""
+            }] : []);
+
+    if (medicalAttachments.length) {
+
+        files.push({
+            title: r.name,
+            category: "Medical",
+            attachments: medicalAttachments,
+            expirationDate: r.expirationDate,
+            renewed: false
         });
+
+    }
+
+});
+
 
              
         const search = archiveSearch.value.toLowerCase();

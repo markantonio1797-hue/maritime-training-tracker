@@ -288,6 +288,7 @@ documentForm.addEventListener("submit", function(event) {
 
 // DISPLAY DOCUMENT RECORDS
 
+
 function displayDocuments() {
     if (!db) return;
 
@@ -308,6 +309,7 @@ function displayDocuments() {
 
             return (r.name || "").toLowerCase().includes(search) ||
                    (r.number || "").toLowerCase().includes(search) ||
+                   (r.placeOfIssue || "").toLowerCase().includes(search) ||
                    fileMatch;
         });
 
@@ -330,13 +332,18 @@ function displayDocuments() {
             number.textContent =
                 "Document Number: " + (record.number || "N/A");
 
+            const place = document.createElement("p");
+            place.textContent =
+                "Place of Issue: " + (record.placeOfIssue || "N/A");
+
             const issue = document.createElement("p");
             issue.textContent =
                 "Issue Date: " + (record.issueDate || "N/A");
 
             const expiry = document.createElement("p");
             expiry.textContent =
-                "Expiration Date: " + (record.expirationDate || "N/A");
+                "Expiration Date: " +
+                (record.noExpiration ? "N/A - No Expiration" : (record.expirationDate || "N/A"));
 
             const attachments =
                 Array.isArray(record.files) && record.files.length
@@ -354,11 +361,14 @@ function displayDocuments() {
 
             const status = document.createElement("span");
             status.className = "status";
-            status.textContent = getStatus(record.expirationDate);
+            status.textContent = record.noExpiration
+                ? "No Expiration"
+                : getStatus(record.expirationDate);
 
             item.append(
                 title,
                 number,
+                place,
                 issue,
                 expiry,
                 attachment,
@@ -403,7 +413,6 @@ function displayDocuments() {
         });
     });
 }
-
 
 
 // EDIT DOCUMENT

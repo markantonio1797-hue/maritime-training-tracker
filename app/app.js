@@ -144,8 +144,6 @@ function resetDocumentForm() {
 }
 
 
-
-  
 documentForm.addEventListener("submit", function(event) {
     event.preventDefault();
 
@@ -177,7 +175,11 @@ documentForm.addEventListener("submit", function(event) {
             ? records.find(r => r.id === Number(id))
             : null;
 
-        const newExpiration = $("documentExpirationDate").value;
+        const noExpiration = $("documentNoExpiration").checked;
+
+        const newExpiration = noExpiration
+            ? ""
+            : $("documentExpirationDate").value;
 
         const previousFiles = Array.isArray(previous?.files)
             ? previous.files
@@ -202,8 +204,10 @@ documentForm.addEventListener("submit", function(event) {
         const record = {
             name: $("documentName").value.trim(),
             number: $("documentNumber").value.trim(),
+            placeOfIssue: $("documentPlaceOfIssue").value.trim(),
             issueDate: $("documentIssueDate").value,
             expirationDate: newExpiration,
+            noExpiration: noExpiration,
 
             files: documentFiles,
 
@@ -276,6 +280,10 @@ documentForm.addEventListener("submit", function(event) {
 
     });
 });
+
+
+  
+
               
 
 // DISPLAY DOCUMENT RECORDS

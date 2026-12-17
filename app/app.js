@@ -1641,7 +1641,7 @@ medicalForm.addEventListener("submit", function(event) {
     });
 });
 
-
+// DISPLAY MEDICAL RECORDS
 
 function displayMedicalRecords(searchText = "") {
 
@@ -1690,9 +1690,18 @@ function displayMedicalRecords(searchText = "") {
             expiry.textContent =
                 "Expiration Date: " + (record.expirationDate || "N/A");
 
+            const attachments =
+                Array.isArray(record.files) && record.files.length
+                    ? record.files
+                    : (record.file ? [{
+                        blob: record.file,
+                        fileName: record.fileName || "Medical File",
+                        fileType: record.fileType || ""
+                    }] : []);
+
             const attachment = document.createElement("p");
             attachment.textContent =
-                "Attachment: " + (record.fileName || "No file attached");
+                "Attachments: " + attachments.length;
 
             const status = document.createElement("span");
             status.className = "status";
@@ -1700,18 +1709,18 @@ function displayMedicalRecords(searchText = "") {
 
             item.append(title, number, issue, expiry, attachment, status);
 
-            if (record.file) {
+            if (attachments.length) {
 
-                const blob = record.file instanceof Blob
-                    ? record.file
-                    : new Blob([record.file], {
-                        type: record.fileType || "application/octet-stream"
-                    });
+                const viewButton = document.createElement("button");
+                viewButton.textContent = "View File";
+                viewButton.className = "view-button";
 
-                const viewButton = createTrainingViewButton(
-                    blob,
-                    "View Medical File"
-                );
+                viewButton.onclick = function() {
+                    showTrainingAttachments(
+                        attachments,
+                        record.name + " - Medical"
+                    );
+                };
 
                 item.appendChild(viewButton);
             }
@@ -1738,8 +1747,6 @@ function displayMedicalRecords(searchText = "") {
         });
     });
 }
-
-
 
 
 

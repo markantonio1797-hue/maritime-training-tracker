@@ -694,6 +694,113 @@ function createTrainingViewButton(blob, label) {
 }
 
 
+function showTrainingAttachments(attachments, title) {
+
+    if (!Array.isArray(attachments) || !attachments.length) {
+        alert("No attached files found.");
+        return;
+    }
+
+    const validFiles = attachments.filter(function(file) {
+        return file && file.blob instanceof Blob;
+    });
+
+    if (!validFiles.length) {
+        alert("Unable to load attached files.");
+        return;
+    }
+
+    const preview = document.createElement("div");
+
+    preview.style.cssText = `
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100dvh;
+        background: #050b14;
+        z-index: 99999;
+        padding: 60px 12px 12px;
+        box-sizing: border-box;
+        overflow-y: auto;
+    `;
+
+    const heading = document.createElement("h3");
+    heading.textContent = title || "Training Certificate";
+    heading.style.color = "white";
+    preview.appendChild(heading);
+
+    const close = document.createElement("button");
+    close.textContent = "✕ CLOSE";
+
+    close.style.cssText = `
+        position: fixed;
+        top: 12px;
+        right: 15px;
+        z-index: 100000;
+        padding: 12px 18px;
+        background: #b83232;
+        color: white;
+        border: none;
+        border-radius: 10px;
+    `;
+
+    const urls = [];
+
+    validFiles.forEach(function(file, index) {
+
+        const blob = file.blob;
+        const url = URL.createObjectURL(blob);
+        urls.push(url);
+
+        const name = document.createElement("p");
+        name.textContent = file.fileName || "File " + (index + 1);
+        name.style.color = "white";
+        preview.appendChild(name);
+
+        if ((blob.type || file.fileType || "").startsWith("image/")) {
+
+            const img = document.createElement("img");
+            img.src = url;
+
+            img.style.cssText = `
+                display: block;
+                max-width: 100%;
+                max-height: 70vh;
+                object-fit: contain;
+                margin: 10px auto 25px;
+            `;
+
+            preview.appendChild(img);
+
+        } else {
+
+            const frame = document.createElement("iframe");
+            frame.src = url;
+
+            frame.style.cssText = `
+                width: 100%;
+                height: 70vh;
+                border: none;
+                background: white;
+                margin-bottom: 25px;
+            `;
+
+            preview.appendChild(frame);
+        }
+    });
+
+    close.onclick = function() {
+        urls.forEach(function(url) {
+            URL.revokeObjectURL(url);
+        });
+
+        preview.remove();
+    };
+
+    preview.appendChild(close);
+    document.body.appendChild(preview);
+}
+
 
 function displayTrainings() {
     if (!db) return;

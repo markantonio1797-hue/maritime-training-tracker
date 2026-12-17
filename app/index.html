@@ -466,38 +466,51 @@
 
         <p>Manage your personal maritime documents and identification.</p>
 
-        <form id="documentForm">
+        
+<form id="documentForm">
 
-            <input type="hidden" id="documentId">
+    <input type="hidden" id="documentId">
 
-            <label for="documentName">Document Name</label>
-            <input type="text" id="documentName" required
-                placeholder="e.g. Seaman's Book, Passport">
+    <label for="documentName">Document Name</label>
+    <input type="text" id="documentName" required
+        placeholder="e.g. Seaman's Book, Passport">
 
-            <label for="documentNumber">Document / ID Number</label>
-            <input type="text" id="documentNumber">
+    <label for="documentNumber">Document / ID Number</label>
+    <input type="text" id="documentNumber">
 
-            <label for="documentIssueDate">Issue Date</label>
-            <input type="date" id="documentIssueDate">
+    <label for="documentPlaceOfIssue">Place of Issue</label>
+    <input type="text" id="documentPlaceOfIssue"
+        placeholder="e.g. MARINA Philippines">
 
-            <label for="documentExpirationDate">Expiration Date</label>
-            <input type="date" id="documentExpirationDate">
+    <label for="documentIssueDate">Issue Date</label>
+    <input type="date" id="documentIssueDate">
 
-            <label for="documentFile">Upload Document</label>
-            <input type="file" id="documentFile" accept="image/*,application/pdf" multiple>
+    <label for="documentExpirationDate">Expiration Date</label>
+    <input type="date" id="documentExpirationDate">
 
-            <p class="file-note">
-                Accepted formats: PDF, JPG, PNG. Maximum 10 MB.
-            </p>
+    <label class="checkbox-label">
+        <input type="checkbox" id="documentNoExpiration">
+        N/A - No Expiration Date
+    </label>
 
-            <button type="submit" id="saveDocumentButton">
-                Save Document
-            </button>
-            <button type="button" id="cancelDocumentEdit" hidden>
-    Cancel Edit
-            </button>
+    <label for="documentFile">Upload Document</label>
+    <input type="file" id="documentFile"
+        accept="image/*,application/pdf" multiple>
 
-        </form>
+    <p class="file-note">
+        Accepted formats: PDF, JPG, PNG. Maximum 10 MB.
+    </p>
+
+    <button type="submit" id="saveDocumentButton">
+        Save Document
+    </button>
+
+    <button type="button" id="cancelDocumentEdit" hidden>
+        Cancel Edit
+    </button>
+
+</form>
+
 
     </section>
 

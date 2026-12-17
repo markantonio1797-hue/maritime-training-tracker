@@ -1962,19 +1962,30 @@ trainings.forEach(function(r) {
 
 });
 
-        documents.forEach(function(r) {
-            if (r.file) {
-                files.push({
-    title: r.name,
-    category: "Document / ID",
-    file: r.file,
-    fileName: r.fileName || "Document",
-    fileType: r.fileType || "",
-    expirationDate: r.expirationDate,
-    renewed: false
-});
-            }
+        
+documents.forEach(function(r) {
+
+    const documentAttachments =
+        Array.isArray(r.files) && r.files.length
+            ? r.files
+            : (r.file ? [{
+                blob: r.file,
+                fileName: r.fileName || "Document",
+                fileType: r.fileType || ""
+            }] : []);
+
+    if (documentAttachments.length) {
+        files.push({
+            title: r.name,
+            category: "Document / ID",
+            attachments: documentAttachments,
+            expirationDate: r.expirationDate,
+            renewed: false
         });
+    }
+
+});
+
 
         
 medical.forEach(function(r) {

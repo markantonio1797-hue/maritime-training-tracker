@@ -144,6 +144,8 @@ function resetDocumentForm() {
 }
 
 
+
+  
 documentForm.addEventListener("submit", function(event) {
     event.preventDefault();
 
@@ -152,10 +154,18 @@ documentForm.addEventListener("submit", function(event) {
         return;
     }
 
-    const file = $("documentFile").files[0];
+    const selectedFiles = Array.from($("documentFile").files);
 
-    if (file && file.size > 10 * 1024 * 1024) {
-        alert("File must not exceed 10 MB.");
+    const invalidFile = selectedFiles.find(function(file) {
+        const allowed =
+            file.type === "application/pdf" ||
+            file.type.startsWith("image/");
+
+        return !allowed || file.size > 10 * 1024 * 1024;
+    });
+
+    if (invalidFile) {
+        alert("Document files must be PDF or images up to 10 MB each.");
         return;
     }
 
@@ -169,14 +179,46 @@ documentForm.addEventListener("submit", function(event) {
 
         const newExpiration = $("documentExpirationDate").value;
 
+        const previousFiles = Array.isArray(previous?.files)
+            ? previous.files
+            : (previous?.file ? [{
+                blob: previous.file,
+                fileName: previous.fileName || "Document",
+                fileType: previous.fileType || ""
+            }] : []);
+
+        const newFiles = selectedFiles.map(function(file) {
+            return {
+                blob: file,
+                fileName: file.name,
+                fileType: file.type
+            };
+        });
+
+        const documentFiles = selectedFiles.length
+            ? previousFiles.concat(newFiles)
+            : previousFiles;
+
         const record = {
             name: $("documentName").value.trim(),
             number: $("documentNumber").value.trim(),
             issueDate: $("documentIssueDate").value,
             expirationDate: newExpiration,
-            file: file || previous?.file || null,
-            fileName: file ? file.name : (previous?.fileName || ""),
-            fileType: file ? file.type : (previous?.fileType || ""),
+
+            files: documentFiles,
+
+            file: documentFiles.length
+                ? documentFiles[0].blob
+                : null,
+
+            fileName: documentFiles.length
+                ? documentFiles[0].fileName
+                : "",
+
+            fileType: documentFiles.length
+                ? documentFiles[0].fileType
+                : "",
+
             dateAdded: previous?.dateAdded || new Date().toISOString()
         };
 
@@ -185,7 +227,9 @@ documentForm.addEventListener("submit", function(event) {
         }
 
         const tx = db.transaction(
-            previous ? [DOCUMENT_STORE, HISTORY_STORE] : [DOCUMENT_STORE],
+            previous
+                ? [DOCUMENT_STORE, HISTORY_STORE]
+                : [DOCUMENT_STORE],
             "readwrite"
         );
 
@@ -232,7 +276,7 @@ documentForm.addEventListener("submit", function(event) {
 
     });
 });
-                
+              
 
 // DISPLAY DOCUMENT RECORDS
 

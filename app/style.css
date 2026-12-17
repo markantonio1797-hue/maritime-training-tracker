@@ -258,24 +258,31 @@ textarea::placeholder {
 
 /* EXPIRATION N/A CHECKBOX */
 
-#expirationNA {
+#expirationNA,
+#documentNoExpiration {
     width: 20px;
     height: 20px;
     accent-color: var(--gold);
     margin: 0 8px 0 0;
     vertical-align: middle;
+    flex-shrink: 0;
 }
 
-.file-note:has(#expirationNA) {
+.file-note:has(#expirationNA),
+.file-note:has(#documentNoExpiration) {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 8px;
+    width: 100%;
 }
 
-.file-note:has(#expirationNA) label {
+.file-note:has(#expirationNA) label,
+.file-note:has(#documentNoExpiration) label {
     display: inline-block;
     margin: 0;
 }
+
 
 /* FILE UPLOAD */
 

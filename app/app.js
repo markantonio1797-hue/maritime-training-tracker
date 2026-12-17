@@ -1600,6 +1600,7 @@ const medicalForm = document.getElementById("medicalForm");
 
 const cancelMedicalEdit = document.getElementById("cancelMedicalEdit");
 
+   
 medicalForm.addEventListener("submit", function(event) {
     event.preventDefault();
 
@@ -1624,6 +1625,7 @@ medicalForm.addEventListener("submit", function(event) {
     }
 
     const id = $("medicalId").value;
+    const noExpiration = $("medicalNoExpiration").checked;
 
     getAll(MEDICAL_STORE, function(records) {
 
@@ -1631,7 +1633,9 @@ medicalForm.addEventListener("submit", function(event) {
             ? records.find(r => r.id === Number(id))
             : null;
 
-        const newExpiration = $("medicalExpirationDate").value;
+        const newExpiration = noExpiration
+            ? ""
+            : $("medicalExpirationDate").value;
 
         const previousFiles = Array.isArray(previous?.files)
             ? previous.files
@@ -1656,7 +1660,9 @@ medicalForm.addEventListener("submit", function(event) {
         const record = {
             name: $("medicalName").value.trim(),
             number: $("medicalNumber").value.trim(),
+            hospital: $("medicalHospital").value.trim(),
             issueDate: $("medicalIssueDate").value,
+            noExpiration: noExpiration,
             expirationDate: newExpiration,
 
             files: medicalFiles,
@@ -1732,139 +1738,8 @@ medicalForm.addEventListener("submit", function(event) {
         };
     });
 });
-
-// DISPLAY MEDICAL RECORDS
-
-function displayMedicalRecords(searchText = "") {
-
-    if (!db) return;
-
-    const list = $("medicalList");
-    const search = searchText.toLowerCase();
-
-    getAll(MEDICAL_STORE, function(allRecords) {
-
-        const records = allRecords.filter(function(record) {
-            return (record.name || "").toLowerCase().includes(search) ||
-                   (record.number || "").toLowerCase().includes(search);
-        });
-
-        const medicalCount = $("medicalCount");
-
-        if (medicalCount) {
-            medicalCount.textContent = records.length;
-        }
-
-        list.innerHTML = "";
-
-        if (!records.length) {
-            list.innerHTML = "<p>No medical records yet.</p>";
-            return;
-        }
-
-        records.forEach(function(record) {
-
-            const item = document.createElement("div");
-            item.className = "panel";
-
-            const title = document.createElement("h3");
-            title.textContent = record.name;
-
-            const number = document.createElement("p");
-            number.textContent =
-                "Reference Number: " + (record.number || "N/A");
-
-            const issue = document.createElement("p");
-            issue.textContent =
-                "Issue Date: " + (record.issueDate || "N/A");
-
-            const expiry = document.createElement("p");
-            expiry.textContent =
-                "Expiration Date: " + (record.expirationDate || "N/A");
-
-            const attachments =
-                Array.isArray(record.files) && record.files.length
-                    ? record.files
-                    : (record.file ? [{
-                        blob: record.file,
-                        fileName: record.fileName || "Medical File",
-                        fileType: record.fileType || ""
-                    }] : []);
-
-            const attachment = document.createElement("p");
-            attachment.textContent =
-                "Attachments: " + attachments.length;
-
-            const status = document.createElement("span");
-            status.className = "status";
-            status.textContent = getStatus(record.expirationDate);
-
-            item.append(title, number, issue, expiry, attachment, status);
-
-            if (attachments.length) {
-
-                const viewButton = document.createElement("button");
-                viewButton.textContent = "View File";
-                viewButton.className = "view-button";
-
-                viewButton.onclick = function() {
-                    showTrainingAttachments(
-                        attachments,
-                        record.name + " - Medical"
-                    );
-                };
-
-                item.appendChild(viewButton);
-            }
-
-            const editButton = document.createElement("button");
-            editButton.textContent = "Edit";
-            editButton.className = "edit-button";
-
-            editButton.onclick = function() {
-                editMedical(record.id);
-            };
-
-            const deleteButton = document.createElement("button");
-            deleteButton.textContent = "Delete";
-            deleteButton.className = "delete-button";
-
-            deleteButton.onclick = function() {
-                deleteMedical(record.id);
-            };
-
-            item.append(editButton, deleteButton);
-            list.appendChild(item);
-
-        });
-    });
-}
-
-
-
-// DELETE MEDICAL RECORD
-function deleteMedical(id) {
-
-    if (!confirm("Are you sure you want to delete this medical record?")) {
-        return;
-    }
-
-    const tx = db.transaction(MEDICAL_STORE, "readwrite");
-
-    tx.objectStore(MEDICAL_STORE).delete(id);
-
-    tx.oncomplete = function() {
-        displayMedicalRecords();
-        updateDashboard();
-
-        alert("Medical record deleted successfully!");
-    };
-
-    tx.onerror = function() {
-        alert("Unable to delete medical record.");
-    };
-}
-                
+     
+            
 
 // EDIT MEDICAL RECORD
 function editMedical(id) {

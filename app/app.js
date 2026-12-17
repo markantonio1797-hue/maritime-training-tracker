@@ -1781,6 +1781,135 @@ function editMedical(id) {
     });
 }
 
+function displayMedicalRecords(searchText = "") {
+
+    getAll(MEDICAL_STORE, function(records) {
+
+        const list = $("medicalList");
+        const search = searchText.toLowerCase();
+
+        let filtered = records.filter(function(record) {
+
+            const files = Array.isArray(record.files)
+                ? record.files
+                : (record.file ? [{
+                    fileName: record.fileName || ""
+                }] : []);
+
+            return (
+                (record.name || "").toLowerCase().includes(search) ||
+                (record.number || "").toLowerCase().includes(search) ||
+                (record.hospital || "").toLowerCase().includes(search) ||
+                files.some(file =>
+                    (file.fileName || "").toLowerCase().includes(search)
+                )
+            );
+        });
+
+        if (!filtered.length) {
+            list.innerHTML = "<p>No medical records found.</p>";
+            return;
+        }
+
+        list.innerHTML = "";
+
+        filtered.forEach(function(record) {
+
+            const card = document.createElement("div");
+            card.className = "record-card";
+
+            const attachments = Array.isArray(record.files)
+                ? record.files
+                : (record.file ? [{
+                    blob: record.file,
+                    fileName: record.fileName || "Medical File",
+                    fileType: record.fileType || ""
+                }] : []);
+
+            const expirationText = record.noExpiration
+                ? "N/A - No Expiration Date"
+                : (record.expirationDate || "Not specified");
+
+            const status = record.noExpiration
+                ? "No Expiration"
+                : (!record.expirationDate
+                    ? "Not specified"
+                    : (new Date(record.expirationDate + "T23:59:59") < new Date()
+                        ? "Expired"
+                        : "Valid"));
+
+            card.innerHTML = `
+                <h3>${escapeHTML(record.name || "")}</h3>
+                <p><strong>Reference Number:</strong> ${escapeHTML(record.number || "N/A")}</p>
+                <p><strong>Hospital / Clinic:</strong> ${escapeHTML(record.hospital || "N/A")}</p>
+                <p><strong>Issue Date:</strong> ${escapeHTML(record.issueDate || "N/A")}</p>
+                <p><strong>Expiration Date:</strong> ${escapeHTML(expirationText)}</p>
+                <p><strong>Status:</strong> ${escapeHTML(status)}</p>
+                <p><strong>Attachments:</strong> ${attachments.length}</p>
+                <div class="medical-actions"></div>
+            `;
+
+            const actions = card.querySelector(".medical-actions");
+
+            if (attachments.length) {
+                const viewButton = document.createElement("button");
+                viewButton.textContent = "View File";
+                viewButton.className = "view-button";
+
+                viewButton.addEventListener("click", function() {
+                    showTrainingAttachments(
+                        attachments,
+                        record.name + " - Medical"
+                    );
+                });
+
+                actions.appendChild(viewButton);
+            }
+
+            const editButton = document.createElement("button");
+            editButton.textContent = "Edit";
+            editButton.addEventListener("click", function() {
+                editMedical(record.id);
+            });
+            actions.appendChild(editButton);
+
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "Delete";
+            deleteButton.addEventListener("click", function() {
+                deleteMedical(record.id);
+            });
+            actions.appendChild(deleteButton);
+
+            list.appendChild(card);
+        });
+    });
+}
+
+
+// DELETE MEDICAL RECORD
+
+function deleteMedical(id) {
+
+    if (!confirm(
+        "Are you sure you want to delete this medical record?"
+    )) return;
+
+    const tx = db.transaction(MEDICAL_STORE, "readwrite");
+
+    tx.objectStore(MEDICAL_STORE).delete(id);
+
+    tx.oncomplete = function() {
+        displayMedicalRecords();
+        updateDashboard();
+
+        alert("Medical record deleted successfully!");
+    };
+
+    tx.onerror = function() {
+        alert("Unable to delete medical record.");
+    };
+}
+
   
 // CANCEL MEDICAL EDIT
 cancelMedicalEdit.addEventListener("click", function() {

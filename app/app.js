@@ -1420,7 +1420,7 @@ async function createBackup() {
     return JSON.stringify({
 
         appName: "MARITIME TRAINING TRACKER PRO",
-        backupVersion: 3,
+        backupVersion: 4,
 
         trainings: trainingCopies,
         renewalHistory: history,

@@ -2144,7 +2144,7 @@ files.forEach(function(file) {
     item.append(title, category, fileCount);
 
     const viewButton = document.createElement("button");
-    viewButton.textContent = "VIEW ALL FILES";
+    viewButton.textContent = "VIEW FILE";
 
     viewButton.onclick = function() {
 
@@ -2280,7 +2280,7 @@ closeButton.onclick = function() {
     };
 
     const downloadButton = document.createElement("button");
-    downloadButton.textContent = "DOWNLOAD ALL FILES";
+    downloadButton.textContent = "DOWNLOAD";
 
     downloadButton.onclick = function() {
 

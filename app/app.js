@@ -18,7 +18,7 @@ const certificateFile = $("certificateFile");
 const copCertificateFile = $("copCertificateFile");
 const renewalHistory = $("renewalHistory");
 
-function getStat
+function getStatus(date) {
     if (!date) return "N/A";
 
     const today = new Date();

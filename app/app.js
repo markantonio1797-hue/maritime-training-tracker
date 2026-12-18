@@ -18,7 +18,7 @@ const certificateFile = $("certificateFile");
 const copCertificateFile = $("copCertificateFile");
 const renewalHistory = $("renewalHistory");
 
-function getStatus(date) {
+function getStat
     if (!date) return "N/A";
 
     const today = new Date();
@@ -1343,25 +1343,54 @@ async function encodeRecords(records, fileFields) {
     );
 }
 
+// RECURSIVE RESTORE DECODER
+function decodeValue(value) {
+
+    if (Array.isArray(value)) {
+        return value.map(decodeValue);
+    }
+
+    if (value && typeof value === "object") {
+
+        if (value.__maritimeBlob === true) {
+            return dataURLToBlob(value.data);
+        }
+
+        const result = {};
+
+        for (const key of Object.keys(value)) {
+            result[key] = decodeValue(value[key]);
+        }
+
+        return result;
+    }
+
+    return value;
+}
+
+
 // RESTORE RECORD ATTACHMENTS
 function decodeRecords(records, fileFields) {
-    return records.map(function(record) {
-        const copy = { ...record };
 
-        for (const field of fileFields) {
+    return records.map(function(record) {
+
+        const copy = decodeValue(record);
+
+        // SUPPORT OLD BACKUP FORMAT
+        for (const field of (fileFields || [])) {
+
             if (
                 typeof copy[field] === "string" &&
                 copy[field].startsWith("data:")
             ) {
                 copy[field] = dataURLToBlob(copy[field]);
-            } else if (typeof copy[field] === "string") {
-                copy[field] = null;
             }
         }
 
         return copy;
     });
 }
+
 
 async function createBackup() {
 

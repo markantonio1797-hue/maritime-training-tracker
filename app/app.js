@@ -1305,21 +1305,42 @@ function dataURLToBlob(data) {
 
     return new Blob([bytes], { type: mime });
 }
-// CONVERT RECORD ATTACHMENTS FOR BACKUP
-async function encodeRecords(records, fileFields) {
-    return Promise.all(records.map(async function(record) {
-        const copy = { ...record };
 
-        for (const field of fileFields) {
-            if (copy[field] instanceof Blob) {
-                copy[field] = await blobToDataURL(copy[field]);
-            } else if (!copy[field]) {
-                copy[field] = null;
-            }
+// RECURSIVE BACKUP ENCODER
+async function encodeValue(value) {
+
+    if (value instanceof Blob) {
+        return {
+            __maritimeBlob: true,
+            data: await blobToDataURL(value)
+        };
+    }
+
+    if (Array.isArray(value)) {
+        return Promise.all(value.map(encodeValue));
+    }
+
+    if (value && typeof value === "object") {
+        const result = {};
+
+        for (const key of Object.keys(value)) {
+            result[key] = await encodeValue(value[key]);
         }
 
-        return copy;
-    }));
+        return result;
+    }
+
+    return value;
+}
+
+
+// CONVERT ALL RECORD ATTACHMENTS FOR BACKUP
+async function encodeRecords(records, fileFields) {
+    return Promise.all(
+        records.map(async function(record) {
+            return await encodeValue(record);
+        })
+    );
 }
 
 // RESTORE RECORD ATTACHMENTS

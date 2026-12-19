@@ -97,8 +97,9 @@ public class MainActivity extends Activity {
         webView = (WebView) findViewById(R.id.web);
 
         // Lets you inspect this page from chrome://inspect on your desktop.
-        WebView.setWebContentsDebuggingEnabled(true);
-
+        WebView.setWebContentsDebuggingEnabled(
+        BuildConfig.DEBUG
+);
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);

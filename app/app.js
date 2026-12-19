@@ -793,7 +793,7 @@ function createTrainingViewButton(blob, label) {
 }
 
 
-function showTrainingAttachments(attachments, title, recordId, field) {
+function showTrainingAttachments(attachments, title, recordId, field, storeName) {
 
     if (!Array.isArray(attachments) || !attachments.length) {
         alert("No attached files found.");

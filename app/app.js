@@ -2445,14 +2445,17 @@ if (attachments.length) {
 
     viewButton.className = "view-button";
 
-    viewButton.addEventListener("click", function() {
-        showTrainingAttachments(
-            attachments,
-            record.name + " - Medical",
-            record.id,
-            "files"
-        );
-    });
+   viewButton.addEventListener("click", function() {
+
+    showTrainingAttachments(
+        attachments,
+        record.name + " - Medical",
+        record.id,
+        "files",
+        MEDICAL_STORE
+    );
+
+});
 
     actions.appendChild(viewButton);
 }

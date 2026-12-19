@@ -386,13 +386,16 @@ if (attachments.length) {
     viewButton.className = "view-button";
 
     viewButton.onclick = function() {
-        showTrainingAttachments(
-            attachments,
-            record.name + " - Document / ID",
-            record.id,
-            "files"
-        );
-    };
+
+    showTrainingAttachments(
+        attachments,
+        record.name + " - Document / ID",
+        record.id,
+        "files",
+        DOCUMENT_STORE
+    );
+
+};
 
     item.appendChild(viewButton);
 }

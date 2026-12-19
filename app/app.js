@@ -375,21 +375,28 @@ function displayDocuments() {
                 status
             );
 
-            if (attachments.length) {
+            
+if (attachments.length) {
 
-                const viewButton = document.createElement("button");
-                viewButton.textContent = "View File";
-                viewButton.className = "view-button";
+    const viewButton = document.createElement("button");
 
-                viewButton.onclick = function() {
-                    showTrainingAttachments(
-                        attachments,
-                        record.name + " - Document / ID"
-                    );
-                };
+    viewButton.textContent =
+        "View File (" + attachments.length + ")";
 
-                item.appendChild(viewButton);
-            }
+    viewButton.className = "view-button";
+
+    viewButton.onclick = function() {
+        showTrainingAttachments(
+            attachments,
+            record.name + " - Document / ID",
+            record.id,
+            "files"
+        );
+    };
+
+    item.appendChild(viewButton);
+}
+            
 
             const editButton = document.createElement("button");
             editButton.textContent = "Edit";

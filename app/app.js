@@ -1165,30 +1165,42 @@ function showTrainingAttachments(attachments, title, recordId, field, storeName)
 
                 tx.oncomplete = function() {
 
-                    displayTrainings();
+    // Refresh the correct category
+    if (targetStore === STORE_NAME) {
+        displayTrainings();
+    } else if (targetStore === DOCUMENT_STORE) {
+        displayDocuments();
+    } else if (targetStore === MEDICAL_STORE) {
+        displayMedicalRecords();
+    }
 
-                    const refreshTx = db.transaction(
-                        STORE_NAME,
-                        "readonly"
-                    );
+    // Reload the updated record
+    const refreshTx = db.transaction(
+        targetStore,
+        "readonly"
+    );
 
-                    const refreshRequest =
-                        refreshTx.objectStore(STORE_NAME).get(recordId);
+    const refreshRequest =
+        refreshTx.objectStore(targetStore).get(recordId);
 
-                    refreshRequest.onsuccess = function() {
+    refreshRequest.onsuccess = function() {
 
-                        if (!refreshRequest.result) {
-                            alert("Record no longer exists.");
-                            closeViewer();
-                            return;
-                        }
+        if (!refreshRequest.result) {
+            alert("Record no longer exists.");
+            closeViewer();
+            return;
+        }
 
-                        const updatedFiles =
-                            getAttachments(refreshRequest.result);
+        const updatedFiles =
+            getAttachments(refreshRequest.result);
 
-                        renderFiles(updatedFiles);
-                    };
-                };
+        renderFiles(updatedFiles);
+    };
+
+    refreshRequest.onerror = function() {
+        alert("Unable to refresh attachments.");
+    };
+};
 
                 tx.onerror = function() {
                     alert("Unable to delete attachment.");
@@ -1390,11 +1402,12 @@ if (certificateAttachments.length) {
 
     viewCertificate.onclick = function() {
         showTrainingAttachments(
-            certificateAttachments,
-            r.trainingName,
-            r.id,
-            "certificateFiles"
-        );
+    certificateAttachments,
+    r.trainingName,
+    r.id,
+    "certificateFiles",
+    STORE_NAME
+);
     };
 
     card.appendChild(viewCertificate);
@@ -1423,11 +1436,12 @@ if (hasCOP && copAttachments.length) {
 
     viewCOP.onclick = function() {
         showTrainingAttachments(
-            copAttachments,
-            r.trainingName + " - COP",
-            r.id,
-            "copCertificateFiles"
-        );
+    copAttachments,
+    r.trainingName + " - COP",
+    r.id,
+    "copCertificateFiles",
+    STORE_NAME
+);
     };
 
     card.appendChild(viewCOP);

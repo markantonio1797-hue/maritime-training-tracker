@@ -1221,29 +1221,12 @@ function showTrainingAttachments(attachments, title, recordId, field, storeName)
 
         preview.appendChild(content);
     }
-
     if (recordId && field) {
 
-        const tx = db.transaction(STORE_NAME, "readonly");
-        const request = tx.objectStore(STORE_NAME).get(recordId);
-
-        request.onsuccess = function() {
-
-            if (!request.result) {
-                alert("Training record not found.");
-                closeViewer();
-                return;
-            }
-
-            renderFiles(getAttachments(request.result));
-        };
-
-        request.onerror = function() {
-            alert("Unable to load attachments.");
-            closeViewer();
-        };
-
-    } else {
+    const tx = db.transaction(targetStore, "readonly");
+    const request = tx.objectStore(targetStore).get(recordId);
+    
+    else {
         renderFiles(attachments);
     }
 }
@@ -1285,19 +1268,27 @@ function deleteTrainingAttachment(id, field, index) {
         record[field].splice(index, 1);
 
         // Update legacy single-file fields
-        if (field === "certificateFiles" &&
-            record.certificateFiles.length === 0) {
-            record.certificateFile = null;
-            record.fileName = "";
-            record.fileType = "";
-        }
+        } else {
 
-        if (field === "copCertificateFiles" &&
-            record.copCertificateFiles.length === 0) {
-            record.copCertificateFile = null;
-            record.copFileName = "";
-            record.copFileType = "";
-        }
+    // Legacy single-file record
+    if (field === "certificateFiles") {
+        record.certificateFile = null;
+        record.fileName = "";
+        record.fileType = "";
+    }
+
+    if (field === "copCertificateFiles") {
+        record.copCertificateFile = null;
+        record.copFileName = "";
+        record.copFileType = "";
+    }
+
+    if (field === "files") {
+        record.file = null;
+        record.fileName = "";
+        record.fileType = "";
+    }
+    }
 
         store.put(record);
     };

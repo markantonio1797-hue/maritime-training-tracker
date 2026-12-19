@@ -1306,9 +1306,6 @@ function showTrainingAttachments(attachments, title, recordId, field, storeName)
 }
 
 
-
-
-
 function deleteTrainingAttachment(id, field, index) {
 
     const fileType = field === "certificateFiles"
@@ -1324,6 +1321,7 @@ function deleteTrainingAttachment(id, field, index) {
     const request = store.get(id);
 
     request.onsuccess = function() {
+
         const record = request.result;
 
         if (!record) {
@@ -1331,40 +1329,51 @@ function deleteTrainingAttachment(id, field, index) {
             return;
         }
 
-        if (!Array.isArray(record[field])) {
-            alert("Attachment list not found.");
-            return;
-        }
+        if (Array.isArray(record[field])) {
 
-        if (index < 0 || index >= record[field].length) {
-            alert("Attachment not found.");
-            return;
-        }
+            if (index < 0 || index >= record[field].length) {
+                alert("Attachment not found.");
+                return;
+            }
 
-        record[field].splice(index, 1);
+            record[field].splice(index, 1);
 
-        // Update legacy single-file fields
+            // Keep legacy fields synchronized
+            const firstFile = record[field][0] || null;
+
+            if (field === "certificateFiles") {
+                record.certificateFile = firstFile
+                    ? firstFile.blob : null;
+                record.fileName = firstFile
+                    ? firstFile.fileName : "";
+                record.fileType = firstFile
+                    ? firstFile.fileType : "";
+            }
+
+            if (field === "copCertificateFiles") {
+                record.copCertificateFile = firstFile
+                    ? firstFile.blob : null;
+                record.copFileName = firstFile
+                    ? firstFile.fileName : "";
+                record.copFileType = firstFile
+                    ? firstFile.fileType : "";
+            }
+
         } else {
 
-    // Legacy single-file record
-    if (field === "certificateFiles") {
-        record.certificateFile = null;
-        record.fileName = "";
-        record.fileType = "";
-    }
+            // Legacy single-file record
+            if (field === "certificateFiles") {
+                record.certificateFile = null;
+                record.fileName = "";
+                record.fileType = "";
+            }
 
-    if (field === "copCertificateFiles") {
-        record.copCertificateFile = null;
-        record.copFileName = "";
-        record.copFileType = "";
-    }
-
-    if (field === "files") {
-        record.file = null;
-        record.fileName = "";
-        record.fileType = "";
-    }
-    }
+            if (field === "copCertificateFiles") {
+                record.copCertificateFile = null;
+                record.copFileName = "";
+                record.copFileType = "";
+            }
+        }
 
         store.put(record);
     };
@@ -1378,6 +1387,7 @@ function deleteTrainingAttachment(id, field, index) {
         alert("Unable to delete attachment.");
     };
 }
+
 
 
 function displayTrainings() {

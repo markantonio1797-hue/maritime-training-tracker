@@ -792,9 +792,10 @@ function createTrainingViewButton(blob, label) {
     return button;
 }
 
-
 function showTrainingAttachments(attachments, title, recordId, field, storeName) {
+
     const targetStore = storeName || STORE_NAME;
+
     if (!Array.isArray(attachments) || !attachments.length) {
         alert("No attached files found.");
         return;
@@ -849,45 +850,67 @@ function showTrainingAttachments(attachments, title, recordId, field, storeName)
 
     function getAttachments(record) {
 
-    if (Array.isArray(record[field])) {
-        return record[field];
+        if (Array.isArray(record[field])) {
+            return record[field];
+        }
+
+        // Legacy Training certificate
+        if (field === "certificateFiles" && record.certificateFile) {
+            return [{
+                blob: record.certificateFile,
+                fileName: record.fileName || "Certificate",
+                fileType: record.fileType || ""
+            }];
+        }
+
+        // Legacy COP certificate
+        if (field === "copCertificateFiles" && record.copCertificateFile) {
+            return [{
+                blob: record.copCertificateFile,
+                fileName: record.copFileName || "COP Certificate",
+                fileType: record.copFileType || ""
+            }];
+        }
+
+        // Legacy Document / Medical attachment
+        if (field === "files" && record.file) {
+            return [{
+                blob: record.file,
+                fileName: record.fileName || "Document / Medical File",
+                fileType: record.fileType || ""
+            }];
+        }
+
+        return [];
     }
 
-    // Support old single-file Training records
-    if (field === "certificateFiles" && record.certificateFile) {
-        return [{
-            blob: record.certificateFile,
-            fileName: record.fileName || "Certificate",
-            fileType: record.fileType || ""
-        }];
-    }
+    function clearLegacyFile(record) {
 
-    // Support old single-file COP records
-    if (field === "copCertificateFiles" && record.copCertificateFile) {
-        return [{
-            blob: record.copCertificateFile,
-            fileName: record.copFileName || "COP Certificate",
-            fileType: record.copFileType || ""
-        }];
-    }
+        if (field === "certificateFiles") {
+            record.certificateFile = null;
+            record.fileName = "";
+            record.fileType = "";
+        }
 
-    // Support old single-file Documents and Medical records
-    if (field === "files" && record.file) {
-        return [{
-            blob: record.file,
-            fileName: record.fileName || "Document / Medical File",
-            fileType: record.fileType || ""
-        }];
-    }
+        if (field === "copCertificateFiles") {
+            record.copCertificateFile = null;
+            record.copFileName = "";
+            record.copFileType = "";
+        }
 
-    return [];
+        if (field === "files") {
+            record.file = null;
+            record.fileName = "";
+            record.fileType = "";
+        }
     }
 
     function renderFiles(files) {
 
         cleanupURLs();
 
-        preview.querySelectorAll(".viewer-content").forEach(el => el.remove());
+        preview.querySelectorAll(".viewer-content")
+            .forEach(el => el.remove());
 
         const content = document.createElement("div");
         content.className = "viewer-content";
@@ -899,8 +922,8 @@ function showTrainingAttachments(attachments, title, recordId, field, storeName)
 
         const validFiles = files
             .map((file, index) => ({
-                file: file,
-                index: index
+                file,
+                index
             }))
             .filter(item =>
                 item.file &&
@@ -949,7 +972,11 @@ function showTrainingAttachments(attachments, title, recordId, field, storeName)
 
             card.appendChild(name);
 
-            const type = blob.type || file.fileType || "";
+            const type = (
+                blob.type ||
+                file.fileType ||
+                ""
+            ).toLowerCase();
 
             if (type.startsWith("image/")) {
 
@@ -988,6 +1015,12 @@ function showTrainingAttachments(attachments, title, recordId, field, storeName)
                     transform-origin: top center;
                 `;
 
+                const zoomLabel = document.createElement("span");
+
+                zoomLabel.textContent = "100%";
+                zoomLabel.style.cssText =
+                    "color:white;align-self:center;";
+
                 function updateZoom() {
                     img.style.width = (zoom * 100) + "%";
                     zoomLabel.textContent =
@@ -995,6 +1028,7 @@ function showTrainingAttachments(attachments, title, recordId, field, storeName)
                 }
 
                 function makeZoomButton(label, action) {
+
                     const button = document.createElement("button");
                     button.textContent = label;
 
@@ -1009,11 +1043,6 @@ function showTrainingAttachments(attachments, title, recordId, field, storeName)
                     button.onclick = action;
                     return button;
                 }
-
-                const zoomLabel = document.createElement("span");
-                zoomLabel.textContent = "100%";
-                zoomLabel.style.cssText =
-                    "color:white;align-self:center;";
 
                 controls.appendChild(
                     makeZoomButton("−", function() {
@@ -1066,12 +1095,15 @@ function showTrainingAttachments(attachments, title, recordId, field, storeName)
             } else {
 
                 const message = document.createElement("p");
-                message.textContent = "Preview not supported for this file type.";
-                card.appendChild(message);
+                message.textContent =
+                    "Preview not supported for this file type.";
 
+                card.appendChild(message);
             }
 
+            // Individual file deletion
             const deleteButton = document.createElement("button");
+
             deleteButton.textContent = "🗑 DELETE THIS FILE";
 
             deleteButton.style.cssText = `
@@ -1102,117 +1134,133 @@ function showTrainingAttachments(attachments, title, recordId, field, storeName)
 
                 deleteButton.disabled = true;
                 deleteButton.textContent = "Deleting...";
-                const tx = db.transaction(targetStore, "readwrite");
-                const store = tx.objectStore(targetStore);
-                const request = store.get(recordId);
 
-                request.onsuccess = function() {
+                let failureShown = false;
 
-                    const record = request.result;
+                function showDeleteError(message) {
+                    if (failureShown) return;
 
-                    if (!record) {
-                        tx.abort();
-                        return;
-                    }
+                    failureShown = true;
+                    alert(message);
 
-                    if (Array.isArray(record[field])) {
+                    deleteButton.disabled = false;
+                    deleteButton.textContent =
+                        "🗑 DELETE THIS FILE";
+                }
 
-                        if (
-                            originalIndex < 0 ||
-                            originalIndex >= record[field].length
-                        ) {
+                let tx;
+
+                try {
+                    tx = db.transaction(targetStore, "readwrite");
+
+                    const store = tx.objectStore(targetStore);
+                    const request = store.get(recordId);
+
+                    request.onsuccess = function() {
+
+                        const record = request.result;
+
+                        if (!record) {
+                            showDeleteError("Record no longer exists.");
                             tx.abort();
                             return;
                         }
 
-                        record[field].splice(originalIndex, 1);
+                        if (Array.isArray(record[field])) {
 
-                    } else {
+                            if (
+                                originalIndex < 0 ||
+                                originalIndex >= record[field].length
+                            ) {
+                                showDeleteError(
+                                    "Attachment not found. Please reopen the viewer."
+                                );
 
-                        // Legacy single-file record
-                        if (field === "certificateFiles") {
-                            record.certificateFile = null;
-                            record.fileName = "";
-                            record.fileType = "";
+                                tx.abort();
+                                return;
+                            }
+
+                            record[field].splice(originalIndex, 1);
+
+                            if (record[field].length === 0) {
+                                clearLegacyFile(record);
+                            }
+
+                        } else {
+
+                            // Legacy single-file record
+                            clearLegacyFile(record);
                         }
 
-                        if (field === "copCertificateFiles") {
-                            record.copCertificateFile = null;
-                            record.copFileName = "";
-                            record.copFileType = "";
+                        store.put(record);
+                    };
+
+                    request.onerror = function() {
+                        showDeleteError(
+                            "Unable to retrieve the record."
+                        );
+                    };
+
+                    tx.oncomplete = function() {
+
+                        // Refresh the correct category
+                        if (targetStore === STORE_NAME) {
+                            displayTrainings();
+
+                        } else if (targetStore === DOCUMENT_STORE) {
+                            displayDocuments();
+
+                        } else if (targetStore === MEDICAL_STORE) {
+                            displayMedicalRecords();
                         }
-                    }
 
-                    if (
-                        Array.isArray(record[field]) &&
-                        record[field].length === 0
-                    ) {
-                        if (field === "certificateFiles") {
-                            record.certificateFile = null;
-                            record.fileName = "";
-                            record.fileType = "";
+                        // Reload updated record
+                        const refreshTx = db.transaction(
+                            targetStore,
+                            "readonly"
+                        );
+
+                        const refreshRequest =
+                            refreshTx.objectStore(targetStore).get(recordId);
+
+                        refreshRequest.onsuccess = function() {
+
+                            if (!refreshRequest.result) {
+                                alert("Record no longer exists.");
+                                closeViewer();
+                                return;
+                            }
+
+                            const updatedFiles =
+                                getAttachments(refreshRequest.result);
+
+                            renderFiles(updatedFiles);
+                        };
+
+                        refreshRequest.onerror = function() {
+                            alert("Unable to refresh attachments.");
+                        };
+                    };
+
+                    tx.onerror = function() {
+                        showDeleteError(
+                            "Unable to delete attachment."
+                        );
+                    };
+
+                    tx.onabort = function() {
+                        if (!failureShown) {
+                            showDeleteError(
+                                "Delete operation was cancelled."
+                            );
                         }
+                    };
 
-                        if (field === "copCertificateFiles") {
-                            record.copCertificateFile = null;
-                            record.copFileName = "";
-                            record.copFileType = "";
-                        }
-                    }
-
-                    store.put(record);
-                };
-
-                tx.oncomplete = function() {
-
-    // Refresh the correct category
-    if (targetStore === STORE_NAME) {
-        displayTrainings();
-    } else if (targetStore === DOCUMENT_STORE) {
-        displayDocuments();
-    } else if (targetStore === MEDICAL_STORE) {
-        displayMedicalRecords();
-    }
-
-    // Reload the updated record
-    const refreshTx = db.transaction(
-        targetStore,
-        "readonly"
-    );
-
-    const refreshRequest =
-        refreshTx.objectStore(targetStore).get(recordId);
-
-    refreshRequest.onsuccess = function() {
-
-        if (!refreshRequest.result) {
-            alert("Record no longer exists.");
-            closeViewer();
-            return;
-        }
-
-        const updatedFiles =
-            getAttachments(refreshRequest.result);
-
-        renderFiles(updatedFiles);
-    };
-
-    refreshRequest.onerror = function() {
-        alert("Unable to refresh attachments.");
-    };
-};
-
-                tx.onerror = function() {
-                    alert("Unable to delete attachment.");
-                    deleteButton.disabled = false;
-                    deleteButton.textContent = "🗑 DELETE THIS FILE";
-                };
-
-                tx.onabort = function() {
-                    alert("Delete operation was cancelled.");
-                    deleteButton.disabled = false;
-                    deleteButton.textContent = "🗑 DELETE THIS FILE";
-                };
+                } catch (error) {
+                    showDeleteError(
+                        "Unable to start delete operation: " + error.message
+                    );
+                }
             };
 
             card.appendChild(deleteButton);
@@ -1221,15 +1269,43 @@ function showTrainingAttachments(attachments, title, recordId, field, storeName)
 
         preview.appendChild(content);
     }
+
+    // Load latest record from IndexedDB
     if (recordId && field) {
 
-    const tx = db.transaction(targetStore, "readonly");
-    const request = tx.objectStore(targetStore).get(recordId);
-    
-    else {
+        try {
+
+            const tx = db.transaction(targetStore, "readonly");
+            const request = tx.objectStore(targetStore).get(recordId);
+
+            request.onsuccess = function() {
+
+                if (!request.result) {
+                    alert("Record not found.");
+                    closeViewer();
+                    return;
+                }
+
+                const latestFiles = getAttachments(request.result);
+                renderFiles(latestFiles);
+            };
+
+            request.onerror = function() {
+                alert("Unable to load attachments.");
+                closeViewer();
+            };
+
+        } catch (error) {
+            alert("Unable to open attachment viewer: " + error.message);
+            closeViewer();
+        }
+
+    } else {
         renderFiles(attachments);
     }
 }
+
+
 
 
 

@@ -849,36 +849,38 @@ function showTrainingAttachments(attachments, title, recordId, field) {
 
     function getAttachments(record) {
 
-        if (Array.isArray(record[field])) {
-            return record[field];
-        }
+    if (Array.isArray(record[field])) {
+        return record[field];
+    }
 
-        // Support old single-file records
-        if (field === "certificateFiles" && record.certificateFile) {
-            return [{
-                blob: record.certificateFile,
-                fileName: record.fileName || "Certificate",
-                fileType: record.fileType || ""
-            }];
-        }
+    // Support old single-file Training records
+    if (field === "certificateFiles" && record.certificateFile) {
+        return [{
+            blob: record.certificateFile,
+            fileName: record.fileName || "Certificate",
+            fileType: record.fileType || ""
+        }];
+    }
 
-        if (field === "copCertificateFiles" && record.copCertificateFile) {
-            return [{
-                blob: record.copCertificateFile,
-                fileName: record.copFileName || "COP Certificate",
-                fileType: record.copFileType || ""
-            }];
-        }
-        
-if (field === "files" && record.file) {
-    return [{
-        blob: record.file,
-        fileName: record.fileName || "Document File",
-        fileType: record.fileType || ""
-    }];
-}
-        
-        return [];
+    // Support old single-file COP records
+    if (field === "copCertificateFiles" && record.copCertificateFile) {
+        return [{
+            blob: record.copCertificateFile,
+            fileName: record.copFileName || "COP Certificate",
+            fileType: record.copFileType || ""
+        }];
+    }
+
+    // Support old single-file Documents and Medical records
+    if (field === "files" && record.file) {
+        return [{
+            blob: record.file,
+            fileName: record.fileName || "Document / Medical File",
+            fileType: record.fileType || ""
+        }];
+    }
+
+    return [];
     }
 
     function renderFiles(files) {
@@ -2340,20 +2342,28 @@ function displayMedicalRecords(searchText = "") {
             const actions = document.createElement("div");
             actions.className = "medical-actions";
 
-            if (attachments.length) {
-                const viewButton = document.createElement("button");
-                viewButton.textContent = "View File";
-                viewButton.className = "view-button";
+            
+if (attachments.length) {
 
-                viewButton.addEventListener("click", function() {
-                    showTrainingAttachments(
-                        attachments,
-                        record.name + " - Medical"
-                    );
-                });
+    const viewButton = document.createElement("button");
 
-                actions.appendChild(viewButton);
-            }
+    viewButton.textContent =
+        "View File (" + attachments.length + ")";
+
+    viewButton.className = "view-button";
+
+    viewButton.addEventListener("click", function() {
+        showTrainingAttachments(
+            attachments,
+            record.name + " - Medical",
+            record.id,
+            "files"
+        );
+    });
+
+    actions.appendChild(viewButton);
+}
+            
 
             const editButton = document.createElement("button");
             editButton.textContent = "Edit";

@@ -794,7 +794,7 @@ function createTrainingViewButton(blob, label) {
 
 
 function showTrainingAttachments(attachments, title, recordId, field, storeName) {
-
+    const targetStore = storeName || STORE_NAME;
     if (!Array.isArray(attachments) || !attachments.length) {
         alert("No attached files found.");
         return;
@@ -1102,9 +1102,8 @@ function showTrainingAttachments(attachments, title, recordId, field, storeName)
 
                 deleteButton.disabled = true;
                 deleteButton.textContent = "Deleting...";
-
-                const tx = db.transaction(STORE_NAME, "readwrite");
-                const store = tx.objectStore(STORE_NAME);
+                const tx = db.transaction(targetStore, "readwrite");
+                const store = tx.objectStore(targetStore);
                 const request = store.get(recordId);
 
                 request.onsuccess = function() {

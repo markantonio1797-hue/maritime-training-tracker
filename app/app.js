@@ -786,23 +786,15 @@ function createTrainingViewButton(blob, label) {
 }
 
 
-function showTrainingAttachments(attachments, title) {
+function showTrainingAttachments(attachments, title, recordId, field) {
 
     if (!Array.isArray(attachments) || !attachments.length) {
         alert("No attached files found.");
         return;
     }
 
-    const validFiles = attachments.filter(function(file) {
-        return file && file.blob instanceof Blob;
-    });
-
-    if (!validFiles.length) {
-        alert("Unable to load attached files.");
-        return;
-    }
-
     const preview = document.createElement("div");
+    const urls = [];
 
     preview.style.cssText = `
         position: fixed;
@@ -811,15 +803,21 @@ function showTrainingAttachments(attachments, title) {
         height: 100dvh;
         background: #050b14;
         z-index: 99999;
-        padding: 60px 12px 12px;
+        padding: 65px 12px 20px;
         box-sizing: border-box;
         overflow-y: auto;
+        color: white;
     `;
 
-    const heading = document.createElement("h3");
-    heading.textContent = title || "Training Certificate";
-    heading.style.color = "white";
-    preview.appendChild(heading);
+    function cleanupURLs() {
+        urls.forEach(url => URL.revokeObjectURL(url));
+        urls.length = 0;
+    }
+
+    function closeViewer() {
+        cleanupURLs();
+        preview.remove();
+    }
 
     const close = document.createElement("button");
     close.textContent = "✕ CLOSE";
@@ -828,70 +826,401 @@ function showTrainingAttachments(attachments, title) {
         position: fixed;
         top: 12px;
         right: 15px;
-        z-index: 100000;
+        z-index: 100001;
         padding: 12px 18px;
         background: #b83232;
         color: white;
         border: none;
         border-radius: 10px;
+        font-weight: bold;
     `;
 
-    const urls = [];
-
-    validFiles.forEach(function(file, index) {
-
-        const blob = file.blob;
-        const url = URL.createObjectURL(blob);
-        urls.push(url);
-
-        const name = document.createElement("p");
-        name.textContent = file.fileName || "File " + (index + 1);
-        name.style.color = "white";
-        preview.appendChild(name);
-
-        if ((blob.type || file.fileType || "").startsWith("image/")) {
-
-            const img = document.createElement("img");
-            img.src = url;
-
-            img.style.cssText = `
-                display: block;
-                max-width: 100%;
-                max-height: 70vh;
-                object-fit: contain;
-                margin: 10px auto 25px;
-            `;
-
-            preview.appendChild(img);
-
-        } else {
-
-            const frame = document.createElement("iframe");
-            frame.src = url;
-
-            frame.style.cssText = `
-                width: 100%;
-                height: 70vh;
-                border: none;
-                background: white;
-                margin-bottom: 25px;
-            `;
-
-            preview.appendChild(frame);
-        }
-    });
-
-    close.onclick = function() {
-        urls.forEach(function(url) {
-            URL.revokeObjectURL(url);
-        });
-
-        preview.remove();
-    };
+    close.onclick = closeViewer;
 
     preview.appendChild(close);
     document.body.appendChild(preview);
+
+    function getAttachments(record) {
+
+        if (Array.isArray(record[field])) {
+            return record[field];
+        }
+
+        // Support old single-file records
+        if (field === "certificateFiles" && record.certificateFile) {
+            return [{
+                blob: record.certificateFile,
+                fileName: record.fileName || "Certificate",
+                fileType: record.fileType || ""
+            }];
+        }
+
+        if (field === "copCertificateFiles" && record.copCertificateFile) {
+            return [{
+                blob: record.copCertificateFile,
+                fileName: record.copFileName || "COP Certificate",
+                fileType: record.copFileType || ""
+            }];
+        }
+
+        return [];
+    }
+
+    function renderFiles(files) {
+
+        cleanupURLs();
+
+        preview.querySelectorAll(".viewer-content").forEach(el => el.remove());
+
+        const content = document.createElement("div");
+        content.className = "viewer-content";
+
+        const heading = document.createElement("h3");
+        heading.textContent = title || "Document Viewer";
+        heading.style.cssText = "color:white;margin:5px 0 10px;";
+        content.appendChild(heading);
+
+        const validFiles = files
+            .map((file, index) => ({
+                file: file,
+                index: index
+            }))
+            .filter(item =>
+                item.file &&
+                item.file.blob instanceof Blob
+            );
+
+        const count = document.createElement("p");
+        count.textContent = validFiles.length + " attached file(s)";
+        count.style.color = "#b7c6d8";
+        content.appendChild(count);
+
+        if (!validFiles.length) {
+            const empty = document.createElement("p");
+            empty.textContent = "No attached files remaining.";
+            content.appendChild(empty);
+        }
+
+        validFiles.forEach(function(item, displayIndex) {
+
+            const file = item.file;
+            const originalIndex = item.index;
+            const blob = file.blob;
+            const url = URL.createObjectURL(blob);
+
+            urls.push(url);
+
+            const card = document.createElement("div");
+
+            card.style.cssText = `
+                background: #101d2d;
+                border: 1px solid #263b52;
+                border-radius: 12px;
+                padding: 12px;
+                margin: 15px 0;
+            `;
+
+            const name = document.createElement("p");
+            name.textContent =
+                file.fileName || "File " + (displayIndex + 1);
+
+            name.style.cssText = `
+                color: white;
+                font-weight: bold;
+                overflow-wrap: anywhere;
+            `;
+
+            card.appendChild(name);
+
+            const type = blob.type || file.fileType || "";
+
+            if (type.startsWith("image/")) {
+
+                const controls = document.createElement("div");
+
+                controls.style.cssText = `
+                    display: flex;
+                    justify-content: center;
+                    gap: 8px;
+                    margin: 10px 0;
+                    flex-wrap: wrap;
+                `;
+
+                const imageArea = document.createElement("div");
+
+                imageArea.style.cssText = `
+                    width: 100%;
+                    max-height: 75vh;
+                    overflow: auto;
+                    background: #263444;
+                    border-radius: 8px;
+                    text-align: center;
+                `;
+
+                const img = document.createElement("img");
+                img.src = url;
+
+                let zoom = 1;
+
+                img.style.cssText = `
+                    display: block;
+                    width: 100%;
+                    height: auto;
+                    max-width: none;
+                    margin: 0 auto;
+                    transform-origin: top center;
+                `;
+
+                function updateZoom() {
+                    img.style.width = (zoom * 100) + "%";
+                    zoomLabel.textContent =
+                        Math.round(zoom * 100) + "%";
+                }
+
+                function makeZoomButton(label, action) {
+                    const button = document.createElement("button");
+                    button.textContent = label;
+
+                    button.style.cssText = `
+                        padding: 9px 15px;
+                        background: #243d59;
+                        color: white;
+                        border: none;
+                        border-radius: 8px;
+                    `;
+
+                    button.onclick = action;
+                    return button;
+                }
+
+                const zoomLabel = document.createElement("span");
+                zoomLabel.textContent = "100%";
+                zoomLabel.style.cssText =
+                    "color:white;align-self:center;";
+
+                controls.appendChild(
+                    makeZoomButton("−", function() {
+                        zoom = Math.max(0.5, zoom - 0.25);
+                        updateZoom();
+                    })
+                );
+
+                controls.appendChild(zoomLabel);
+
+                controls.appendChild(
+                    makeZoomButton("+", function() {
+                        zoom = Math.min(3, zoom + 0.25);
+                        updateZoom();
+                    })
+                );
+
+                controls.appendChild(
+                    makeZoomButton("FIT", function() {
+                        zoom = 1;
+                        updateZoom();
+                        imageArea.scrollTop = 0;
+                        imageArea.scrollLeft = 0;
+                    })
+                );
+
+                imageArea.appendChild(img);
+
+                card.appendChild(controls);
+                card.appendChild(imageArea);
+
+            } else if (
+                type === "application/pdf" ||
+                (file.fileName || "").toLowerCase().endsWith(".pdf")
+            ) {
+
+                const frame = document.createElement("iframe");
+                frame.src = url;
+
+                frame.style.cssText = `
+                    width: 100%;
+                    height: 75vh;
+                    border: none;
+                    background: white;
+                    border-radius: 8px;
+                `;
+
+                card.appendChild(frame);
+
+            } else {
+
+                const message = document.createElement("p");
+                message.textContent = "Preview not supported for this file type.";
+                card.appendChild(message);
+
+            }
+
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "🗑 DELETE THIS FILE";
+
+            deleteButton.style.cssText = `
+                width: 100%;
+                padding: 12px;
+                margin-top: 12px;
+                background: #b83232;
+                color: white;
+                border: none;
+                border-radius: 8px;
+                font-weight: bold;
+            `;
+
+            deleteButton.onclick = function() {
+
+                if (!recordId || !field) {
+                    alert("Unable to identify this attachment.");
+                    return;
+                }
+
+                if (!confirm(
+                    "Delete " +
+                    (file.fileName || "this file") +
+                    " permanently?"
+                )) {
+                    return;
+                }
+
+                deleteButton.disabled = true;
+                deleteButton.textContent = "Deleting...";
+
+                const tx = db.transaction(STORE_NAME, "readwrite");
+                const store = tx.objectStore(STORE_NAME);
+                const request = store.get(recordId);
+
+                request.onsuccess = function() {
+
+                    const record = request.result;
+
+                    if (!record) {
+                        tx.abort();
+                        return;
+                    }
+
+                    if (Array.isArray(record[field])) {
+
+                        if (
+                            originalIndex < 0 ||
+                            originalIndex >= record[field].length
+                        ) {
+                            tx.abort();
+                            return;
+                        }
+
+                        record[field].splice(originalIndex, 1);
+
+                    } else {
+
+                        // Legacy single-file record
+                        if (field === "certificateFiles") {
+                            record.certificateFile = null;
+                            record.fileName = "";
+                            record.fileType = "";
+                        }
+
+                        if (field === "copCertificateFiles") {
+                            record.copCertificateFile = null;
+                            record.copFileName = "";
+                            record.copFileType = "";
+                        }
+                    }
+
+                    if (
+                        Array.isArray(record[field]) &&
+                        record[field].length === 0
+                    ) {
+                        if (field === "certificateFiles") {
+                            record.certificateFile = null;
+                            record.fileName = "";
+                            record.fileType = "";
+                        }
+
+                        if (field === "copCertificateFiles") {
+                            record.copCertificateFile = null;
+                            record.copFileName = "";
+                            record.copFileType = "";
+                        }
+                    }
+
+                    store.put(record);
+                };
+
+                tx.oncomplete = function() {
+
+                    displayTrainings();
+
+                    const refreshTx = db.transaction(
+                        STORE_NAME,
+                        "readonly"
+                    );
+
+                    const refreshRequest =
+                        refreshTx.objectStore(STORE_NAME).get(recordId);
+
+                    refreshRequest.onsuccess = function() {
+
+                        if (!refreshRequest.result) {
+                            alert("Record no longer exists.");
+                            closeViewer();
+                            return;
+                        }
+
+                        const updatedFiles =
+                            getAttachments(refreshRequest.result);
+
+                        renderFiles(updatedFiles);
+                    };
+                };
+
+                tx.onerror = function() {
+                    alert("Unable to delete attachment.");
+                    deleteButton.disabled = false;
+                    deleteButton.textContent = "🗑 DELETE THIS FILE";
+                };
+
+                tx.onabort = function() {
+                    alert("Delete operation was cancelled.");
+                    deleteButton.disabled = false;
+                    deleteButton.textContent = "🗑 DELETE THIS FILE";
+                };
+            };
+
+            card.appendChild(deleteButton);
+            content.appendChild(card);
+        });
+
+        preview.appendChild(content);
+    }
+
+    if (recordId && field) {
+
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const request = tx.objectStore(STORE_NAME).get(recordId);
+
+        request.onsuccess = function() {
+
+            if (!request.result) {
+                alert("Training record not found.");
+                closeViewer();
+                return;
+            }
+
+            renderFiles(getAttachments(request.result));
+        };
+
+        request.onerror = function() {
+            alert("Unable to load attachments.");
+            closeViewer();
+        };
+
+    } else {
+        renderFiles(attachments);
+    }
 }
+
+
 
 function deleteTrainingAttachment(id, field, index) {
 
@@ -1034,41 +1363,27 @@ function displayTrainings() {
                     }] : []);
 
             
+
 if (certificateAttachments.length) {
 
-    certificateAttachments.forEach(function(file, index) {
+    const viewCertificate = document.createElement("button");
+    viewCertificate.textContent =
+        "View File (" + certificateAttachments.length + ")";
 
-        const row = document.createElement("div");
-        row.className = "attachment-row";
+    viewCertificate.className = "view-button";
 
-        const view = document.createElement("button");
-        view.textContent = "View File";
-        view.className = "view-button";
+    viewCertificate.onclick = function() {
+        showTrainingAttachments(
+            certificateAttachments,
+            r.trainingName,
+            r.id,
+            "certificateFiles"
+        );
+    };
 
-        view.onclick = function() {
-            showTrainingAttachments(
-                [file],
-                r.trainingName
-            );
-        };
-
-        const remove = document.createElement("button");
-        remove.textContent = "🗑 Delete";
-        remove.className = "delete-button";
-
-        remove.onclick = function() {
-            deleteTrainingAttachment(
-                r.id,
-                "certificateFiles",
-                index
-            );
-        };
-
-        row.appendChild(view);
-        row.appendChild(remove);
-        card.appendChild(row);
-    });
+    card.appendChild(viewCertificate);
 }
+            
 
 
             const copAttachments =
@@ -1081,41 +1396,27 @@ if (certificateAttachments.length) {
                     }] : []);
 
             
+        
 if (hasCOP && copAttachments.length) {
 
-    copAttachments.forEach(function(file, index) {
+    const viewCOP = document.createElement("button");
+    viewCOP.textContent =
+        "View COP File (" + copAttachments.length + ")";
 
-        const row = document.createElement("div");
-        row.className = "attachment-row";
+    viewCOP.className = "view-button";
 
-        const view = document.createElement("button");
-        view.textContent = "View File";
-        view.className = "view-button";
+    viewCOP.onclick = function() {
+        showTrainingAttachments(
+            copAttachments,
+            r.trainingName + " - COP",
+            r.id,
+            "copCertificateFiles"
+        );
+    };
 
-        view.onclick = function() {
-            showTrainingAttachments(
-                [file],
-                r.trainingName + " - COP"
-            );
-        };
-
-        const remove = document.createElement("button");
-        remove.textContent = "🗑 Delete";
-        remove.className = "delete-button";
-
-        remove.onclick = function() {
-            deleteTrainingAttachment(
-                r.id,
-                "copCertificateFiles",
-                index
-            );
-        };
-
-        row.appendChild(view);
-        row.appendChild(remove);
-        card.appendChild(row);
-    });
+    card.appendChild(viewCOP);
 }
+            
 
 
             const edit = document.createElement("button");

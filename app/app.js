@@ -869,7 +869,15 @@ function showTrainingAttachments(attachments, title, recordId, field) {
                 fileType: record.copFileType || ""
             }];
         }
-
+        
+if (field === "files" && record.file) {
+    return [{
+        blob: record.file,
+        fileName: record.fileName || "Document File",
+        fileType: record.fileType || ""
+    }];
+}
+        
         return [];
     }
 

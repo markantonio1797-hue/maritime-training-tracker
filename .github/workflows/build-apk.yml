@@ -102,29 +102,33 @@ jobs:
 
       - name: Create Android App Gradle
         run: |
-          cat > android-app/build.gradle <<'EOF'
-          plugins {
-              id 'com.android.application'
-          }
+          
+             plugins {
+             id 'com.android.application'
+             }
 
-          android {
-              namespace 'com.fazlerabbi.silicon'
-              compileSdk 34
+             android {
+             namespace 'com.fazlerabbi.silicon'
+             compileSdk 34
 
-              defaultConfig {
-                  applicationId 'com.fazlerabbi.silicon'
-                  minSdk 23
-                  targetSdk 34
-                  versionCode 1
-                  versionName '1.0'
-              }
+             defaultConfig {
+             applicationId 'com.fazlerabbi.silicon'
+             minSdk 23
+             targetSdk 34
+             versionCode 1
+             versionName '1.0'
+             }
 
-              compileOptions {
-                  sourceCompatibility JavaVersion.VERSION_17
-                  targetCompatibility JavaVersion.VERSION_17
-              }
-          }
-          EOF
+             buildFeatures {
+             buildConfig true
+             }
+
+             compileOptions {
+             sourceCompatibility JavaVersion.VERSION_17
+             targetCompatibility JavaVersion.VERSION_17
+             }
+             }
+
 
       
       - name: Create Android Manifest

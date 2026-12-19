@@ -1,66 +1,101 @@
 
-const CACHE_NAME = "maritime-tracker-v2";
+const CACHE_NAME = "maritime-tracker-v3";
 
 const APP_FILES = [
-    "./",
     "./index.html",
     "./style.css",
     "./app.js",
     "./manifest.json",
-    "../maritime-header-art(1).png"
+    "./maritime-header-art(1).png"
 ];
 
+// INSTALL
 self.addEventListener("install", event => {
     event.waitUntil(
-        caches.open(CACHE_NAME).then(cache => {
-            return cache.addAll(APP_FILES);
-        })
-    );
+        (async () => {
+            const cache = await caches.open(CACHE_NAME);
 
-    self.skipWaiting();
+            await cache.addAll(APP_FILES);
+
+            await self.skipWaiting();
+        })()
+    );
 });
 
+// ACTIVATE
 self.addEventListener("activate", event => {
     event.waitUntil(
-        caches.keys().then(keys => {
-            return Promise.all(
+        (async () => {
+            const keys = await caches.keys();
+
+            await Promise.all(
                 keys
                     .filter(key => key !== CACHE_NAME)
                     .map(key => caches.delete(key))
             );
-        })
-    );
 
-    self.clients.claim();
+            await self.clients.claim();
+        })()
+    );
 });
 
+// FETCH
 self.addEventListener("fetch", event => {
+
     if (event.request.method !== "GET") return;
 
+    const requestURL = new URL(event.request.url);
+
+    // SAME-ORIGIN REQUESTS ONLY
+    if (requestURL.origin !== self.location.origin) return;
+
     event.respondWith(
-        caches.match(event.request).then(cached => {
-            if (cached) return cached;
+        (async () => {
 
-            return fetch(event.request).then(response => {
+            try {
+                const cached = await caches.match(event.request);
+
+                if (cached) {
+                    return cached;
+                }
+
+                const response = await fetch(event.request);
+
                 if (response && response.ok) {
-                    const copy = response.clone();
+                    const cache = await caches.open(CACHE_NAME);
 
-                    caches.open(CACHE_NAME).then(cache => {
-                        cache.put(event.request, copy);
-                    });
+                    event.waitUntil(
+                        cache.put(event.request, response.clone())
+                    );
                 }
 
                 return response;
-            });
-        }).catch(() => {
-            if (event.request.mode === "navigate") {
-                return caches.match("./index.html");
-            }
 
-            return new Response("Offline resource unavailable", {
-                status: 503
-            });
-        })
+            } catch (error) {
+
+                if (event.request.mode === "navigate") {
+                    const offlinePage = new URL(
+                        "./index.html",
+                        self.registration.scope
+                    ).href;
+
+                    const cachedPage = await caches.match(offlinePage);
+
+                    if (cachedPage) {
+                        return cachedPage;
+                    }
+                }
+
+                return new Response(
+                    "Offline resource unavailable",
+                    {
+                        status: 503,
+                        headers: {
+                            "Content-Type": "text/plain"
+                        }
+                    }
+                );
+            }
+        })()
     );
 });
-          

@@ -2814,22 +2814,120 @@ closeButton.onclick = function() {
 
             let viewer;
 
-            if (type.startsWith("image/")) {
+            
+if (type.startsWith("image/")) {
 
-                viewer = document.createElement("img");
-                viewer.src = url;
+    const imageContainer = document.createElement("div");
 
-                viewer.style.cssText = `
-                    display: block;
-                    width: 100%;
-                    height: auto;
-                    max-height: none;
-                    object-fit: contain;
-                    border-radius: 8px;
-                `;
+    const controls = document.createElement("div");
 
-            } else if (
-                type === "application/pdf" ||
+    controls.style.cssText = `
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin: 12px 0;
+    `;
+
+    let zoom = 1;
+
+    const zoomLabel = document.createElement("span");
+    zoomLabel.textContent = "100%";
+    zoomLabel.style.cssText = `
+        color: white;
+        font-weight: bold;
+        min-width: 48px;
+        text-align: center;
+    `;
+
+    viewer = document.createElement("img");
+    viewer.src = url;
+
+    viewer.style.cssText = `
+        display: block;
+        width: 100%;
+        height: auto;
+        max-width: none;
+        object-fit: contain;
+        border-radius: 8px;
+        margin: 0 auto;
+    `;
+
+    const imageArea = document.createElement("div");
+
+    imageArea.style.cssText = `
+        width: 100%;
+        max-height: 75vh;
+        overflow: auto;
+        background: #263444;
+        border-radius: 8px;
+        text-align: center;
+    `;
+
+    function updateZoom() {
+
+        viewer.style.width = (zoom * 100) + "%";
+
+        zoomLabel.textContent =
+            Math.round(zoom * 100) + "%";
+    }
+
+    function makeZoomButton(label, action) {
+
+        const button = document.createElement("button");
+
+        button.textContent = label;
+
+        button.style.cssText = `
+            padding: 10px 18px;
+            background: #243d59;
+            color: white;
+            border: 1px solid #526b86;
+            border-radius: 8px;
+            font-weight: bold;
+        `;
+
+        button.onclick = action;
+
+        return button;
+    }
+
+    controls.appendChild(
+        makeZoomButton("−", function() {
+            zoom = Math.max(0.5, zoom - 0.25);
+            updateZoom();
+        })
+    );
+
+    controls.appendChild(zoomLabel);
+
+    controls.appendChild(
+        makeZoomButton("+", function() {
+            zoom = Math.min(3, zoom + 0.25);
+            updateZoom();
+        })
+    );
+
+    controls.appendChild(
+        makeZoomButton("FIT", function() {
+            zoom = 1;
+            updateZoom();
+
+            imageArea.scrollTop = 0;
+            imageArea.scrollLeft = 0;
+        })
+    );
+
+    imageArea.appendChild(viewer);
+
+    imageContainer.append(controls, imageArea);
+
+    viewer = imageContainer;
+
+} else if (
+    type === "application/pdf" ||
+
                 (attachment.fileName || "").toLowerCase().endsWith(".pdf")
             ) {
 

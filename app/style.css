@@ -3562,26 +3562,37 @@ button:active {
     text-align: left;
     width: auto;
 }
-/* FIX COP N/A ALIGNMENT */
+/* COP N/A CHECKBOX ALIGNMENT FIX */
 
 #copFields .expiration-na-row {
-    display: flex !important;
-    flex-direction: row !important;
+    display: grid !important;
+    grid-template-columns: 22px 1fr !important;
     align-items: center !important;
-    justify-content: flex-start !important;
-    text-align: left !important;
-    width: 100% !important;
+    justify-content: start !important;
     gap: 8px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    margin: 8px 0 14px !important;
+    text-align: left !important;
 }
 
 #copFields .expiration-na-row input[type="checkbox"] {
-    flex: 0 0 auto !important;
+    display: block !important;
+    width: 18px !important;
+    min-width: 18px !important;
+    max-width: 18px !important;
+    height: 18px !important;
     margin: 0 !important;
+    padding: 0 !important;
+    justify-self: start !important;
 }
 
 #copFields .expiration-na-row label {
-    display: inline-block !important;
-    text-align: left !important;
-    margin: 0 !important;
+    display: block !important;
     width: auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    text-align: left !important;
+    white-space: normal !important;
 }

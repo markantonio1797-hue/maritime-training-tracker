@@ -3540,3 +3540,25 @@ button:active {
     margin: 0 !important;
     text-align: left !important;
 }
+/* TRAINING & COP N/A ALIGNMENT */
+
+.expiration-na-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    width: 100%;
+    margin: 8px 0 14px;
+    text-align: left;
+}
+
+.expiration-na-row input[type="checkbox"] {
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+.expiration-na-row label {
+    margin: 0;
+    text-align: left;
+    width: auto;
+}

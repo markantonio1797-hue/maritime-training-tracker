@@ -3562,3 +3562,26 @@ button:active {
     text-align: left;
     width: auto;
 }
+/* FIX COP N/A ALIGNMENT */
+
+#copFields .expiration-na-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    width: 100% !important;
+    gap: 8px !important;
+}
+
+#copFields .expiration-na-row input[type="checkbox"] {
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+}
+
+#copFields .expiration-na-row label {
+    display: inline-block !important;
+    text-align: left !important;
+    margin: 0 !important;
+    width: auto !important;
+}

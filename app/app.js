@@ -68,19 +68,43 @@ request.onupgradeneeded = function(event) {
 
 request.onsuccess = function(event) {
     db = event.target.result;
-    displayTrainings();
-    displayRenewalHistory();
-    displayDocuments();
-    displayMedicalRecords();
-    displayArchive();
+    db.onversionchange = function() {
+        db.close();
+        db = null;
+        lockApplication();
+    };
+    // Do not read or render personal records until authentication succeeds.
+    if (typeof isAuthenticated !== "undefined" && isAuthenticated) {
+        refreshProtectedViews();
+    }
 };
 
 request.onerror = function() {
     alert("Unable to open database.");
 };
 
+function secureTransaction(storeNames, mode) {
+    if (typeof isAuthenticated === "undefined" || !isAuthenticated) {
+        throw new Error("Access denied. Please unlock the application first.");
+    }
+    if (!db) {
+        throw new Error("Database is not ready.");
+    }
+    return db.transaction(storeNames, mode);
+}
+
+function refreshProtectedViews() {
+    if (!isAuthenticated || !db) return;
+    displayTrainings();
+    displayRenewalHistory();
+    displayDocuments();
+    displayMedicalRecords();
+    displayArchive();
+}
+
 function getAll(storeName, callback) {
-    const tx = db.transaction(storeName, "readonly");
+    if (!isAuthenticated || !db) return;
+    const tx = secureTransaction(storeName, "readonly");
     const req = tx.objectStore(storeName).getAll();
     req.onsuccess = () => callback(req.result);
 }
@@ -230,7 +254,7 @@ documentForm.addEventListener("submit", function(event) {
             record.id = previous.id;
         }
 
-        const tx = db.transaction(
+        const tx = secureTransaction(
             previous
                 ? [DOCUMENT_STORE, HISTORY_STORE]
                 : [DOCUMENT_STORE],
@@ -469,7 +493,7 @@ function deleteDocument(id) {
         "Are you sure you want to delete this document?"
     )) return;
 
-    const tx = db.transaction(DOCUMENT_STORE, "readwrite");
+    const tx = secureTransaction(DOCUMENT_STORE, "readwrite");
 
     tx.objectStore(DOCUMENT_STORE).delete(id);
 
@@ -656,7 +680,7 @@ if (copRequired) {
     });
 }
 
-        const tx = db.transaction(
+        const tx = secureTransaction(
             [STORE_NAME, HISTORY_STORE],
             "readwrite"
         );
@@ -1154,7 +1178,7 @@ function showTrainingAttachments(attachments, title, recordId, field, storeName)
                 let tx;
 
                 try {
-                    tx = db.transaction(targetStore, "readwrite");
+                    tx = secureTransaction(targetStore, "readwrite");
 
                     const store = tx.objectStore(targetStore);
                     const request = store.get(recordId);
@@ -1218,7 +1242,7 @@ function showTrainingAttachments(attachments, title, recordId, field, storeName)
                         }
 
                         // Reload updated record
-                        const refreshTx = db.transaction(
+                        const refreshTx = secureTransaction(
                             targetStore,
                             "readonly"
                         );
@@ -1278,7 +1302,7 @@ function showTrainingAttachments(attachments, title, recordId, field, storeName)
 
         try {
 
-            const tx = db.transaction(targetStore, "readonly");
+            const tx = secureTransaction(targetStore, "readonly");
             const request = tx.objectStore(targetStore).get(recordId);
 
             request.onsuccess = function() {
@@ -1319,7 +1343,7 @@ function deleteTrainingAttachment(id, field, index) {
         return;
     }
 
-    const tx = db.transaction(STORE_NAME, "readwrite");
+    const tx = secureTransaction(STORE_NAME, "readwrite");
     const store = tx.objectStore(STORE_NAME);
     const request = store.get(id);
 
@@ -1743,7 +1767,7 @@ cancelEdit.addEventListener("click", function() {
 function deleteTraining(id) {
     if (!confirm("Delete this training record?")) return;
 
-    const tx = db.transaction(STORE_NAME, "readwrite");
+    const tx = secureTransaction(STORE_NAME, "readwrite");
     tx.objectStore(STORE_NAME).delete(id);
     tx.oncomplete = displayTrainings;
 }
@@ -2045,7 +2069,7 @@ $("importBackup").addEventListener("change", async function() {
             stores.push(MEDICAL_STORE);
         }
 
-        const tx = db.transaction(stores, "readwrite");
+        const tx = secureTransaction(stores, "readwrite");
 
         const trainingStore = tx.objectStore(STORE_NAME);
         const historyStore = tx.objectStore(HISTORY_STORE);
@@ -2255,7 +2279,7 @@ medicalForm.addEventListener("submit", function(event) {
             record.id = previous.id;
         }
 
-        const tx = db.transaction(
+        const tx = secureTransaction(
             previous
                 ? [MEDICAL_STORE, HISTORY_STORE]
                 : [MEDICAL_STORE],
@@ -2494,7 +2518,7 @@ function deleteMedical(id) {
         "Are you sure you want to delete this medical record?"
     )) return;
 
-    const tx = db.transaction(MEDICAL_STORE, "readwrite");
+    const tx = secureTransaction(MEDICAL_STORE, "readwrite");
 
     tx.objectStore(MEDICAL_STORE).delete(id);
 
@@ -3082,6 +3106,44 @@ const setupErrorEl = $("setupError");
 const passwordToggleEl = $("toggleLoginPassword");
 
 let isAuthenticated = false;
+let lastActivityAt = Date.now();
+let inactivityTimer = null;
+let failedLoginAttempts = 0;
+let loginBlockedUntil = 0;
+const INACTIVITY_TIMEOUT_MS = 5 * 60 * 1000;
+const MAX_LOGIN_ATTEMPTS = 5;
+const LOGIN_LOCKOUT_MS = 30 * 1000;
+
+function startInactivityTimer() {
+    clearTimeout(inactivityTimer);
+    if (!isAuthenticated) return;
+    inactivityTimer = setTimeout(function() {
+        lockApplication("Session expired due to inactivity.");
+    }, INACTIVITY_TIMEOUT_MS);
+}
+
+function recordUserActivity() {
+    if (!isAuthenticated) return;
+    lastActivityAt = Date.now();
+    startInactivityTimer();
+}
+
+function attachProtectedActivityListeners() {
+    ["click", "keydown", "touchstart", "scroll"].forEach(function(type) {
+        document.addEventListener(type, recordUserActivity, { passive: true });
+    });
+}
+
+function lockApplication(message) {
+    clearTimeout(inactivityTimer);
+    isAuthenticated = false;
+    authOverlayEl.style.display = "flex";
+    const savedAdmin = localStorage.getItem(AUTH_KEY);
+    showAuthMode(savedAdmin ? "login" : "setup");
+    loginFormEl.reset();
+    setupFormEl.reset();
+    if (message) loginErrorEl.textContent = message;
+}
 
 
 // PASSWORD HASHING - PBKDF2 SHA-256
@@ -3171,33 +3233,21 @@ function showAuthMode(mode) {
 
 // LOCK APPLICATION
 
-function lockApplication() {
-
-    isAuthenticated = false;
-
-    authOverlayEl.style.display = "flex";
-
-    const savedAdmin = localStorage.getItem(AUTH_KEY);
-
-    showAuthMode(savedAdmin ? "login" : "setup");
-
-    loginFormEl.reset();
-    setupFormEl.reset();
-
-}
+// lockApplication is defined with the session-security helpers above.
 
 
 // UNLOCK APPLICATION
 
 function unlockApplication() {
-
     isAuthenticated = true;
-
+    failedLoginAttempts = 0;
+    loginBlockedUntil = 0;
     authOverlayEl.style.display = "none";
-
     loginFormEl.reset();
     setupFormEl.reset();
-
+    lastActivityAt = Date.now();
+    startInactivityTimer();
+    refreshProtectedViews();
 }
 
 
@@ -3298,6 +3348,12 @@ loginFormEl.addEventListener("submit", async function(event) {
 
     const password = $("loginPassword").value;
 
+    if (Date.now() < loginBlockedUntil) {
+        const seconds = Math.ceil((loginBlockedUntil - Date.now()) / 1000);
+        loginErrorEl.textContent = "Too many attempts. Try again in " + seconds + " seconds.";
+        return;
+    }
+
     try {
 
         const savedData = localStorage.getItem(AUTH_KEY);
@@ -3331,8 +3387,16 @@ loginFormEl.addEventListener("submit", async function(event) {
 
         } else {
 
-            loginErrorEl.textContent =
-                "Incorrect username or password.";
+            failedLoginAttempts++;
+            if (failedLoginAttempts >= MAX_LOGIN_ATTEMPTS) {
+                loginBlockedUntil = Date.now() + LOGIN_LOCKOUT_MS;
+                failedLoginAttempts = 0;
+                loginErrorEl.textContent = "Too many failed attempts. Login is temporarily locked for 30 seconds.";
+            } else {
+                loginErrorEl.textContent =
+                    "Incorrect username or password. Attempt " +
+                    failedLoginAttempts + " of " + MAX_LOGIN_ATTEMPTS + ".";
+            }
 
             $("loginPassword").value = "";
 
@@ -3409,8 +3473,16 @@ if (dashboardSection) {
 }
 
 
-// LOCK EVERY TIME THE APP IS RELOADED
+// Lock immediately when the app is backgrounded or the page loses visibility.
+document.addEventListener("visibilitychange", function() {
+    if (document.hidden && isAuthenticated) {
+        lockApplication("Application locked when moved to the background.");
+    }
+});
 
+attachProtectedActivityListeners();
+
+// LOCK EVERY TIME THE APP IS RELOADED
 lockApplication();
 
 console.log("Maritime Secure Login initialized.");

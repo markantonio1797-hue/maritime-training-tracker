@@ -3091,12 +3091,12 @@ if (updateArchiveButton) {
 });
 }
 
-
 // =====================================
 // MARITIME SECURE LOGIN SYSTEM
 // =====================================
 
 const AUTH_KEY = "maritime_admin_secure_v1";
+const SESSION_KEY = "maritime_authenticated_session_v2";
 
 const authOverlayEl = $("authOverlay");
 const loginFormEl = $("loginForm");
@@ -3110,43 +3110,139 @@ let lastActivityAt = Date.now();
 let inactivityTimer = null;
 let failedLoginAttempts = 0;
 let loginBlockedUntil = 0;
+
 const INACTIVITY_TIMEOUT_MS = 5 * 60 * 1000;
 const MAX_LOGIN_ATTEMPTS = 5;
 const LOGIN_LOCKOUT_MS = 30 * 1000;
 
+
+// =====================================
+// SESSION MANAGEMENT
+// =====================================
+
 function startInactivityTimer() {
     clearTimeout(inactivityTimer);
-    if (!isAuthenticated) return;
+
+    if (!isAuthenticated || document.hidden) return;
+
+    const remaining = Math.max(
+        0,
+        INACTIVITY_TIMEOUT_MS - (Date.now() - lastActivityAt)
+    );
+
     inactivityTimer = setTimeout(function() {
         lockApplication("Session expired due to inactivity.");
-    }, INACTIVITY_TIMEOUT_MS);
+    }, remaining);
 }
 
+
 function recordUserActivity() {
-    if (!isAuthenticated) return;
+    if (!isAuthenticated || document.hidden) return;
+
     lastActivityAt = Date.now();
     startInactivityTimer();
 }
 
+
 function attachProtectedActivityListeners() {
     ["click", "keydown", "touchstart", "scroll"].forEach(function(type) {
-        document.addEventListener(type, recordUserActivity, { passive: true });
+        document.addEventListener(type, recordUserActivity, {
+            passive: true
+        });
     });
 }
 
+
+// =====================================
+// LOCK APPLICATION
+// =====================================
+
 function lockApplication(message) {
     clearTimeout(inactivityTimer);
+
     isAuthenticated = false;
+
+    try {
+        localStorage.removeItem(SESSION_KEY);
+    } catch (error) {
+        console.error("Session clearing error:", error);
+    }
+
     authOverlayEl.style.display = "flex";
+
     const savedAdmin = localStorage.getItem(AUTH_KEY);
+
     showAuthMode(savedAdmin ? "login" : "setup");
+
     loginFormEl.reset();
     setupFormEl.reset();
-    if (message) loginErrorEl.textContent = message;
+
+    if (message) {
+        loginErrorEl.textContent = message;
+    }
 }
 
 
+// =====================================
+// RESTORE SESSION
+// =====================================
+
+function restoreAuthenticatedSession() {
+
+    try {
+        const savedSession = JSON.parse(
+            localStorage.getItem(SESSION_KEY) || "null"
+        );
+
+        const savedAdmin = localStorage.getItem(AUTH_KEY);
+
+        if (
+            savedSession &&
+            savedSession.active === true &&
+            savedAdmin &&
+            savedSession.lastActivity &&
+            Date.now() - savedSession.lastActivity < INACTIVITY_TIMEOUT_MS
+        ) {
+
+            isAuthenticated = true;
+            lastActivityAt = Date.now();
+
+            authOverlayEl.style.display = "none";
+
+            startInactivityTimer();
+
+            refreshProtectedViews();
+
+            return true;
+        }
+
+    } catch (error) {
+        console.error("Session restoration error:", error);
+    }
+
+    lockApplication();
+
+    return false;
+}
+
+
+function saveAuthenticatedSession() {
+    if (!isAuthenticated) return;
+
+    try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify({
+            active: true,
+            lastActivity: Date.now()
+        }));
+    } catch (error) {
+        console.error("Session save error:", error);
+    }
+}
+
+
+// =====================================
 // PASSWORD HASHING - PBKDF2 SHA-256
+// =====================================
 
 function authToBase64(buffer) {
     return btoa(
@@ -3165,7 +3261,7 @@ async function hashAdminPassword(password, salt) {
 
     if (!window.crypto || !window.crypto.subtle) {
         throw new Error(
-            "Secure password storage is unavailable. Please check the APK WebView security context."
+            "Secure password storage is unavailable."
         );
     }
 
@@ -3194,7 +3290,9 @@ async function hashAdminPassword(password, salt) {
 }
 
 
-// COMPARE PASSWORD HASH
+// =====================================
+// PASSWORD COMPARISON
+// =====================================
 
 function comparePasswordHashes(a, b) {
 
@@ -3210,20 +3308,18 @@ function comparePasswordHashes(a, b) {
 }
 
 
-// SHOW LOGIN OR ADMIN SETUP
+// =====================================
+// SHOW LOGIN OR SETUP
+// =====================================
 
 function showAuthMode(mode) {
 
     if (mode === "setup") {
-
         loginFormEl.hidden = true;
         setupFormEl.hidden = false;
-
     } else {
-
         setupFormEl.hidden = true;
         loginFormEl.hidden = false;
-
     }
 
     loginErrorEl.textContent = "";
@@ -3231,27 +3327,35 @@ function showAuthMode(mode) {
 }
 
 
-// LOCK APPLICATION
-
-// lockApplication is defined with the session-security helpers above.
-
-
+// =====================================
 // UNLOCK APPLICATION
+// =====================================
 
 function unlockApplication() {
+
     isAuthenticated = true;
+
     failedLoginAttempts = 0;
     loginBlockedUntil = 0;
+
     authOverlayEl.style.display = "none";
+
     loginFormEl.reset();
     setupFormEl.reset();
+
     lastActivityAt = Date.now();
+
+    saveAuthenticatedSession();
+
     startInactivityTimer();
+
     refreshProtectedViews();
 }
 
 
-// FIRST TIME ADMIN ACCOUNT SETUP
+// =====================================
+// FIRST ADMIN SETUP
+// =====================================
 
 setupFormEl.addEventListener("submit", async function(event) {
 
@@ -3260,7 +3364,6 @@ setupFormEl.addEventListener("submit", async function(event) {
     setupErrorEl.textContent = "";
 
     if (localStorage.getItem(AUTH_KEY)) {
-
         setupErrorEl.textContent =
             "Administrator account already exists.";
 
@@ -3273,26 +3376,20 @@ setupFormEl.addEventListener("submit", async function(event) {
     const confirmPassword = $("confirmPassword").value;
 
     if (username.length < 3) {
-
         setupErrorEl.textContent =
             "Username must contain at least 3 characters.";
-
         return;
     }
 
     if (password.length < 8) {
-
         setupErrorEl.textContent =
             "Password must contain at least 8 characters.";
-
         return;
     }
 
     if (password !== confirmPassword) {
-
         setupErrorEl.textContent =
             "Passwords do not match.";
-
         return;
     }
 
@@ -3307,17 +3404,12 @@ setupFormEl.addEventListener("submit", async function(event) {
             salt
         );
 
-        const adminAccount = {
+        localStorage.setItem(AUTH_KEY, JSON.stringify({
             username: username.toLowerCase(),
             salt: salt,
             passwordHash: passwordHash,
             createdAt: new Date().toISOString()
-        };
-
-        localStorage.setItem(
-            AUTH_KEY,
-            JSON.stringify(adminAccount)
-        );
+        }));
 
         alert("Administrator account created successfully!");
 
@@ -3326,15 +3418,15 @@ setupFormEl.addEventListener("submit", async function(event) {
         showAuthMode("login");
 
     } catch (error) {
-
         setupErrorEl.textContent = error.message;
-
     }
 
 });
 
 
+// =====================================
 // LOGIN VALIDATION
+// =====================================
 
 loginFormEl.addEventListener("submit", async function(event) {
 
@@ -3342,15 +3434,18 @@ loginFormEl.addEventListener("submit", async function(event) {
 
     loginErrorEl.textContent = "";
 
-    const username = $("loginUsername").value
-        .trim()
-        .toLowerCase();
-
+    const username = $("loginUsername").value.trim().toLowerCase();
     const password = $("loginPassword").value;
 
     if (Date.now() < loginBlockedUntil) {
-        const seconds = Math.ceil((loginBlockedUntil - Date.now()) / 1000);
-        loginErrorEl.textContent = "Too many attempts. Try again in " + seconds + " seconds.";
+
+        const seconds = Math.ceil(
+            (loginBlockedUntil - Date.now()) / 1000
+        );
+
+        loginErrorEl.textContent =
+            "Too many attempts. Try again in " + seconds + " seconds.";
+
         return;
     }
 
@@ -3359,7 +3454,6 @@ loginFormEl.addEventListener("submit", async function(event) {
         const savedData = localStorage.getItem(AUTH_KEY);
 
         if (!savedData) {
-
             showAuthMode("setup");
             return;
         }
@@ -3371,8 +3465,7 @@ loginFormEl.addEventListener("submit", async function(event) {
             admin.salt
         );
 
-        const validUsername =
-            username === admin.username;
+        const validUsername = username === admin.username;
 
         const validPassword = comparePasswordHashes(
             enteredHash,
@@ -3388,14 +3481,22 @@ loginFormEl.addEventListener("submit", async function(event) {
         } else {
 
             failedLoginAttempts++;
+
             if (failedLoginAttempts >= MAX_LOGIN_ATTEMPTS) {
+
                 loginBlockedUntil = Date.now() + LOGIN_LOCKOUT_MS;
                 failedLoginAttempts = 0;
-                loginErrorEl.textContent = "Too many failed attempts. Login is temporarily locked for 30 seconds.";
+
+                loginErrorEl.textContent =
+                    "Too many failed attempts. Login locked for 30 seconds.";
+
             } else {
+
                 loginErrorEl.textContent =
                     "Incorrect username or password. Attempt " +
-                    failedLoginAttempts + " of " + MAX_LOGIN_ATTEMPTS + ".";
+                    failedLoginAttempts + " of " +
+                    MAX_LOGIN_ATTEMPTS + ".";
+
             }
 
             $("loginPassword").value = "";
@@ -3403,16 +3504,15 @@ loginFormEl.addEventListener("submit", async function(event) {
         }
 
     } catch (error) {
-
-        loginErrorEl.textContent =
-            "Login error: " + error.message;
-
+        loginErrorEl.textContent = "Login error: " + error.message;
     }
 
 });
 
 
-// SHOW / HIDE PASSWORD
+// =====================================
+// PASSWORD VISIBILITY
+// =====================================
 
 passwordToggleEl.addEventListener("click", function() {
 
@@ -3427,16 +3527,15 @@ passwordToggleEl.addEventListener("click", function() {
 });
 
 
-
+// =====================================
 // LOGOUT BUTTON
+// =====================================
 
 const logoutButton = document.createElement("button");
 
 logoutButton.type = "button";
 logoutButton.textContent = "🔒 LOGOUT";
 logoutButton.className = "auth-logout";
-
-
 
 logoutButton.style.cssText = `
     display: block;
@@ -3453,18 +3552,13 @@ logoutButton.style.cssText = `
     cursor: pointer;
 `;
 
-
-
 logoutButton.addEventListener("click", function() {
 
-    if (!confirm("Are you sure you want to logout?")) {
-        return;
-    }
+    if (!confirm("Are you sure you want to logout?")) return;
 
     lockApplication();
 
 });
-
 
 const dashboardSection = document.getElementById("dashboardSection");
 
@@ -3473,16 +3567,59 @@ if (dashboardSection) {
 }
 
 
-// Lock immediately when the app is backgrounded or the page loses visibility.
+// =====================================
+// BACKGROUND / GALLERY HANDLING
+// =====================================
+
 document.addEventListener("visibilitychange", function() {
-    if (document.hidden && isAuthenticated) {
-        lockApplication("Application locked when moved to the background.");
+
+    if (document.hidden) {
+
+        // Do not logout when opening Gallery or Android File Picker.
+        clearTimeout(inactivityTimer);
+
+        saveAuthenticatedSession();
+
+    } else if (isAuthenticated) {
+
+        lastActivityAt = Date.now();
+
+        saveAuthenticatedSession();
+
+        startInactivityTimer();
+
+    } else {
+
+        restoreAuthenticatedSession();
+
     }
+
+});
+
+
+// Save session when Android pauses or resumes the WebView.
+window.addEventListener("pagehide", function() {
+    saveAuthenticatedSession();
+});
+
+window.addEventListener("pageshow", function() {
+
+    if (!isAuthenticated) {
+        restoreAuthenticatedSession();
+    }
+
 });
 
 attachProtectedActivityListeners();
 
-// LOCK EVERY TIME THE APP IS RELOADED
-lockApplication();
+
+// =====================================
+// INITIALIZE AUTHENTICATION
+// =====================================
+
+if (!restoreAuthenticatedSession()) {
+    lockApplication();
+}
 
 console.log("Maritime Secure Login initialized.");
+

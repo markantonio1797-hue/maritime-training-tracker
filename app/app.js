@@ -3111,24 +3111,28 @@ let inactivityTimer = null;
 let failedLoginAttempts = 0;
 let loginBlockedUntil = 0;
 
-const INACTIVITY_TIMEOUT_MS = 5 * 60 * 1000;
+const INACTIVITY_TIMEOUT_MS = 2 * 60 * 1000;
 const MAX_LOGIN_ATTEMPTS = 5;
 const LOGIN_LOCKOUT_MS = 30 * 1000;
 
 
+
 // =====================================
-// SESSION MANAGEMENT
+// SESSION MANAGEMENT - 2 MIN AUTO LOGOUT
 // =====================================
 
 function startInactivityTimer() {
     clearTimeout(inactivityTimer);
 
-    if (!isAuthenticated || document.hidden) return;
+    if (!isAuthenticated) return;
 
-    const remaining = Math.max(
-        0,
-        INACTIVITY_TIMEOUT_MS - (Date.now() - lastActivityAt)
-    );
+    const elapsed = Date.now() - lastActivityAt;
+    const remaining = INACTIVITY_TIMEOUT_MS - elapsed;
+
+    if (remaining <= 0) {
+        lockApplication("Session expired due to inactivity.");
+        return;
+    }
 
     inactivityTimer = setTimeout(function() {
         lockApplication("Session expired due to inactivity.");
@@ -3137,9 +3141,10 @@ function startInactivityTimer() {
 
 
 function recordUserActivity() {
-    if (!isAuthenticated || document.hidden) return;
+    if (!isAuthenticated) return;
 
     lastActivityAt = Date.now();
+
     startInactivityTimer();
 }
 
@@ -3151,6 +3156,7 @@ function attachProtectedActivityListeners() {
         });
     });
 }
+
 
 
 // =====================================
@@ -3182,7 +3188,6 @@ function lockApplication(message) {
     }
 }
 
-
 // =====================================
 // RESTORE SESSION
 // =====================================
@@ -3205,7 +3210,9 @@ function restoreAuthenticatedSession() {
         ) {
 
             isAuthenticated = true;
-            lastActivityAt = Date.now();
+
+            // Preserve original activity timestamp
+            lastActivityAt = savedSession.lastActivity;
 
             authOverlayEl.style.display = "none";
 
@@ -3232,12 +3239,13 @@ function saveAuthenticatedSession() {
     try {
         localStorage.setItem(SESSION_KEY, JSON.stringify({
             active: true,
-            lastActivity: Date.now()
+            lastActivity: lastActivityAt
         }));
     } catch (error) {
         console.error("Session save error:", error);
     }
 }
+
 
 
 // =====================================
@@ -3566,25 +3574,47 @@ if (dashboardSection) {
     dashboardSection.appendChild(logoutButton);
 }
 
-
 // =====================================
-// BACKGROUND / GALLERY HANDLING
+// BACKGROUND / TAB HANDLING
 // =====================================
 
 document.addEventListener("visibilitychange", function() {
 
     if (document.hidden) {
 
-        // Do not logout when opening Gallery or Android File Picker.
+        // Preserve session timestamp when app goes background
         clearTimeout(inactivityTimer);
 
         saveAuthenticatedSession();
 
-    } else if (isAuthenticated) {
+    } else {
 
-        lastActivityAt = Date.now();
+        if (isAuthenticated) {
 
-        saveAuthenticatedSession();
+            // Check elapsed time without resetting activity
+            startInactivityTimer();
+
+        } else {
+
+            restoreAuthenticatedSession();
+
+        }
+
+    }
+
+});
+
+
+// Save session when Android pauses WebView
+window.addEventListener("pagehide", function() {
+    saveAuthenticatedSession();
+});
+
+
+// Restore or validate session when WebView resumes
+window.addEventListener("pageshow", function() {
+
+    if (isAuthenticated) {
 
         startInactivityTimer();
 
@@ -3596,21 +3626,6 @@ document.addEventListener("visibilitychange", function() {
 
 });
 
-
-// Save session when Android pauses or resumes the WebView.
-window.addEventListener("pagehide", function() {
-    saveAuthenticatedSession();
-});
-
-window.addEventListener("pageshow", function() {
-
-    if (!isAuthenticated) {
-        restoreAuthenticatedSession();
-    }
-
-});
-
-attachProtectedActivityListeners();
 
 
 // =====================================

@@ -796,7 +796,7 @@ function cancelSeaServiceEdit() {
 }
 
 // =====================================
-// SEA SERVICE - SAVE / UPDATE
+// SEA SERVICE - SAVE / UPDATE WITH FILES
 // =====================================
 
 $("seaServiceForm").addEventListener("submit", function(e) {
@@ -819,58 +819,149 @@ $("seaServiceForm").addEventListener("submit", function(e) {
     const signOffDate = $("signOffDate").value;
     const remarks = $("seaServiceRemarks").value.trim();
 
-    if (!vesselName || !vesselType || !shippingCompany ||
-        !seaRank || !signOnDate) {
+    // Get selected attachments
+    const selectedFiles = getSelectedFiles("seaServiceFiles");
+
+    // Validate required fields
+    if (
+        !vesselName ||
+        !vesselType ||
+        !shippingCompany ||
+        !seaRank ||
+        !signOnDate
+    ) {
         alert("Please complete all required fields.");
         return;
     }
 
+    // Validate dates
     if (signOffDate && signOffDate < signOnDate) {
         alert("Sign-off date cannot be earlier than Sign-on date.");
         return;
     }
 
-    const record = {
-        vesselName: vesselName,
-        imoNumber: imoNumber,
-        vesselType: vesselType,
-        shippingCompany: shippingCompany,
-        seaRank: seaRank,
-        signOnDate: signOnDate,
-        signOffDate: signOffDate,
-        remarks: remarks,
-        updatedAt: new Date().toISOString()
-    };
-
-    const tx = secureTransaction(SEA_SERVICE_STORE, "readwrite");
-    const store = tx.objectStore(SEA_SERVICE_STORE);
-
-    if (idValue !== "") {
-        record.id = Number(idValue);
-
-        store.put(record);
-
-    } else {
-        record.createdAt = new Date().toISOString();
-
-        store.add(record);
+    // Validate file types and sizes
+    if (!validateAttachments(selectedFiles)) {
+        return;
     }
 
-    tx.oncomplete = function() {
+    // Retrieve existing records
+    getAll(SEA_SERVICE_STORE, function(records) {
 
-        alert(idValue
-            ? "Sea service record updated successfully."
-            : "Sea service record saved successfully.");
+        const previous = idValue
+            ? records.find(function(r) {
+                return r.id === Number(idValue);
+            })
+            : null;
 
-        cancelSeaServiceEdit();
-        displaySeaService();
-    };
+        if (idValue && !previous) {
+            alert("Sea service record not found. Please refresh.");
+            return;
+        }
 
-    tx.onerror = function() {
-        alert("Unable to save sea service record.");
-    };
+        // Preserve existing attachments
+        const existingFiles =
+            Array.isArray(previous?.seaServiceFiles)
+                ? [...previous.seaServiceFiles]
+                : [];
+
+        // Build record
+        const record = {
+
+            vesselName: vesselName,
+            imoNumber: imoNumber,
+            vesselType: vesselType,
+            shippingCompany: shippingCompany,
+            seaRank: seaRank,
+
+            signOnDate: signOnDate,
+            signOffDate: signOffDate,
+
+            remarks: remarks,
+
+            seaServiceFiles: existingFiles,
+
+            createdAt: previous?.createdAt ||
+                new Date().toISOString(),
+
+            updatedAt: new Date().toISOString()
+        };
+
+        // Append newly selected attachments
+        selectedFiles.forEach(function(file) {
+
+            record.seaServiceFiles.push({
+
+                blob: file,
+                fileName: file.name,
+                fileType: file.type
+
+            });
+
+        });
+
+        let tx;
+
+        try {
+
+            tx = secureTransaction(
+                SEA_SERVICE_STORE,
+                "readwrite"
+            );
+
+            const store = tx.objectStore(SEA_SERVICE_STORE);
+
+            if (previous) {
+
+                record.id = previous.id;
+                store.put(record);
+
+            } else {
+
+                store.add(record);
+
+            }
+
+            tx.oncomplete = function() {
+
+                alert(
+                    previous
+                        ? "Sea service record updated successfully."
+                        : "Sea service record saved successfully."
+                );
+
+                cancelSeaServiceEdit();
+                displaySeaService();
+
+            };
+
+            tx.onerror = function() {
+
+                alert(
+                    "Unable to save sea service: " +
+                    (tx.error?.message || "Database error.")
+                );
+
+            };
+
+            tx.onabort = function() {
+
+                alert("Sea service save operation was cancelled.");
+
+            };
+
+        } catch (error) {
+
+            console.error("Sea service save error:", error);
+
+            alert("Unable to save sea service record.");
+
+        }
+
+    });
 
 });
+
 
 
 // =====================================

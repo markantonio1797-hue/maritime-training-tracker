@@ -3883,3 +3883,26 @@ button:active {
     border-radius: 12px !important;
     color: #f5c66a !important;
 }
+/* =====================================
+   NAVIGATION PAGE CARD ARTWORK
+===================================== */
+
+#navigationHomePage .training-menu {
+    background-image: url("./training-card.png") !important;
+}
+
+#navigationHomePage .document-menu {
+    background-image: url("./document-card.png") !important;
+}
+
+#navigationHomePage .medical-menu {
+    background-image: url("./medical-card.png") !important;
+}
+
+#navigationHomePage .sea-service-menu {
+    background-image: url("./sea-service-card.png") !important;
+}
+
+#navigationHomePage .archive-menu {
+    background-image: url("./file-storage-card.png") !important;
+}

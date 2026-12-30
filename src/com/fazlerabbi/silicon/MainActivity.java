@@ -77,6 +77,7 @@ public class MainActivity extends Activity {
     private static final String PREFS = "silicon_prefs";
 
     private WebView webView;
+    private WebView reportPrintWebView;
 
     private PermissionRequest pendingMediaRequest;
     private GeolocationPermissions.Callback pendingGeoCallback;

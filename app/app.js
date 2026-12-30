@@ -4642,13 +4642,13 @@ if (menuContent) {
 
             <button type="button" class="menu-page-button"
                 id="openNavigationPage">
-                ⚓ Navigation
+                 Navigation
                 <span>❯</span>
             </button>
 
             <button type="button" class="menu-page-button"
                 id="openBackupPage">
-                💾 Backup & Restore
+                Backup & Restore
                 <span>❯</span>
             </button>
 
@@ -4664,7 +4664,7 @@ if (menuContent) {
                 ← Back to Menu
             </button>
 
-            <h3>⚓ NAVIGATION</h3>
+            <h3>NAVIGATION</h3>
 
             <div id="menuNavigationContent"></div>
 
@@ -4678,7 +4678,7 @@ if (menuContent) {
                 ← Back to Menu
             </button>
 
-            <h3>💾 BACKUP & RESTORE</h3>
+            <h3>BACKUP & RESTORE</h3>
 
             <div id="menuBackupContent"></div>
 

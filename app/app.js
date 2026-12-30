@@ -4,6 +4,7 @@ const STORE_NAME = "trainings";
 const HISTORY_STORE = "renewalHistory";
 const DOCUMENT_STORE = "documents";
 const MEDICAL_STORE = "medical";
+const SEA_SERVICE_STORE = "seaService";
 
 let db;
 
@@ -32,7 +33,7 @@ function getStatus(date) {
     return "Valid";
 }
 
-const request = indexedDB.open(DB_NAME, 2);
+const request = indexedDB.open(DB_NAME, 3);
 
 request.onupgradeneeded = function(event) {
     const database = event.target.result;
@@ -43,27 +44,34 @@ request.onupgradeneeded = function(event) {
             autoIncrement: true
         });
     }
-
+    //HISTORY STORE
     if (!database.objectStoreNames.contains(HISTORY_STORE)) {
         database.createObjectStore(HISTORY_STORE, {
             keyPath: "id",
             autoIncrement: true
         });
     }
-
+     //DOCUMENT STORE
     if (!database.objectStoreNames.contains(DOCUMENT_STORE)) {
         database.createObjectStore(DOCUMENT_STORE, {
             keyPath: "id",
             autoIncrement: true
         });
     }
-
+     // MEDICAL STORE
     if (!database.objectStoreNames.contains(MEDICAL_STORE)) {
         database.createObjectStore(MEDICAL_STORE, {
             keyPath: "id",
             autoIncrement: true
         });
     }
+    // SEA SERVICE STORE
+    if (!database.objectStoreNames.contains(SEA_SERVICE_STORE)) {
+    database.createObjectStore(SEA_SERVICE_STORE, {
+        keyPath: "id",
+        autoIncrement: true
+    });
+}
 };
 
 request.onsuccess = function(event) {

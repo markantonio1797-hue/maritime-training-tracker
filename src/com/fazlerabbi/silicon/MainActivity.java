@@ -799,6 +799,99 @@ public void shareText(final String text) {
                 }
             });
         }
+        
+@JavascriptInterface
+public void printHtml(final String html) {
+
+    if (html == null || html.trim().isEmpty()) {
+        toast("No report content to print.");
+        return;
+    }
+
+    runOnUiThread(new Runnable() {
+        @Override
+        public void run() {
+
+            try {
+
+                if (reportPrintWebView == null) {
+                    reportPrintWebView = new WebView(MainActivity.this);
+
+                    WebSettings settings =
+                            reportPrintWebView.getSettings();
+
+                    settings.setJavaScriptEnabled(false);
+                    settings.setDomStorageEnabled(false);
+
+                    reportPrintWebView.setBackgroundColor(
+                            android.graphics.Color.WHITE
+                    );
+                }
+
+                reportPrintWebView.setWebViewClient(
+                    new WebViewClient() {
+
+                        @Override
+                        public void onPageFinished(
+                                WebView view,
+                                String url) {
+
+                            super.onPageFinished(view, url);
+
+                            try {
+
+                                PrintManager pm =
+                                    (PrintManager) getSystemService(
+                                        Context.PRINT_SERVICE
+                                    );
+
+                                String job =
+                                    "Sea-Service-Report-" +
+                                    System.currentTimeMillis();
+
+                                if (pm != null) {
+
+                                    pm.print(
+                                        job,
+                                        reportPrintWebView
+                                            .createPrintDocumentAdapter(job),
+                                        null
+                                    );
+
+                                } else {
+                                    toast("Print service unavailable.");
+                                }
+
+                            } catch (Exception e) {
+                                toast("Print failed: " + e.getMessage());
+                            }
+                        }
+                    }
+                );
+
+                String document =
+                    "<!DOCTYPE html>" +
+                    "<html><head>" +
+                    "<meta charset='UTF-8'>" +
+                    "</head><body>" +
+                    html +
+                    "</body></html>";
+
+                reportPrintWebView.loadDataWithBaseURL(
+                    "https://appassets.androidplatform.net/",
+                    document,
+                    "text/html",
+                    "UTF-8",
+                    null
+                );
+
+            } catch (Exception e) {
+                toast("Unable to prepare report: " + e.getMessage());
+            }
+        }
+    });
+}
+
 
         @JavascriptInterface
         public String saveFile(String name, String content) {

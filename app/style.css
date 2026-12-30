@@ -3741,4 +3741,82 @@ button:active {
         padding: 14px;
     }
 }
+/* =====================================
+   DASHBOARD HAMBURGER MENU
+===================================== */
 
+.dashboard-menu-toggle {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    width: 48px;
+    height: 44px;
+    margin: 12px 0 18px 15px;
+    padding: 9px;
+    background: #102b45;
+    border: 1px solid #f5c66a;
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+.dashboard-menu-toggle span {
+    display: block;
+    width: 100%;
+    height: 3px;
+    background: #f5c66a;
+    border-radius: 5px;
+}
+
+.dashboard-menu {
+    position: relative;
+    width: 100%;
+    margin: 0 0 20px;
+    padding: 16px;
+    background: #071a2c;
+    border: 1px solid #c99b45;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    box-sizing: border-box;
+}
+
+.dashboard-menu[hidden] {
+    display: none !important;
+}
+
+.dashboard-menu-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #c99b45;
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+}
+
+.dashboard-menu-header h3 {
+    margin: 0;
+    color: #f5c66a;
+    font-size: 16px;
+}
+
+#dashboardMenuClose {
+    width: 36px;
+    height: 36px;
+    color: white;
+    background: #183b59;
+    border: 1px solid #f5c66a;
+    border-radius: 8px;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.dashboard-menu-content h4 {
+    color: #f5c66a;
+    margin: 18px 0 10px;
+    font-size: 14px;
+    letter-spacing: 1px;
+}
+
+.dashboard-menu-content > :first-child {
+    margin-top: 0;
+}

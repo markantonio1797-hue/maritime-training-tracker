@@ -4612,3 +4612,56 @@ if (dashboardMenuToggle && dashboardMenu && dashboardMenuClose) {
     });
 
 }
+// =====================================
+// MOVE DASHBOARD ITEMS INTO MENU
+// =====================================
+
+const menuContent = document.querySelector(
+    "#dashboardMenu .dashboard-menu-content"
+);
+
+const navigationPanel = document.querySelector(
+    "#dashboardSection .section-navigation"
+);
+
+const backupPanel = document.querySelector(
+    "#dashboardSection .backup-panel"
+);
+
+const existingLogoutButton = document.querySelector(
+    "#dashboardSection .auth-logout"
+);
+
+if (menuContent) {
+
+    // Prepare menu sections
+    menuContent.innerHTML = `
+        <h4>⚓ NAVIGATION</h4>
+        <div id="menuNavigation"></div>
+
+        <h4>💾 BACKUP & RESTORE</h4>
+        <div id="menuBackup"></div>
+
+        <h4>🔒 ACCOUNT</h4>
+        <div id="menuLogout"></div>
+    `;
+
+    // Move existing Navigation
+    if (navigationPanel) {
+        document.getElementById("menuNavigation")
+            .appendChild(navigationPanel);
+    }
+
+    // Move existing Backup & Restore
+    if (backupPanel) {
+        document.getElementById("menuBackup")
+            .appendChild(backupPanel);
+    }
+
+    // Move existing Logout button
+    if (existingLogoutButton) {
+        document.getElementById("menuLogout")
+            .appendChild(existingLogoutButton);
+    }
+
+}

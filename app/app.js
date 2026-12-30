@@ -4612,8 +4612,9 @@ if (dashboardMenuToggle && dashboardMenu && dashboardMenuClose) {
     });
 
 }
+
 // =====================================
-// MOVE DASHBOARD ITEMS INTO MENU
+// DASHBOARD MENU PAGES
 // =====================================
 
 const menuContent = document.querySelector(
@@ -4634,34 +4635,110 @@ const existingLogoutButton = document.querySelector(
 
 if (menuContent) {
 
-    // Prepare menu sections
     menuContent.innerHTML = `
-        <h4>⚓ NAVIGATION</h4>
-        <div id="menuNavigation"></div>
 
-        <h4>💾 BACKUP & RESTORE</h4>
-        <div id="menuBackup"></div>
+        <!-- MAIN MENU -->
+        <div id="menuHome">
 
-        <h4>🔒 ACCOUNT</h4>
-        <div id="menuLogout"></div>
+            <button type="button" class="menu-page-button"
+                id="openNavigationPage">
+                ⚓ Navigation
+                <span>❯</span>
+            </button>
+
+            <button type="button" class="menu-page-button"
+                id="openBackupPage">
+                💾 Backup & Restore
+                <span>❯</span>
+            </button>
+
+            <div id="menuLogoutContent"></div>
+
+        </div>
+
+        <!-- NAVIGATION PAGE -->
+        <div id="menuNavigationPage" hidden>
+
+            <button type="button" class="menu-back-button"
+                id="backFromNavigation">
+                ← Back to Menu
+            </button>
+
+            <h3>⚓ NAVIGATION</h3>
+
+            <div id="menuNavigationContent"></div>
+
+        </div>
+
+        <!-- BACKUP PAGE -->
+        <div id="menuBackupPage" hidden>
+
+            <button type="button" class="menu-back-button"
+                id="backFromBackup">
+                ← Back to Menu
+            </button>
+
+            <h3>💾 BACKUP & RESTORE</h3>
+
+            <div id="menuBackupContent"></div>
+
+        </div>
     `;
 
     // Move existing Navigation
     if (navigationPanel) {
-        document.getElementById("menuNavigation")
+        document.getElementById("menuNavigationContent")
             .appendChild(navigationPanel);
     }
 
-    // Move existing Backup & Restore
+    // Move existing Backup panel
     if (backupPanel) {
-        document.getElementById("menuBackup")
+        document.getElementById("menuBackupContent")
             .appendChild(backupPanel);
     }
 
     // Move existing Logout button
     if (existingLogoutButton) {
-        document.getElementById("menuLogout")
+        document.getElementById("menuLogoutContent")
             .appendChild(existingLogoutButton);
     }
+
+    const menuHome = document.getElementById("menuHome");
+    const navigationPage =
+        document.getElementById("menuNavigationPage");
+    const backupPage =
+        document.getElementById("menuBackupPage");
+
+    // Open Navigation page
+    document.getElementById("openNavigationPage")
+        .addEventListener("click", function() {
+            menuHome.hidden = true;
+            navigationPage.hidden = false;
+            backupPage.hidden = true;
+        });
+
+    // Open Backup page
+    document.getElementById("openBackupPage")
+        .addEventListener("click", function() {
+            menuHome.hidden = true;
+            navigationPage.hidden = true;
+            backupPage.hidden = false;
+        });
+
+    // Back from Navigation
+    document.getElementById("backFromNavigation")
+        .addEventListener("click", function() {
+            navigationPage.hidden = true;
+            backupPage.hidden = true;
+            menuHome.hidden = false;
+        });
+
+    // Back from Backup
+    document.getElementById("backFromBackup")
+        .addEventListener("click", function() {
+            navigationPage.hidden = true;
+            backupPage.hidden = true;
+            menuHome.hidden = false;
+        });
 
 }

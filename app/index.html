@@ -639,67 +639,86 @@
         <p class="file-note">
             Record and manage your vessel employment history.
         </p>
+    
+<form id="seaServiceForm">
 
-        <form id="seaServiceForm">
+    <input type="hidden" id="seaServiceId">
 
-            <input type="hidden" id="seaServiceId">
+    <label for="vesselName">Vessel Name</label>
+    <input type="text" id="vesselName"
+        placeholder="Enter vessel name" required>
 
-            <label for="vesselName">Vessel Name</label>
-            <input type="text" id="vesselName"
-                placeholder="Enter vessel name" required>
+    <label for="imoNumber">IMO Number</label>
+    <input type="text" id="imoNumber"
+        placeholder="e.g. 9123456">
 
-            <label for="imoNumber">IMO Number</label>
-            <input type="text" id="imoNumber"
-                placeholder="e.g. 9123456">
+    <label for="vesselType">Vessel Type</label>
+    <select id="vesselType" required>
+        <option value="">Select Vessel Type</option>
+        <option>Bulk Carrier</option>
+        <option>Oil Tanker</option>
+        <option>Chemical Tanker</option>
+        <option>Container Ship</option>
+        <option>General Cargo</option>
+        <option>LNG Carrier</option>
+        <option>LPG Carrier</option>
+        <option>Passenger Ship</option>
+        <option>Offshore Vessel</option>
+        <option>Other</option>
+    </select>
 
-            <label for="vesselType">Vessel Type</label>
-            <select id="vesselType" required>
-                <option value="">Select Vessel Type</option>
-                <option>Bulk Carrier</option>
-                <option>Oil Tanker</option>
-                <option>Chemical Tanker</option>
-                <option>Container Ship</option>
-                <option>General Cargo</option>
-                <option>LNG Carrier</option>
-                <option>LPG Carrier</option>
-                <option>Passenger Ship</option>
-                <option>Offshore Vessel</option>
-                <option>Other</option>
-            </select>
+    <label for="shippingCompany">Shipping Company</label>
+    <input type="text" id="shippingCompany"
+        placeholder="Enter company name" required>
 
-            <label for="shippingCompany">Shipping Company</label>
-            <input type="text" id="shippingCompany"
-                placeholder="Enter company name" required>
+    <label for="seaRank">Rank / Position</label>
+    <input type="text" id="seaRank"
+        placeholder="e.g. Engine Cadet, 4th Engineer"
+        required>
 
-            <label for="seaRank">Rank / Position</label>
-            <input type="text" id="seaRank"
-                placeholder="e.g. Engine Cadet, 4th Engineer"
-                required>
+    <label for="signOnDate">Sign-on Date</label>
+    <input type="date" id="signOnDate" required>
 
-            <label for="signOnDate">Sign-on Date</label>
-            <input type="date" id="signOnDate" required>
+    <label for="signOffDate">Sign-off Date</label>
+    <input type="date" id="signOffDate">
 
-            <label for="signOffDate">Sign-off Date</label>
-            <input type="date" id="signOffDate">
+    <p class="file-note">
+        Leave Sign-off Date blank if currently onboard.
+    </p>
 
-            <p class="file-note">
-                Leave Sign-off Date blank if currently onboard.
-            </p>
+    <label for="seaServiceFiles">
+        Sea Service Supporting Documents
+    </label>
 
-            <label for="seaServiceRemarks">Remarks</label>
-            <textarea id="seaServiceRemarks"
-                rows="3"
-                placeholder="Additional information"></textarea>
+    <input
+        type="file"
+        id="seaServiceFiles"
+        accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+        multiple
+    >
 
-            <button type="submit" id="saveSeaService">
-                Save Sea Service
-            </button>
+    <p class="file-note">
+        Accepted: PDF, JPG and PNG. Maximum 10 MB per file.
+        You can upload multiple documents.
+    </p>
 
-            <button type="button" id="cancelSeaServiceEdit" hidden>
-                Cancel Edit
-            </button>
+    <div id="seaServiceAttachmentList"></div>
 
-        </form>
+    <label for="seaServiceRemarks">Remarks</label>
+    <textarea id="seaServiceRemarks"
+        rows="3"
+        placeholder="Additional information"></textarea>
+
+    <button type="submit" id="saveSeaService">
+        Save Sea Service
+    </button>
+
+    <button type="button" id="cancelSeaServiceEdit" hidden>
+        Cancel Edit
+    </button>
+
+</form>
+
     </section>
 
     <section class="panel">

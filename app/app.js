@@ -4573,3 +4573,42 @@ if (!restoreAuthenticatedSession()) {
 
 console.log("Maritime Secure Login initialized.");
 
+// =====================================
+// DASHBOARD HAMBURGER MENU
+// =====================================
+
+const dashboardMenuToggle =
+    document.getElementById("dashboardMenuToggle");
+
+const dashboardMenu =
+    document.getElementById("dashboardMenu");
+
+const dashboardMenuClose =
+    document.getElementById("dashboardMenuClose");
+
+
+if (dashboardMenuToggle && dashboardMenu && dashboardMenuClose) {
+
+    dashboardMenuToggle.addEventListener("click", function() {
+
+        dashboardMenu.hidden = !dashboardMenu.hidden;
+
+        dashboardMenuToggle.setAttribute(
+            "aria-expanded",
+            String(!dashboardMenu.hidden)
+        );
+
+    });
+
+    dashboardMenuClose.addEventListener("click", function() {
+
+        dashboardMenu.hidden = true;
+
+        dashboardMenuToggle.setAttribute(
+            "aria-expanded",
+            "false"
+        );
+
+    });
+
+}

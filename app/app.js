@@ -464,6 +464,239 @@ if (attachments.length) {
     });
 }
 
+// ============================================
+// PROFESSIONAL SEA SERVICE REPORT GENERATOR
+// ============================================
+
+function generateSeaServiceReport() {
+
+    if (!db || !isAuthenticated) {
+        alert("Please unlock the application first.");
+        return;
+    }
+
+    const seafarerName =
+        $("reportSeafarerName").value.trim();
+
+    const seafarerRank =
+        $("reportSeafarerRank").value.trim();
+
+    if (!seafarerName) {
+        alert("Please enter the seafarer's full name.");
+        return;
+    }
+
+    getAll(SEA_SERVICE_STORE, function(records) {
+
+        if (!records || records.length === 0) {
+            alert("No sea service records available.");
+            return;
+        }
+
+        const sortedRecords = [...records].sort(function(a, b) {
+            return (a.signOnDate || "").localeCompare(
+                b.signOnDate || ""
+            );
+        });
+
+        const totalDays = calculateUniqueSeaServiceDays(records);
+
+        const rows = sortedRecords.map(function(record, index) {
+
+            const days = calculateSeaService(
+                record.signOnDate,
+                record.signOffDate
+            );
+
+            const status = record.signOffDate
+                ? "Completed"
+                : "Currently Onboard";
+
+            return `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${escapeReportHTML(record.vesselName)}</td>
+                    <td>${escapeReportHTML(record.imoNumber || "N/A")}</td>
+                    <td>${escapeReportHTML(record.vesselType)}</td>
+                    <td>${escapeReportHTML(record.shippingCompany)}</td>
+                    <td>${escapeReportHTML(record.seaRank)}</td>
+                    <td>${record.signOnDate || "N/A"}</td>
+                    <td>${record.signOffDate || "Present"}</td>
+                    <td>${days}</td>
+                    <td>${status}</td>
+                </tr>
+            `;
+        }).join("");
+
+        const preview = $("seaServiceReportPreview");
+
+        preview.innerHTML = `
+            <div id="professionalSeaServiceReport">
+
+                <div class="report-header">
+                    <h1>SEA SERVICE RECORD</h1>
+                    <p>PROFESSIONAL EMPLOYMENT HISTORY</p>
+                </div>
+
+                <h3>SEAFARER INFORMATION</h3>
+
+                <table class="report-info">
+                    <tr>
+                        <th>Full Name</th>
+                        <td>${escapeReportHTML(seafarerName)}</td>
+                    </tr>
+                    <tr>
+                        <th>Current / Highest Rank</th>
+                        <td>${escapeReportHTML(seafarerRank || "Not specified")}</td>
+                    </tr>
+                    <tr>
+                        <th>Report Date</th>
+                        <td>${new Date().toLocaleDateString()}</td>
+                    </tr>
+                </table>
+
+                <h3>SEA SERVICE SUMMARY</h3>
+
+                <div class="report-summary">
+                    <div>
+                        <strong>${totalDays}</strong>
+                        <span>Total Unique Service Days</span>
+                    </div>
+                    <div>
+                        <strong>${records.length}</strong>
+                        <span>Total Contracts</span>
+                    </div>
+                </div>
+
+                <h3>VESSEL EMPLOYMENT HISTORY</h3>
+
+                <div class="report-table-wrap">
+                    <table class="report-history">
+                        <thead>
+                            <tr>
+                                <th>No.</th>
+                                <th>Vessel</th>
+                                <th>IMO</th>
+                                <th>Type</th>
+                                <th>Company</th>
+                                <th>Rank</th>
+                                <th>Sign-on</th>
+                                <th>Sign-off</th>
+                                <th>Days</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                </div>
+
+                <p class="report-note">
+                    This report is generated from the sea service
+                    records stored in Maritime Training Tracker PRO.
+                    Please verify all entries against official
+                    discharge books, certificates, and company records.
+                </p>
+
+                <div class="report-footer">
+                    MARITIME TRAINING TRACKER PRO
+                </div>
+
+            </div>
+        `;
+
+        preview.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    });
+}
+
+
+// Escape user-entered text before inserting it into HTML
+function escapeReportHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function(char) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[char];
+    });
+}
+
+
+// Merge overlapping service periods to avoid double-counting
+function calculateUniqueSeaServiceDays(records) {
+
+    const intervals = records
+        .filter(function(record) {
+            return record.signOnDate;
+        })
+        .map(function(record) {
+
+            const start = new Date(
+                record.signOnDate + "T00:00:00"
+            );
+
+            const end = record.signOffDate
+                ? new Date(record.signOffDate + "T00:00:00")
+                : new Date();
+
+            return {
+                start: Date.UTC(
+                    start.getFullYear(),
+                    start.getMonth(),
+                    start.getDate()
+                ),
+                end: Date.UTC(
+                    end.getFullYear(),
+                    end.getMonth(),
+                    end.getDate()
+                )
+            };
+        })
+        .filter(function(interval) {
+            return interval.end >= interval.start;
+        })
+        .sort(function(a, b) {
+            return a.start - b.start;
+        });
+
+    if (!intervals.length) return 0;
+
+    let total = 0;
+    let currentStart = intervals[0].start;
+    let currentEnd = intervals[0].end;
+
+    intervals.slice(1).forEach(function(interval) {
+
+        if (interval.start <= currentEnd + 86400000) {
+            currentEnd = Math.max(currentEnd, interval.end);
+        } else {
+            total += Math.floor(
+                (currentEnd - currentStart) / 86400000
+            ) + 1;
+
+            currentStart = interval.start;
+            currentEnd = interval.end;
+        }
+    });
+
+    total += Math.floor(
+        (currentEnd - currentStart) / 86400000
+    ) + 1;
+
+    return total;
+}
+
+
+// Report button
+$("generateSeaServiceReport").addEventListener(
+    "click",
+    generateSeaServiceReport
+);
+
 
 // =====================================
 // SEA SERVICE DISPLAY ENGINE

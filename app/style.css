@@ -1283,20 +1283,6 @@ button:active {
 }
 /* SEA SERVICE MENU IMAGE */
 
-.sea-service-menu .nav-icon {
-    display: block;
-    width: 65px;
-    height: 65px;
-    font-size: 0;
-    background-image: url("assets/sea-service-card.png");
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    border-radius: 12px;
-    border: 1px solid #c9a44c;
-    box-shadow: 0 3px 10px #00000050;
-}
-
 .sea-service-menu {
     border-top: 3px solid #c9a44c !important;
 }
@@ -1529,7 +1515,9 @@ button:active {
 #dashboardSection .archive-menu::before {
     background-image: url("file-storage-card.png");
 }
-
+#dashboardSection .sea-service-menu::before {
+    background-image: url("sea-service-card.png");
+}
 /* HIDE OLD EMOJI ICONS */
 
 #dashboardSection .nav-icon {

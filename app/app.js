@@ -615,6 +615,7 @@ function generateSeaServiceReport() {
 // SEA SERVICE REPORT PRINT / SAVE AS PDF
 // ============================================
 
+
 function printSeaServiceReport() {
 
     const report = $("professionalSeaServiceReport");
@@ -624,27 +625,19 @@ function printSeaServiceReport() {
         return;
     }
 
-    const printWindow = window.open("", "_blank");
-
-    if (!printWindow) {
-        alert("Unable to open print window. Please allow pop-ups.");
+    if (
+        !window.Native ||
+        typeof Native.printHtml !== "function"
+    ) {
+        alert("Native Android printing is unavailable. Please use the installed updated APK.");
         return;
     }
 
-    const reportHTML = report.outerHTML;
+    try {
 
-    printWindow.document.open();
+        const reportHTML = report.outerHTML;
 
-    printWindow.document.write(`
-        <!DOCTYPE html>
-        <html>
-        <head>
-            <meta charset="UTF-8">
-            <meta name="viewport"
-                content="width=device-width, initial-scale=1.0">
-
-            <title>Professional Sea Service Report</title>
-
+        const printStyles = `
             <style>
                 @page {
                     size: A4 landscape;
@@ -674,32 +667,31 @@ function printSeaServiceReport() {
                 }
 
                 .report-header {
-                    background: #071a33 !important;
-                    color: #d6b45c !important;
+                    background: #071a33;
+                    color: #d6b45c;
                     text-align: center;
                     padding: 22px;
                     border-bottom: 5px solid #c9a44c;
-                    margin-bottom: 20px;
                 }
 
-                .report-header h1 {
-                    margin: 0;
-                    font-size: 24px;
+                .report-summary {
+                    display: flex;
+                    gap: 10px;
                 }
 
-                .report-header p {
-                    color: white !important;
-                    font-size: 11px;
+                .report-summary div {
+                    flex: 1;
+                    background: #071a33;
+                    color: white;
+                    padding: 12px;
+                    text-align: center;
+                    border-bottom: 4px solid #c9a44c;
                 }
 
-                h3 {
-                    color: #071a33;
-                    border-left: 5px solid #c9a44c;
-                    padding: 8px;
-                    margin-top: 20px;
-                    font-size: 13px;
-                    page-break-after: avoid;
-                    break-after: avoid;
+                .report-summary strong {
+                    display: block;
+                    color: #e0bd62;
+                    font-size: 22px;
                 }
 
                 table {
@@ -715,101 +707,37 @@ function printSeaServiceReport() {
                     overflow-wrap: anywhere;
                 }
 
-                .report-info th {
-                    background: #edf1f6;
-                }
-
-                .report-summary {
-                    display: flex;
-                    gap: 10px;
-                    margin: 12px 0;
-                }
-
-                .report-summary div {
-                    flex: 1;
-                    background: #071a33 !important;
-                    color: white !important;
-                    padding: 12px;
-                    text-align: center;
-                    border-bottom: 4px solid #c9a44c;
-                }
-
-                .report-summary strong {
-                    display: block;
-                    color: #e0bd62 !important;
-                    font-size: 22px;
-                }
-
-                .report-summary span {
-                    display: block;
-                    font-size: 9px;
-                }
-
-                .report-history {
-                    table-layout: fixed;
-                }
-
                 .report-history thead {
                     display: table-header-group;
+                    background: #071a33;
+                    color: white;
                 }
 
                 .report-history tr {
                     break-inside: avoid;
-                    page-break-inside: avoid;
-                }
-
-                .report-history th {
-                    background: #071a33 !important;
-                    color: white !important;
-                    font-size: 8px;
-                }
-
-                .report-history tbody tr:nth-child(even) {
-                    background: #f1f4f8 !important;
                 }
 
                 .report-note {
                     margin-top: 20px;
                     padding: 10px;
-                    background: #f5f6f8 !important;
+                    background: #f5f6f8;
                     border-left: 3px solid #c9a44c;
                     font-size: 9px;
-                    line-height: 1.5;
-                }
-
-                .report-footer {
-                    margin-top: 20px;
-                    padding-top: 10px;
-                    border-top: 2px solid #c9a44c;
-                    text-align: center;
-                    font-size: 9px;
-                    font-weight: bold;
-                }
-
-                @media print {
-                    body {
-                        print-color-adjust: exact !important;
-                    }
                 }
             </style>
-        </head>
+        `;
 
-        <body>
-            ${reportHTML}
+        Native.printHtml(
+            printStyles + reportHTML
+        );
 
-            <script>
-                window.onload = function() {
-                    setTimeout(function() {
-                        window.print();
-                    }, 500);
-                };
-            <\/script>
-        </body>
-        </html>
-    `);
-
-    printWindow.document.close();
+    } catch (error) {
+        console.error("Print error:", error);
+        alert("Unable to print report: " + error.message);
+    }
 }
+
+
 
 
 // Connect Print Button

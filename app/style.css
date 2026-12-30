@@ -1858,7 +1858,9 @@ button:active {
 #dashboardSection .archive-menu {
     background-image: url("./file-storage-card.png") !important;
 }
-
+#dashboardSection .sea-service-menu {
+    background-image: url("./sea-service-card.png") !important;
+}
 /* DARK TITLE OVERLAY */
 
 #dashboardSection .section-navigation .nav-button::after {

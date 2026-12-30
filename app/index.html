@@ -612,6 +612,111 @@
 
     </section>
     
+<!-- SEA SERVICE SECTION -->
+<section id="seaServiceSection" class="app-section" hidden>
+
+    <button type="button" class="nav-button"
+        data-section="dashboardSection">
+        ← Back to Dashboard
+    </button>
+
+    <section class="panel">
+
+        <h2>⚓ Sea Service Record</h2>
+
+        <p class="file-note">
+            Record and manage your vessel employment history.
+        </p>
+
+        <form id="seaServiceForm">
+
+            <input type="hidden" id="seaServiceId">
+
+            <label for="vesselName">Vessel Name</label>
+            <input type="text" id="vesselName"
+                placeholder="Enter vessel name" required>
+
+            <label for="imoNumber">IMO Number</label>
+            <input type="text" id="imoNumber"
+                placeholder="e.g. 9123456">
+
+            <label for="vesselType">Vessel Type</label>
+            <select id="vesselType" required>
+                <option value="">Select Vessel Type</option>
+                <option>Bulk Carrier</option>
+                <option>Oil Tanker</option>
+                <option>Chemical Tanker</option>
+                <option>Container Ship</option>
+                <option>General Cargo</option>
+                <option>LNG Carrier</option>
+                <option>LPG Carrier</option>
+                <option>Passenger Ship</option>
+                <option>Offshore Vessel</option>
+                <option>Other</option>
+            </select>
+
+            <label for="shippingCompany">Shipping Company</label>
+            <input type="text" id="shippingCompany"
+                placeholder="Enter company name" required>
+
+            <label for="seaRank">Rank / Position</label>
+            <input type="text" id="seaRank"
+                placeholder="e.g. Engine Cadet, 4th Engineer"
+                required>
+
+            <label for="signOnDate">Sign-on Date</label>
+            <input type="date" id="signOnDate" required>
+
+            <label for="signOffDate">Sign-off Date</label>
+            <input type="date" id="signOffDate">
+
+            <p class="file-note">
+                Leave Sign-off Date blank if currently onboard.
+            </p>
+
+            <label for="seaServiceRemarks">Remarks</label>
+            <textarea id="seaServiceRemarks"
+                rows="3"
+                placeholder="Additional information"></textarea>
+
+            <button type="submit" id="saveSeaService">
+                Save Sea Service
+            </button>
+
+            <button type="button" id="cancelSeaServiceEdit" hidden>
+                Cancel Edit
+            </button>
+
+        </form>
+    </section>
+
+    <section class="panel">
+
+        <h2>Sea Service Summary</h2>
+
+        <div id="seaServiceSummary">
+            <p>Total Sea Service: 0 days</p>
+            <p>Total Vessels: 0</p>
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Vessel History</h2>
+
+        <input type="search" id="seaServiceSearch"
+            placeholder="Search vessel or company...">
+
+        <div id="seaServiceList">
+            <p>No sea service records yet.</p>
+        </div>
+
+    </section>
+
+</section>
+<!-- END SEA SERVICE SECTION -->
+
     <section id="archiveSection" class="app-section" hidden>
      <button
     type="button"

@@ -696,6 +696,87 @@ function displaySeaService() {
     });
 }
 
+// =====================================
+// SEA SERVICE - EDIT RECORD
+// =====================================
+
+function editSeaService(id) {
+    if (!db) return;
+
+    getAll(SEA_SERVICE_STORE, function(records) {
+
+        const record = records.find(function(r) {
+            return r.id === id;
+        });
+
+        if (!record) {
+            alert("Sea service record not found.");
+            return;
+        }
+
+        $("seaServiceId").value = record.id;
+        $("vesselName").value = record.vesselName || "";
+        $("imoNumber").value = record.imoNumber || "";
+        $("vesselType").value = record.vesselType || "";
+        $("shippingCompany").value = record.shippingCompany || "";
+        $("seaRank").value = record.seaRank || "";
+        $("signOnDate").value = record.signOnDate || "";
+        $("signOffDate").value = record.signOffDate || "";
+        $("seaServiceRemarks").value = record.remarks || "";
+
+        $("saveSeaService").textContent = "Update Sea Service";
+        $("cancelSeaServiceEdit").hidden = false;
+
+        $("seaServiceForm").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    });
+}
+
+
+// =====================================
+// SEA SERVICE - DELETE RECORD
+// =====================================
+
+function deleteSeaService(id) {
+
+    if (!db) return;
+
+    const confirmed = confirm(
+        "Are you sure you want to delete this sea service record?"
+    );
+
+    if (!confirmed) return;
+
+    const tx = secureTransaction(SEA_SERVICE_STORE, "readwrite");
+
+    tx.objectStore(SEA_SERVICE_STORE).delete(id);
+
+    tx.oncomplete = function() {
+        alert("Sea service record deleted successfully.");
+        displaySeaService();
+    };
+
+    tx.onerror = function() {
+        alert("Unable to delete sea service record.");
+    };
+}
+
+
+// =====================================
+// SEA SERVICE - CANCEL EDIT
+// =====================================
+
+function cancelSeaServiceEdit() {
+
+    $("seaServiceForm").reset();
+    $("seaServiceId").value = "";
+
+    $("saveSeaService").textContent = "Save Sea Service";
+    $("cancelSeaServiceEdit").hidden = true;
+}
+
 // EDIT DOCUMENT
 
 

@@ -4586,32 +4586,45 @@ const dashboardMenu =
 const dashboardMenuClose =
     document.getElementById("dashboardMenuClose");
 
-
 if (dashboardMenuToggle && dashboardMenu && dashboardMenuClose) {
 
+    function openDashboardMenu() {
+        dashboardMenu.hidden = false;
+
+        requestAnimationFrame(function() {
+            requestAnimationFrame(function() {
+                dashboardMenu.classList.add("menu-open");
+            });
+        });
+
+        dashboardMenuToggle.setAttribute("aria-expanded", "true");
+    }
+
+    function closeDashboardMenu() {
+        dashboardMenu.classList.remove("menu-open");
+
+        dashboardMenuToggle.setAttribute("aria-expanded", "false");
+
+        setTimeout(function() {
+            if (!dashboardMenu.classList.contains("menu-open")) {
+                dashboardMenu.hidden = true;
+            }
+        }, 450);
+    }
+
     dashboardMenuToggle.addEventListener("click", function() {
-
-        dashboardMenu.hidden = !dashboardMenu.hidden;
-
-        dashboardMenuToggle.setAttribute(
-            "aria-expanded",
-            String(!dashboardMenu.hidden)
-        );
-
+        if (dashboardMenu.hidden) {
+            openDashboardMenu();
+        } else {
+            closeDashboardMenu();
+        }
     });
 
     dashboardMenuClose.addEventListener("click", function() {
-
-        dashboardMenu.hidden = true;
-
-        dashboardMenuToggle.setAttribute(
-            "aria-expanded",
-            "false"
-        );
-
+        closeDashboardMenu();
     });
-
 }
+
 
 // =====================================
 // DASHBOARD MENU PAGES

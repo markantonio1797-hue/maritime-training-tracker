@@ -3820,3 +3820,66 @@ button:active {
 .dashboard-menu-content > :first-child {
     margin-top: 0;
 }
+/* =====================================
+   MARITIME MENU PAGES
+===================================== */
+
+.menu-page-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 17px;
+    margin: 12px 0;
+    background: linear-gradient(135deg, #102b45, #071a2c);
+    color: #f5c66a;
+    border: 1px solid #c99b45;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    text-align: left;
+    cursor: pointer;
+}
+
+.menu-page-button span {
+    color: #f5c66a;
+    font-size: 20px;
+}
+
+.menu-back-button {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 18px;
+    background: #183b59;
+    color: #ffffff;
+    border: 1px solid #c99b45;
+    border-radius: 9px;
+    font-weight: bold;
+    text-align: left;
+    cursor: pointer;
+}
+
+#menuNavigationPage h3,
+#menuBackupPage h3 {
+    color: #f5c66a;
+    margin: 15px 0;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #c99b45;
+}
+
+#menuNavigationPage [hidden],
+#menuBackupPage [hidden] {
+    display: none !important;
+}
+
+#menuLogoutContent .auth-logout {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 12px 0 !important;
+    padding: 15px !important;
+    background: linear-gradient(135deg, #102b45, #071a2c) !important;
+    border: 1px solid #c99b45 !important;
+    border-radius: 12px !important;
+    color: #f5c66a !important;
+}

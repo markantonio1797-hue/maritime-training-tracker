@@ -4696,11 +4696,15 @@ if (navigationPanel && navigationHomeContent) {
     navigationHomeContent.appendChild(navigationPanel);
 }
 
-    // Move existing Backup panel
-    if (backupPanel) {
-        document.getElementById("menuBackupContent")
-            .appendChild(backupPanel);
-    }
+    // Move existing Backup panel to independent page
+
+const backupHomeContent = document.getElementById(
+    "backupHomeContent"
+);
+
+if (backupPanel && backupHomeContent) {
+    backupHomeContent.appendChild(backupPanel);
+}
 
     // Move existing Logout button
     if (existingLogoutButton) {
@@ -4749,13 +4753,40 @@ document.getElementById("openNavigationPage")
 
     });
 
-    // Open Backup page
-    document.getElementById("openBackupPage")
-        .addEventListener("click", function() {
-            menuHome.hidden = true;
-            navigationPage.hidden = true;
-            backupPage.hidden = false;
+    // OPEN INDEPENDENT BACKUP PAGE
+
+document.getElementById("openBackupPage")
+    .addEventListener("click", function() {
+
+        const backupHomePage =
+            document.getElementById("backupHomePage");
+
+        // Close hamburger menu
+        dashboardMenu.hidden = true;
+
+        dashboardMenuToggle.setAttribute(
+            "aria-expanded",
+            "false"
+        );
+
+        // Hide all application sections
+        document.querySelectorAll(".app-section").forEach(
+            function(section) {
+                section.hidden = true;
+                section.classList.remove("active");
+            }
+        );
+
+        // Show independent Backup page
+        backupHomePage.hidden = false;
+        backupHomePage.classList.add("active");
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
         });
+
+    });
 
     // Back from Navigation
     document.getElementById("backFromNavigation")

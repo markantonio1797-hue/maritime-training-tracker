@@ -101,14 +101,22 @@ function secureTransaction(storeNames, mode) {
     return db.transaction(storeNames, mode);
 }
 
+
 function refreshProtectedViews() {
     if (!isAuthenticated || !db) return;
+
     displayTrainings();
     displayRenewalHistory();
     displayDocuments();
     displayMedicalRecords();
     displayArchive();
+
+    // SEA SERVICE
+    if (typeof displaySeaService === "function") {
+        displaySeaService();
+    }
 }
+
 
 function getAll(storeName, callback) {
     if (!isAuthenticated || !db) return;

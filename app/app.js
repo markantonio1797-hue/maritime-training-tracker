@@ -611,6 +611,213 @@ function generateSeaServiceReport() {
     });
 }
 
+// ============================================
+// SEA SERVICE REPORT PRINT / SAVE AS PDF
+// ============================================
+
+function printSeaServiceReport() {
+
+    const report = $("professionalSeaServiceReport");
+
+    if (!report) {
+        alert("Please generate the Sea Service Report first.");
+        return;
+    }
+
+    const printWindow = window.open("", "_blank");
+
+    if (!printWindow) {
+        alert("Unable to open print window. Please allow pop-ups.");
+        return;
+    }
+
+    const reportHTML = report.outerHTML;
+
+    printWindow.document.open();
+
+    printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport"
+                content="width=device-width, initial-scale=1.0">
+
+            <title>Professional Sea Service Report</title>
+
+            <style>
+                @page {
+                    size: A4 landscape;
+                    margin: 12mm;
+                }
+
+                * {
+                    box-sizing: border-box;
+                    -webkit-print-color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                }
+
+                body {
+                    margin: 0;
+                    padding: 0;
+                    background: white;
+                    color: #172337;
+                    font-family: Arial, sans-serif;
+                }
+
+                #professionalSeaServiceReport {
+                    width: 100%;
+                    min-width: 0;
+                    padding: 0;
+                    border: none;
+                    border-radius: 0;
+                }
+
+                .report-header {
+                    background: #071a33 !important;
+                    color: #d6b45c !important;
+                    text-align: center;
+                    padding: 22px;
+                    border-bottom: 5px solid #c9a44c;
+                    margin-bottom: 20px;
+                }
+
+                .report-header h1 {
+                    margin: 0;
+                    font-size: 24px;
+                }
+
+                .report-header p {
+                    color: white !important;
+                    font-size: 11px;
+                }
+
+                h3 {
+                    color: #071a33;
+                    border-left: 5px solid #c9a44c;
+                    padding: 8px;
+                    margin-top: 20px;
+                    font-size: 13px;
+                    page-break-after: avoid;
+                    break-after: avoid;
+                }
+
+                table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    font-size: 9px;
+                }
+
+                th, td {
+                    border: 1px solid #cbd2dc;
+                    padding: 6px 4px;
+                    text-align: left;
+                    overflow-wrap: anywhere;
+                }
+
+                .report-info th {
+                    background: #edf1f6;
+                }
+
+                .report-summary {
+                    display: flex;
+                    gap: 10px;
+                    margin: 12px 0;
+                }
+
+                .report-summary div {
+                    flex: 1;
+                    background: #071a33 !important;
+                    color: white !important;
+                    padding: 12px;
+                    text-align: center;
+                    border-bottom: 4px solid #c9a44c;
+                }
+
+                .report-summary strong {
+                    display: block;
+                    color: #e0bd62 !important;
+                    font-size: 22px;
+                }
+
+                .report-summary span {
+                    display: block;
+                    font-size: 9px;
+                }
+
+                .report-history {
+                    table-layout: fixed;
+                }
+
+                .report-history thead {
+                    display: table-header-group;
+                }
+
+                .report-history tr {
+                    break-inside: avoid;
+                    page-break-inside: avoid;
+                }
+
+                .report-history th {
+                    background: #071a33 !important;
+                    color: white !important;
+                    font-size: 8px;
+                }
+
+                .report-history tbody tr:nth-child(even) {
+                    background: #f1f4f8 !important;
+                }
+
+                .report-note {
+                    margin-top: 20px;
+                    padding: 10px;
+                    background: #f5f6f8 !important;
+                    border-left: 3px solid #c9a44c;
+                    font-size: 9px;
+                    line-height: 1.5;
+                }
+
+                .report-footer {
+                    margin-top: 20px;
+                    padding-top: 10px;
+                    border-top: 2px solid #c9a44c;
+                    text-align: center;
+                    font-size: 9px;
+                    font-weight: bold;
+                }
+
+                @media print {
+                    body {
+                        print-color-adjust: exact !important;
+                    }
+                }
+            </style>
+        </head>
+
+        <body>
+            ${reportHTML}
+
+            <script>
+                window.onload = function() {
+                    setTimeout(function() {
+                        window.print();
+                    }, 500);
+                };
+            <\/script>
+        </body>
+        </html>
+    `);
+
+    printWindow.document.close();
+}
+
+
+// Connect Print Button
+$("printSeaServiceReport").addEventListener(
+    "click",
+    printSeaServiceReport
+);
+
 
 // Escape user-entered text before inserting it into HTML
 function escapeReportHTML(value) {

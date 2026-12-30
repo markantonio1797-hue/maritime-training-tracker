@@ -4714,13 +4714,40 @@ if (navigationPanel && navigationHomeContent) {
     const backupPage =
         document.getElementById("menuBackupPage");
 
-    // Open Navigation page
-    document.getElementById("openNavigationPage")
-        .addEventListener("click", function() {
-            menuHome.hidden = true;
-            navigationPage.hidden = false;
-            backupPage.hidden = true;
+    // OPEN INDEPENDENT NAVIGATION PAGE
+
+document.getElementById("openNavigationPage")
+    .addEventListener("click", function() {
+
+        const navigationHomePage =
+            document.getElementById("navigationHomePage");
+
+        // Close hamburger menu
+        dashboardMenu.hidden = true;
+
+        dashboardMenuToggle.setAttribute(
+            "aria-expanded",
+            "false"
+        );
+
+        // Hide other application sections
+        document.querySelectorAll(".app-section").forEach(
+            function(section) {
+                section.hidden = true;
+                section.classList.remove("active");
+            }
+        );
+
+        // Show independent Navigation page
+        navigationHomePage.hidden = false;
+        navigationHomePage.classList.add("active");
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
         });
+
+    });
 
     // Open Backup page
     document.getElementById("openBackupPage")

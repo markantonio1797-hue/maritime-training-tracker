@@ -3906,3 +3906,89 @@ button:active {
 #navigationHomePage .archive-menu {
     background-image: url("./file-storage-card.png") !important;
 }
+/* =====================================
+   MARITIME SIDEBAR FINAL DESIGN
+===================================== */
+
+.dashboard-menu {
+    top: 12px !important;
+    bottom: 12px !important;
+    left: 10px !important;
+
+    width: calc(50vw - 10px) !important;
+    height: auto !important;
+
+    padding: 20px 14px 16px !important;
+
+    border: 2px solid #d4a84f !important;
+    border-radius: 14px !important;
+
+    box-sizing: border-box !important;
+
+    display: flex;
+    flex-direction: column;
+
+    background: linear-gradient(
+        180deg,
+        #071a2c,
+        #102b45
+    ) !important;
+
+    box-shadow:
+        0 0 12px rgba(212,168,79,0.20),
+        8px 0 25px rgba(0,0,0,0.55) !important;
+
+    overflow-y: auto !important;
+}
+
+.dashboard-menu[hidden] {
+    display: none !important;
+}
+
+/* MENU HEADER */
+
+.dashboard-menu-header {
+    flex-shrink: 0;
+    margin-bottom: 20px !important;
+    padding: 8px 0 15px !important;
+
+    border-bottom: 1px solid #d4a84f !important;
+}
+
+/* MENU CONTENT */
+
+.dashboard-menu-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+/* LOGOUT AT THE BOTTOM */
+
+#menuLogoutContent {
+    margin-top: auto !important;
+    padding-top: 20px;
+}
+
+#menuLogoutContent .auth-logout {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 14px !important;
+
+    border: 1px solid #d4a84f !important;
+    border-radius: 10px !important;
+
+    background: #102b45 !important;
+    color: #f5c66a !important;
+}
+
+/* MOBILE WIDTH */
+
+@media (max-width: 360px) {
+    .dashboard-menu {
+        width: calc(50vw - 8px) !important;
+        padding: 18px 9px 14px !important;
+    }
+}

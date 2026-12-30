@@ -465,6 +465,237 @@ if (attachments.length) {
 }
 
 
+// =====================================
+// SEA SERVICE DISPLAY ENGINE
+// =====================================
+
+function calculateSeaService(startDate, endDate) {
+    if (!startDate) return 0;
+
+    const start = new Date(startDate + "T00:00:00");
+
+    const end = endDate
+        ? new Date(endDate + "T00:00:00")
+        : new Date();
+
+    if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+        return 0;
+    }
+
+    if (end < start) return 0;
+
+    // Inclusive calendar days
+    return Math.floor(
+        (Date.UTC(end.getFullYear(), end.getMonth(), end.getDate()) -
+         Date.UTC(start.getFullYear(), start.getMonth(), start.getDate()))
+        / 86400000
+    ) + 1;
+}
+
+function displaySeaService() {
+    if (!db) return;
+
+    getAll(SEA_SERVICE_STORE, function(records) {
+
+        const list = $("seaServiceList");
+        const summary = $("seaServiceSummary");
+        const searchInput = $("seaServiceSearch");
+
+        if (!list || !summary || !searchInput) return;
+
+        const search = searchInput.value.toLowerCase().trim();
+
+        const filtered = records.filter(function(record) {
+
+            return (
+                (record.vesselName || "").toLowerCase().includes(search) ||
+                (record.imoNumber || "").toLowerCase().includes(search) ||
+                (record.shippingCompany || "").toLowerCase().includes(search) ||
+                (record.seaRank || "").toLowerCase().includes(search) ||
+                (record.vesselType || "").toLowerCase().includes(search)
+            );
+
+        });
+
+        list.innerHTML = "";
+
+        // Calculate total unique service days.
+        // Overlapping contracts are counted only once.
+        const intervals = records
+            .filter(function(record) {
+                return record.signOnDate;
+            })
+            .map(function(record) {
+                const start = new Date(record.signOnDate + "T00:00:00");
+                const end = record.signOffDate
+                    ? new Date(record.signOffDate + "T00:00:00")
+                    : new Date();
+
+                return {
+                    start: Date.UTC(
+                        start.getFullYear(),
+                        start.getMonth(),
+                        start.getDate()
+                    ),
+                    end: Date.UTC(
+                        end.getFullYear(),
+                        end.getMonth(),
+                        end.getDate()
+                    )
+                };
+            })
+            .filter(function(interval) {
+                return Number.isFinite(interval.start) &&
+                       Number.isFinite(interval.end) &&
+                       interval.end >= interval.start;
+            })
+            .sort(function(a, b) {
+                return a.start - b.start;
+            });
+
+        let totalDays = 0;
+        let mergedEnd = null;
+
+        intervals.forEach(function(interval) {
+
+            if (mergedEnd === null || interval.start > mergedEnd + 86400000) {
+                totalDays += Math.floor(
+                    (interval.end - interval.start) / 86400000
+                ) + 1;
+
+                mergedEnd = interval.end;
+
+            } else if (interval.end > mergedEnd) {
+
+                totalDays += Math.floor(
+                    (interval.end - mergedEnd) / 86400000
+                );
+
+                mergedEnd = interval.end;
+            }
+        });
+
+        const years = Math.floor(totalDays / 365);
+        const remainingDays = totalDays % 365;
+
+        const months = Math.floor(remainingDays / 30);
+        const days = remainingDays % 30;
+
+        summary.innerHTML = "";
+
+        const total = document.createElement("p");
+        total.textContent = "Total Unique Sea Service: " + totalDays + " days";
+
+        const duration = document.createElement("p");
+        duration.textContent =
+            "Approximate Duration: " +
+            years + " years, " +
+            months + " months, " +
+            days + " days";
+
+        const vesselCount = document.createElement("p");
+        vesselCount.textContent = "Total Vessels: " + records.length;
+
+        const activeCount = document.createElement("p");
+        activeCount.textContent =
+            "Currently Onboard: " +
+            records.filter(function(r) {
+                return !!r.signOnDate && !r.signOffDate;
+            }).length;
+
+        summary.append(total, duration, vesselCount, activeCount);
+
+        if (!filtered.length) {
+            list.innerHTML = "<p>No sea service records found.</p>";
+            return;
+        }
+
+        filtered.forEach(function(record) {
+
+            const item = document.createElement("div");
+            item.className = "panel";
+
+            const title = document.createElement("h3");
+            title.textContent = record.vesselName || "Unnamed Vessel";
+
+            const company = document.createElement("p");
+            company.textContent =
+                "Company: " + (record.shippingCompany || "N/A");
+
+            const imo = document.createElement("p");
+            imo.textContent =
+                "IMO Number: " + (record.imoNumber || "N/A");
+
+            const type = document.createElement("p");
+            type.textContent =
+                "Vessel Type: " + (record.vesselType || "N/A");
+
+            const rank = document.createElement("p");
+            rank.textContent =
+                "Rank: " + (record.seaRank || "N/A");
+
+            const signOn = document.createElement("p");
+            signOn.textContent =
+                "Sign-on Date: " + (record.signOnDate || "N/A");
+
+            const signOff = document.createElement("p");
+            signOff.textContent =
+                "Sign-off Date: " + (record.signOffDate || "Currently Onboard");
+
+            const service = document.createElement("p");
+            service.textContent =
+                "Service Duration: " +
+                calculateSeaService(
+                    record.signOnDate,
+                    record.signOffDate
+                ) + " days";
+
+            const remarks = document.createElement("p");
+            remarks.textContent =
+                "Remarks: " + (record.remarks || "None");
+
+            const status = document.createElement("span");
+            status.className = "status";
+            status.textContent = record.signOffDate
+                ? "Completed"
+                : "Currently Onboard";
+
+            item.append(
+                title,
+                company,
+                imo,
+                type,
+                rank,
+                signOn,
+                signOff,
+                service,
+                remarks,
+                status
+            );
+
+            const editButton = document.createElement("button");
+            editButton.textContent = "Edit";
+            editButton.className = "edit-button";
+
+            editButton.onclick = function() {
+                editSeaService(record.id);
+            };
+
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "Delete";
+            deleteButton.className = "delete-button";
+
+            deleteButton.onclick = function() {
+                deleteSeaService(record.id);
+            };
+
+            item.append(editButton, deleteButton);
+            list.appendChild(item);
+
+        });
+    });
+}
+
 // EDIT DOCUMENT
 
 

@@ -734,14 +734,21 @@ function editSeaService(id) {
     });
 }
 
-
 // =====================================
-// SEA SERVICE - DELETE RECORD
+// SEA SERVICE - SECURE DELETE RECORD
 // =====================================
 
 function deleteSeaService(id) {
 
-    if (!db) return;
+    if (!db || !isAuthenticated) {
+        alert("Please unlock the application first.");
+        return;
+    }
+
+    if (id === undefined || id === null || id === "") {
+        alert("Invalid sea service record ID.");
+        return;
+    }
 
     const confirmed = confirm(
         "Are you sure you want to delete this sea service record?"
@@ -749,18 +756,29 @@ function deleteSeaService(id) {
 
     if (!confirmed) return;
 
-    const tx = secureTransaction(SEA_SERVICE_STORE, "readwrite");
+    let tx;
 
-    tx.objectStore(SEA_SERVICE_STORE).delete(id);
+    try {
 
-    tx.oncomplete = function() {
-        alert("Sea service record deleted successfully.");
-        displaySeaService();
-    };
+        tx = secureTransaction(SEA_SERVICE_STORE, "readwrite");
 
-    tx.onerror = function() {
+        tx.objectStore(SEA_SERVICE_STORE).delete(id);
+
+        tx.oncomplete = function() {
+            alert("Sea service record deleted successfully.");
+            displaySeaService();
+        };
+
+        tx.onerror = function() {
+            alert("Unable to delete sea service record.");
+        };
+
+    } catch (error) {
+
+        console.error("Sea service delete error:", error);
         alert("Unable to delete sea service record.");
-    };
+
+    }
 }
 
 

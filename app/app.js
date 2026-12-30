@@ -672,6 +672,44 @@ function displaySeaService() {
                 remarks,
                 status
             );
+            
+// =====================================
+// SEA SERVICE - VIEW ATTACHMENTS
+// =====================================
+
+if (
+    Array.isArray(record.seaServiceFiles) &&
+    record.seaServiceFiles.length > 0
+) {
+
+    const attachmentButton = document.createElement("button");
+
+    attachmentButton.textContent =
+        "📎 VIEW ATTACHMENTS (" +
+        record.seaServiceFiles.length +
+        ")";
+
+    attachmentButton.className = "view-button";
+
+    attachmentButton.onclick = function() {
+
+        if (!isAuthenticated) {
+            alert("Please unlock the application first.");
+            return;
+        }
+
+        showTrainingAttachments(
+            record.seaServiceFiles,
+            "Sea Service Supporting Documents",
+            record.id,
+            "seaServiceFiles",
+            SEA_SERVICE_STORE
+        );
+
+    };
+
+    item.appendChild(attachmentButton);
+}
 
             const editButton = document.createElement("button");
             editButton.textContent = "Edit";

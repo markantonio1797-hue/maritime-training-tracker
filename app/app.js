@@ -1662,16 +1662,22 @@ function showTrainingAttachments(attachments, title, recordId, field, storeName)
 
                     tx.oncomplete = function() {
 
-                        // Refresh the correct category
-                        if (targetStore === STORE_NAME) {
-                            displayTrainings();
+                    
+                        
+                 // Refresh the correct category
+if (targetStore === STORE_NAME) {
+    displayTrainings();
 
-                        } else if (targetStore === DOCUMENT_STORE) {
-                            displayDocuments();
+} else if (targetStore === DOCUMENT_STORE) {
+    displayDocuments();
 
-                        } else if (targetStore === MEDICAL_STORE) {
-                            displayMedicalRecords();
-                        }
+} else if (targetStore === MEDICAL_STORE) {
+    displayMedicalRecords();
+
+} else if (targetStore === SEA_SERVICE_STORE) {
+    displaySeaService();
+}
+                        
 
                         // Reload updated record
                         const refreshTx = secureTransaction(

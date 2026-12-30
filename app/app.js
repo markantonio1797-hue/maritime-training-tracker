@@ -4685,11 +4685,16 @@ if (menuContent) {
         </div>
     `;
 
-    // Move existing Navigation
-    if (navigationPanel) {
-        document.getElementById("menuNavigationContent")
-            .appendChild(navigationPanel);
-    }
+    
+
+    // Move existing Navigation to independent page
+const navigationHomeContent = document.getElementById(
+    "navigationHomeContent"
+);
+
+if (navigationPanel && navigationHomeContent) {
+    navigationHomeContent.appendChild(navigationPanel);
+}
 
     // Move existing Backup panel
     if (backupPanel) {

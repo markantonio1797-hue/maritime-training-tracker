@@ -777,6 +777,92 @@ function cancelSeaServiceEdit() {
     $("cancelSeaServiceEdit").hidden = true;
 }
 
+// =====================================
+// SEA SERVICE - SAVE / UPDATE
+// =====================================
+
+$("seaServiceForm").addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    if (!db || !isAuthenticated) {
+        alert("Please unlock the application first.");
+        return;
+    }
+
+    const idValue = $("seaServiceId").value;
+
+    const vesselName = $("vesselName").value.trim();
+    const imoNumber = $("imoNumber").value.trim();
+    const vesselType = $("vesselType").value;
+    const shippingCompany = $("shippingCompany").value.trim();
+    const seaRank = $("seaRank").value.trim();
+    const signOnDate = $("signOnDate").value;
+    const signOffDate = $("signOffDate").value;
+    const remarks = $("seaServiceRemarks").value.trim();
+
+    if (!vesselName || !vesselType || !shippingCompany ||
+        !seaRank || !signOnDate) {
+        alert("Please complete all required fields.");
+        return;
+    }
+
+    if (signOffDate && signOffDate < signOnDate) {
+        alert("Sign-off date cannot be earlier than Sign-on date.");
+        return;
+    }
+
+    const record = {
+        vesselName: vesselName,
+        imoNumber: imoNumber,
+        vesselType: vesselType,
+        shippingCompany: shippingCompany,
+        seaRank: seaRank,
+        signOnDate: signOnDate,
+        signOffDate: signOffDate,
+        remarks: remarks,
+        updatedAt: new Date().toISOString()
+    };
+
+    const tx = secureTransaction(SEA_SERVICE_STORE, "readwrite");
+    const store = tx.objectStore(SEA_SERVICE_STORE);
+
+    if (idValue !== "") {
+        record.id = Number(idValue);
+
+        store.put(record);
+
+    } else {
+        record.createdAt = new Date().toISOString();
+
+        store.add(record);
+    }
+
+    tx.oncomplete = function() {
+
+        alert(idValue
+            ? "Sea service record updated successfully."
+            : "Sea service record saved successfully.");
+
+        cancelSeaServiceEdit();
+        displaySeaService();
+    };
+
+    tx.onerror = function() {
+        alert("Unable to save sea service record.");
+    };
+
+});
+
+
+// =====================================
+// SEA SERVICE - CANCEL BUTTON
+// =====================================
+
+$("cancelSeaServiceEdit").addEventListener("click", function() {
+    cancelSeaServiceEdit();
+});
+
 // EDIT DOCUMENT
 
 

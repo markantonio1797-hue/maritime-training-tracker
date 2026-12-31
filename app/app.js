@@ -4812,6 +4812,7 @@ document.getElementById("openBackupPage")
         });
 
     // Back from Backup
+    
     document.getElementById("backFromBackup")
         .addEventListener("click", function() {
             navigationPage.hidden = true;
@@ -4819,7 +4820,38 @@ document.getElementById("openBackupPage")
             menuHome.hidden = false;
         });
 
-}
+} // END if (menuContent)
+
+
+// =====================================
+// DASHBOARD MENU EVENT LISTENERS
+// =====================================
+
+dashboardMenuToggle.addEventListener("click", function() {
+
+    if (dashboardMenu.hidden) {
+        openDashboardMenu();
+    } else {
+        closeDashboardMenu();
+    }
+
+});
+
+dashboardMenuClose.addEventListener(
+    "click",
+    closeDashboardMenu
+);
+
+document.addEventListener("keydown", function(event) {
+
+    if (event.key === "Escape" && !dashboardMenu.hidden) {
+        closeDashboardMenu();
+    }
+
+});
+
+} // END if (dashboardMenuToggle && dashboardMenu && dashboardMenuClose)
+
 // =====================================
 // INDEPENDENT PAGE BACK BUTTONS
 // =====================================

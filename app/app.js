@@ -4469,9 +4469,8 @@ passwordToggleEl.addEventListener("click", function() {
 
 });
 
-
 // =====================================
-// LOGOUT BUTTON
+// LOGOUT BUTTON - HAMBURGER MENU
 // =====================================
 
 const logoutButton = document.createElement("button");
@@ -4484,7 +4483,7 @@ logoutButton.style.cssText = `
     display: block;
     width: 85%;
     max-width: 260px;
-    margin: 30px auto 20px auto;
+    margin: auto auto 20px auto;
     padding: 12px 16px;
     border-radius: 10px;
     border: 1px solid #f5c66a;
@@ -4499,15 +4498,24 @@ logoutButton.addEventListener("click", function() {
 
     if (!confirm("Are you sure you want to logout?")) return;
 
+    // Close hamburger menu
+    dashboardMenu.classList.remove("menu-open");
+    dashboardMenu.hidden = true;
+
+    dashboardMenuToggle.setAttribute("aria-expanded", "false");
+
+    document.body.classList.remove("dashboard-menu-active");
+
+    // Return to login screen
     lockApplication();
 
 });
 
-const dashboardSection = document.getElementById("dashboardSection");
-
-if (dashboardSection) {
-    dashboardSection.appendChild(logoutButton);
+// Place logout button inside hamburger menu
+if (dashboardMenu) {
+    dashboardMenu.appendChild(logoutButton);
 }
+
 
 // =====================================
 // BACKGROUND / TAB HANDLING

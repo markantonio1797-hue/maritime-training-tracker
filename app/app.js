@@ -4587,43 +4587,37 @@ const dashboardMenuClose =
     document.getElementById("dashboardMenuClose");
 
 if (dashboardMenuToggle && dashboardMenu && dashboardMenuClose) {
+    
+function openDashboardMenu() {
+    dashboardMenu.hidden = false;
 
-    function openDashboardMenu() {
-        dashboardMenu.hidden = false;
+    // Prevent background dashboard scrolling
+    document.body.classList.add("dashboard-menu-active");
 
+    requestAnimationFrame(function() {
         requestAnimationFrame(function() {
-            requestAnimationFrame(function() {
-                dashboardMenu.classList.add("menu-open");
-            });
+            dashboardMenu.classList.add("menu-open");
         });
-
-        dashboardMenuToggle.setAttribute("aria-expanded", "true");
-    }
-
-    function closeDashboardMenu() {
-        dashboardMenu.classList.remove("menu-open");
-
-        dashboardMenuToggle.setAttribute("aria-expanded", "false");
-
-        setTimeout(function() {
-            if (!dashboardMenu.classList.contains("menu-open")) {
-                dashboardMenu.hidden = true;
-            }
-        }, 450);
-    }
-
-    dashboardMenuToggle.addEventListener("click", function() {
-        if (dashboardMenu.hidden) {
-            openDashboardMenu();
-        } else {
-            closeDashboardMenu();
-        }
     });
 
-    dashboardMenuClose.addEventListener("click", function() {
-        closeDashboardMenu();
-    });
+    dashboardMenuToggle.setAttribute("aria-expanded", "true");
 }
+
+function closeDashboardMenu() {
+    dashboardMenu.classList.remove("menu-open");
+
+    dashboardMenuToggle.setAttribute("aria-expanded", "false");
+
+    setTimeout(function() {
+        if (!dashboardMenu.classList.contains("menu-open")) {
+            dashboardMenu.hidden = true;
+
+            // Restore dashboard scrolling
+            document.body.classList.remove("dashboard-menu-active");
+        }
+    }, 450);
+}
+
 
 
 // =====================================

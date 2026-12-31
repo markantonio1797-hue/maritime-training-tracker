@@ -4820,3 +4820,52 @@ document.getElementById("openBackupPage")
         });
 
 }
+    // =====================================
+// INDEPENDENT PAGE BACK BUTTONS
+// =====================================
+
+function returnToMainDashboard() {
+
+    document.querySelectorAll(".app-section").forEach(
+        function(section) {
+            section.hidden = true;
+            section.classList.remove("active");
+        }
+    );
+
+    const dashboard = document.getElementById(
+        "dashboardSection"
+    );
+
+    if (dashboard) {
+        dashboard.hidden = false;
+        dashboard.classList.add("active");
+    }
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+const backToMainDashboard = document.getElementById(
+    "backToMainDashboard"
+);
+
+const backFromBackupHome = document.getElementById(
+    "backFromBackupHome"
+);
+
+if (backToMainDashboard) {
+    backToMainDashboard.addEventListener(
+        "click",
+        returnToMainDashboard
+    );
+}
+
+if (backFromBackupHome) {
+    backFromBackupHome.addEventListener(
+        "click",
+        returnToMainDashboard
+    );
+}
